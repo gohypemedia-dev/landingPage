@@ -268,6 +268,41 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     items: defaultTestimonials,
   },
 
+  projects: {
+    enabled: true,
+    heading: "Our Projects",
+    items: [
+      {
+        image: {
+          src: "/images/case-study-sofas.jpg",
+          alt: "Modern luxury curved bouclé sofa in a sunlit contemporary living room",
+        },
+        objectPosition: "center 65%",
+      },
+      {
+        image: {
+          src: "/images/case-study-recliners.jpg",
+          alt: "Premium motorized leather and bouclé recliners in an upscale media lounge",
+        },
+        objectPosition: "center 60%",
+      },
+      {
+        image: {
+          src: "/images/case-study-chairs.jpg",
+          alt: "Sculptural solid teakwood and ivory bouclé designer lounge chairs",
+        },
+        objectPosition: "center 55%",
+      },
+      {
+        image: {
+          src: "/images/case-study-coffee-tables.jpg",
+          alt: "Contemporary monolithic travertine and fluted walnut coffee table",
+        },
+        objectPosition: "center 60%",
+      },
+    ],
+  },
+
   storyCards: {
     enabled: true,
     cards: [

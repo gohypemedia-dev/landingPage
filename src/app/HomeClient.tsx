@@ -189,7 +189,7 @@ export function HomeClient() {
         {content.testimonials.enabled && <Testimonials />}
 
         {/* Case Study horizontal marquee */}
-        <CaseStudySection />
+        {content.projects.enabled && <CaseStudySection />}
 
         {content.storyCards.enabled && <StoryCards />}
       </main>

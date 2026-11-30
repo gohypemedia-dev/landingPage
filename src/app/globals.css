@@ -6596,11 +6596,73 @@ html, body {
   -webkit-user-drag: none;
   pointer-events: none;
 }
+.cs-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-top: -26px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  background: rgba(17, 17, 17, 0.4);
+  color: #ffffff;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+.cs-arrow svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cs-arrow:hover {
+  background: #ffffff;
+  color: #111111;
+}
+.cs-arrow:active { transform: scale(0.94); }
+.cs-arrow:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+.cs-arrow--prev { left: clamp(0.75rem, 2.5vw, 2rem); }
+.cs-arrow--next { right: clamp(0.75rem, 2.5vw, 2rem); }
+.cs-counter {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  z-index: 3;
+  margin: 0;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(17, 17, 17, 0.45);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  transform: translateX(-50%);
+  font-variant-numeric: tabular-nums;
+}
 @media (max-width: 640px) {
   .cs-heading {
     font-size: 1.65rem;
     margin-bottom: 1.5rem;
   }
+  .cs-arrow {
+    width: 38px;
+    height: 38px;
+    margin-top: -19px;
+  }
+  .cs-arrow svg { width: 18px; height: 18px; }
+  .cs-counter { bottom: 0.6rem; font-size: 0.7rem; }
   .cs-stage {
     aspect-ratio: 1 / 1;
   }

@@ -326,7 +326,10 @@ function ListField({
   };
 
   const itemTitle = (item: unknown, i: number) => {
-    const v = meta.itemLabel ? (item as Record<string, unknown>)?.[meta.itemLabel] : undefined;
+    // itemLabel may be a dotted path into the item, e.g. "image.alt".
+    const v = meta.itemLabel
+      ? meta.itemLabel.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], item)
+      : undefined;
     return typeof v === "string" && v.trim() ? v : `Item ${i + 1}`;
   };
 

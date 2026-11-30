@@ -235,6 +235,29 @@ export const testimonialsSchema = z.object({
   ),
 });
 
+export const projectsSchema = z.object({
+  enabled: enabled(),
+  heading: text("Heading"),
+  items: z
+    .array(
+      z.object({
+        image: imageWithAlt("Project photo"),
+        objectPosition: z
+          .string()
+          .trim()
+          .max(40)
+          .meta({ label: "Photo focus", help: "Which part of the photo stays in frame, e.g. center 60%. Empty = centre." }),
+      }),
+    )
+    .min(1, "Add at least one project photo")
+    .max(20)
+    .meta({
+      label: "Project photos",
+      help: "They slide across the full width of the page, one after another. Use ↑ ↓ to change the order.",
+      itemLabel: "image.alt",
+    }),
+});
+
 export const storyCardsSchema = z.object({
   enabled: enabled(),
   cards: list(
@@ -308,6 +331,7 @@ export const siteContentSchemas = {
   shopByLook: shopByLookSchema,
   faqs: faqsSchema,
   testimonials: testimonialsSchema,
+  projects: projectsSchema,
   storyCards: storyCardsSchema,
   inquiryPopup: inquiryPopupSchema,
 } as const;
@@ -338,6 +362,7 @@ export const SITE_CONTENT_SECTIONS: {
   { key: "shopByLook", title: "Shop by look", description: "Portrait reels carousel" },
   { key: "faqs", title: "FAQs", description: "Frequently asked questions" },
   { key: "testimonials", title: "Testimonials", description: "Customer reviews" },
+  { key: "projects", title: "Our projects", description: "Full-width sliding photos of finished projects" },
   { key: "storyCards", title: "Story cards", description: "About, International Collection, Visit Us" },
   {
     key: "inquiryPopup",
