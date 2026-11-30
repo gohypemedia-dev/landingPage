@@ -1,386 +1,501 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
 import Image from "next/image";
+import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { SHOWROOM_INFO, getShowroomBookingWhatsAppUrl } from "@/data/products";
 import { ShopShell } from "@/components/shop/ShopShell";
 
-// Uses the shared site shell, so the header shortlist / inquiry list work here too
-export const ShowroomPageClient: React.FC = () => (
-  <ShopShell>
-    {() => (
-      <>
-        {/* Hero Section */}
-        <section
-          style={{
-            position: "relative",
-            minHeight: "560px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            color: "#FFFFFF",
-            overflow: "hidden",
-            padding: "7.5rem 0 5rem",
-          }}
-        >
-          <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
-            <Image
-              src="/images/mf-showroom-grand-hall.jpg"
-              alt="Mallikarjuna Furniture World Kurnool Grand Showroom"
-              fill
-              priority
-              style={{ objectFit: "cover" }}
+interface Pillar {
+  id: string;
+  title: string;
+  desc: string;
+  image: string;
+}
+
+const PILLARS: Pillar[] = [
+  {
+    id: "precision",
+    title: "PRECISION",
+    desc: "Millimeter-accurate mortise joinery, hand-planed teak grains, and tailored luxury upholstery.",
+    image: "/images/mf-fluted-luxury-lounge.jpg",
+  },
+  {
+    id: "longevity",
+    title: "LONGEVITY",
+    desc: "Kiln-seasoned Burma and Ghanian teakwood engineered to withstand generations of real family life.",
+    image: "/images/bedroom-space.jpg",
+  },
+  {
+    id: "consistency",
+    title: "CONSISTENCY",
+    desc: "Certified ergonomic recliners, high-density foam rebound, and enduring seating comfort in every suite.",
+    image: "/images/catalogue-recliner-featured.jpg",
+  },
+  {
+    id: "exclusivity",
+    title: "EXCLUSIVITY",
+    desc: "Bespoke dimensions, imported Italian marbles, and over 500+ curated fabrics tailored to your floor plan.",
+    image: "/images/dining-space.jpg",
+  },
+];
+
+interface StandardItem {
+  title: string;
+  content: string;
+}
+
+const STANDARDS: StandardItem[] = [
+  {
+    title: "ONE HONEST PRICE",
+    content:
+      "What you see is the true price, reflecting pure craftsmanship, genuine seasoned timber, and zero artificial markups or fake promotional sales. If a price moves, it is a genuine operational or raw timber cost change.",
+  },
+  {
+    title: "MADE TO LAST & ENDURE",
+    content:
+      "Every dining chair, cot, and sectional frame is engineered to withstand decades of daily family use. We test joint loads, hardware tolerances, and wood finish stability against climate, monsoon humidity, and everyday life.",
+  },
+  {
+    title: "100% SOLID TIMBER PURITY",
+    content:
+      "Zero mystery particle board in our solid wood lines. We exclusively work with seasoned Burma teakwood, Ghanian teak, and engineered structural hardwoods, backed by our lifetime warranty against termites and borers.",
+  },
+  {
+    title: "DIRECT COMMITMENT & LOCAL SUPPORT",
+    content:
+      "No third-party call centers or detached customer service. Our Kurnool showroom team, white-glove delivery specialists, and master carpenters personally look after your delivery, room placement, and lifelong care.",
+  },
+];
+
+const MANIFESTO_WORDS: { text: string; type: "default" | "bold" | "red" }[] = [
+  { text: "WE'RE", type: "default" },
+  { text: "COMMITTED", type: "default" },
+  { text: "TO", type: "default" },
+  { text: "EVERYTHING", type: "bold" },
+  { text: "WE", type: "bold" },
+  { text: "MAKE,", type: "bold" },
+  { text: "CHOSEN", type: "default" },
+  { text: "WITH", type: "default" },
+  { text: "CARE,", type: "default" },
+  { text: "CHECKED", type: "default" },
+  { text: "BEFORE", type: "default" },
+  { text: "IT", type: "default" },
+  { text: "EVER", type: "default" },
+  { text: "REACHES", type: "default" },
+  { text: "YOU.", type: "bold" },
+  { text: "THAT'S", type: "default" },
+  { text: "WHAT", type: "default" },
+  { text: "WE", type: "default" },
+  { text: "ACTUALLY", type: "default" },
+  { text: "STAND", type: "red" },
+  { text: "FOR.", type: "red" },
+];
+
+const ScrollWord: React.FC<{
+  word: string;
+  type: "default" | "bold" | "red";
+  progress: MotionValue<number>;
+  range: [number, number];
+}> = ({ word, type, progress, range }) => {
+  const isRed = type === "red";
+  const isBold = type === "bold" || isRed;
+  const activeColor = isRed ? "var(--color-burgundy)" : "var(--color-navy)";
+
+  const color = useTransform(progress, range, ["rgba(16, 43, 70, 0.22)", activeColor]);
+  const opacity = useTransform(progress, range, [0.35, 1]);
+
+  return (
+    <motion.span
+      style={{
+        color,
+        opacity,
+        fontWeight: isBold ? 800 : 700,
+        display: "inline-block",
+        marginRight: "0.26em",
+        transition: "color 0.15s ease",
+      }}
+    >
+      {word}
+    </motion.span>
+  );
+};
+
+const ScrollManifesto: React.FC = () => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start 0.85", "end 0.35"],
+  });
+
+  const total = MANIFESTO_WORDS.length;
+
+  return (
+    <div ref={containerRef} className="cc-manifesto-wrap">
+      <p className="cc-manifesto-text">
+        {MANIFESTO_WORDS.map((item, idx) => {
+          const start = (idx / total) * 0.82;
+          const end = Math.min(1, start + 0.18);
+          return (
+            <ScrollWord
+              key={idx}
+              word={item.text}
+              type={item.type}
+              progress={scrollYProgress}
+              range={[start, end]}
             />
-            <div
-              style={{
-                position: "absolute",
-                inset: 0,
-                background: "linear-gradient(180deg, rgba(16,43,70,0.85) 0%, rgba(16,43,70,0.65) 50%, rgba(16,43,70,0.92) 100%)",
-              }}
-            />
-          </div>
+          );
+        })}
+      </p>
+    </div>
+  );
+};
 
-          <div className="container" style={{ position: "relative", zIndex: 1, textAlign: "center", maxWidth: "860px" }}>
-            <span
-              style={{
-                fontSize: "0.6875rem",
-                letterSpacing: "0.22em",
-                textTransform: "uppercase",
-                fontWeight: 700,
-                color: "var(--color-gold)",
-                display: "block",
-                marginBottom: "1rem",
-              }}
-            >
-              15,000+ SQ. FT. LUXURY FURNITURE DESTINATION
-            </span>
+export const ShowroomPageClient: React.FC = () => {
+  const [activePillar, setActivePillar] = useState<number>(3); // "EXCLUSIVITY" expanded by default (matching reference)
+  const [openStandard, setOpenStandard] = useState<number | null>(0); // First standard open by default
 
-            <h1
-              style={{
-                fontFamily: "var(--font-serif)",
-                fontSize: "clamp(2.5rem, 5vw, 4.25rem)",
-                fontWeight: 300,
-                lineHeight: 1.15,
-                marginBottom: "1.25rem",
-              }}
-            >
-              Visit Our Kurnool <span style={{ fontStyle: "italic", color: "var(--color-gold)" }}>Showroom</span>
-            </h1>
+  const toggleStandard = (idx: number) => {
+    setOpenStandard((prev) => (prev === idx ? null : idx));
+  };
 
-            <p
-              style={{
-                fontSize: "1.125rem",
-                lineHeight: 1.65,
-                fontWeight: 300,
-                color: "var(--color-ivory)",
-                marginBottom: "2.25rem",
-                opacity: 0.95,
-              }}
-            >
-              Touch genuine Burma teakwood, test motorized zero-gravity recliners, compare cushion densities, and let our interior specialists help you furnish your dream home.
-            </p>
+  return (
+    <ShopShell>
+      {() => (
+        <main className="cc-about-page">
+          {/* =========================================================
+              1. HERO SECTION: OUR STORY (Dual Leadership Photos + Combined Narrative)
+              ========================================================= */}
+          <section className="cc-hero-section">
+            <div className="cc-container">
+              <div className="cc-hero-wrap">
+                <h1 className="cc-page-hero-title">OUR STORY</h1>
 
-            <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
-              <a
-                href={getShowroomBookingWhatsAppUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-whatsapp"
-                style={{ padding: "0.95rem 2rem", borderRadius: "999px", fontSize: "0.8125rem" }}
-              >
-                <span>Book a Showroom Visit</span>
-              </a>
-              <a
-                href={SHOWROOM_INFO.googleMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-secondary"
-                style={{
-                  padding: "0.95rem 1.75rem",
-                  borderRadius: "999px",
-                  fontSize: "0.8125rem",
-                  borderColor: "rgba(255,255,255,0.4)",
-                  color: "#FFFFFF",
-                }}
-              >
-                <span>OPEN IN GOOGLE MAPS</span>
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* About & Leadership Experience Section */}
-        <section className="showroom-tour-section" style={{ padding: "5rem 0", backgroundColor: "var(--color-canvas)", borderTop: "1px solid var(--color-card-border)", borderBottom: "1px solid var(--color-card-border)" }}>
-          <div className="container">
-            <div className="showroom-tour-grid">
-              {/* Leadership / Founders Portrait Cards */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "1.25rem" }}>
-                {/* Founder Card */}
-                <div
-                  style={{
-                    position: "relative",
-                    aspectRatio: "3 / 4",
-                    borderRadius: "12px",
-                    overflow: "hidden",
-                    boxShadow: "0 15px 35px rgba(16, 45, 64, 0.12)",
-                    border: "1px solid var(--color-card-border)",
-                    backgroundColor: "var(--color-card)",
-                  }}
-                >
-                  <Image
-                    src="/images/about-founder.jpg"
-                    alt="Founder & Chairman - Mallikarjuna Furniture World Kurnool"
-                    fill
-                    sizes="(max-width: 900px) 50vw, 25vw"
-                    style={{ objectFit: "cover", objectPosition: "top center" }}
-                  />
-                  <div
-                    style={{
-                      position: "absolute",
-                      inset: 0,
-                      background: "linear-gradient(180deg, transparent 55%, rgba(16, 45, 64, 0.88) 100%)",
-                      pointerEvents: "none",
-                    }}
-                  />
-                  <div
-                    style={{
-                      position: "absolute",
-                      bottom: "0.85rem",
-                      left: "0.75rem",
-                      right: "0.75rem",
-                      background: "rgba(16, 45, 64, 0.88)",
-                      backdropFilter: "blur(8px)",
-                      WebkitBackdropFilter: "blur(8px)",
-                      padding: "0.5rem 0.65rem",
-                      borderRadius: "6px",
-                      border: "1px solid rgba(179, 148, 92, 0.4)",
-                      textAlign: "center",
-                    }}
-                  >
-                    <div style={{ fontSize: "0.625rem", color: "var(--color-gold)", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 700, marginBottom: "0.15rem" }}>
-                      FOUNDER &amp; CHAIRMAN
+                {/* Side-by-side Dual Leadership Photos */}
+                <div className="cc-photos-row">
+                  {/* Nagella Rajagopal Photo */}
+                  <div>
+                    <div className="cc-media-frame" style={{ aspectRatio: "4 / 5" }}>
+                      <Image
+                        src="/images/about-founder.jpg"
+                        alt="Nagella Rajagopal - Managing Director, Mallikarjuna Furniture World"
+                        fill
+                        priority
+                        sizes="(max-width: 768px) 50vw, 520px"
+                        style={{ objectFit: "cover", objectPosition: "top center" }}
+                      />
                     </div>
-                    <div style={{ fontSize: "0.8rem", color: "#FFFFFF", fontWeight: 600, letterSpacing: "0.02em" }}>
-                      Mallikarjuna Furniture World
+                    <p className="cc-photos-caption">
+                      <strong>Nagella Rajagopal</strong>
+                      <span>Managing Director</span>
+                    </p>
+                  </div>
+
+                  {/* Nagella Mallikarjuna Photo */}
+                  <div>
+                    <div className="cc-media-frame" style={{ aspectRatio: "4 / 5" }}>
+                      <Image
+                        src="/images/about-our-story.jpg"
+                        alt="Nagella Mallikarjuna - CEO, Mallikarjuna Furniture World"
+                        fill
+                        priority
+                        sizes="(max-width: 768px) 50vw, 520px"
+                        style={{ objectFit: "cover", objectPosition: "top center" }}
+                      />
                     </div>
+                    <p className="cc-photos-caption">
+                      <strong>Nagella Mallikarjuna</strong>
+                      <span>CEO</span>
+                    </p>
                   </div>
                 </div>
 
-                {/* Director Card */}
-                <div
-                  style={{
-                    position: "relative",
-                    aspectRatio: "3 / 4",
-                    borderRadius: "12px",
-                    overflow: "hidden",
-                    boxShadow: "0 15px 35px rgba(16, 45, 64, 0.12)",
-                    border: "1px solid var(--color-card-border)",
-                    backgroundColor: "var(--color-card)",
-                  }}
-                >
-                  <Image
-                    src="/images/about-director.jpg"
-                    alt="Managing Director & Design Leadership - Mallikarjuna Furniture World Kurnool"
-                    fill
-                    sizes="(max-width: 900px) 50vw, 25vw"
-                    style={{ objectFit: "cover", objectPosition: "top center" }}
-                  />
-                  <div
-                    style={{
-                      position: "absolute",
-                      inset: 0,
-                      background: "linear-gradient(180deg, transparent 55%, rgba(16, 45, 64, 0.88) 100%)",
-                      pointerEvents: "none",
-                    }}
-                  />
-                  <div
-                    style={{
-                      position: "absolute",
-                      bottom: "0.85rem",
-                      left: "0.75rem",
-                      right: "0.75rem",
-                      background: "rgba(16, 45, 64, 0.88)",
-                      backdropFilter: "blur(8px)",
-                      WebkitBackdropFilter: "blur(8px)",
-                      padding: "0.5rem 0.65rem",
-                      borderRadius: "6px",
-                      border: "1px solid rgba(179, 148, 92, 0.4)",
-                      textAlign: "center",
-                    }}
-                  >
-                    <div style={{ fontSize: "0.625rem", color: "var(--color-gold)", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 700, marginBottom: "0.15rem" }}>
-                      MANAGING DIRECTOR
+                {/* Content Directly Below Both Photos */}
+                <div className="cc-card-box cc-story-card">
+                  <p className="cc-lead-statement">
+                    <span className="cc-monogram-badge" aria-hidden="true">
+                      MFW
+                    </span>
+                    <strong>Mallikarjuna Furniture World</strong> started with a simple idea. The things we choose to live
+                    with every day should feel distinctive, deeply comfortable, and worth keeping.
+                  </p>
+
+                  <div className="cc-story-split">
+                    {/* Left Column: Origins & Craft Narrative */}
+                    <div>
+                      <p className="cc-body-p">
+                        We began with authentic solid Burma &amp; Ghanian teakwood and bespoke living suites, rejecting hollow
+                        boards and fast-trend disposable releases because the home deserves furniture built to last generations.
+                      </p>
+                      <p className="cc-body-p">
+                        From our beginnings as a master woodworking atelier to Rayalaseema&apos;s premier 15,000+ sq. ft.
+                        multi-floor flagship gallery, every suite is crafted with mature seasoned timber, precision
+                        mortise-and-tenon joints, and certified ergonomics.
+                      </p>
                     </div>
-                    <div style={{ fontSize: "0.8rem", color: "#FFFFFF", fontWeight: 600, letterSpacing: "0.02em" }}>
-                      Leadership &amp; Design Innovation
+
+                    {/* Right Column: Founder's Note & Core Belief */}
+                    <div>
+                      <h3 className="cc-quote-heading" style={{ marginTop: 0 }}>
+                        &ldquo;THE FURNITURE WE CHOOSE TO LIVE WITH SHOULD FEEL CONSIDERED, USEFUL AND WORTH KEEPING.&rdquo;
+                      </h3>
+                      <p className="cc-body-p">
+                        Built the way we intend to furnish our own homes—welcomed into over 10,000 families across Andhra Pradesh since 1998.
+                      </p>
                     </div>
+                  </div>
+
+                  <hr className="cc-divider-line" />
+
+                  <div className="cc-micro-metrics">
+                    <div>
+                      <div className="cc-micro-eyebrow">ALWAYS</div>
+                      <div className="cc-micro-title">THOUGHTFULLY CRAFTED</div>
+                    </div>
+                    <div>
+                      <div className="cc-micro-eyebrow">FOUNDED WITH</div>
+                      <div className="cc-micro-title">SOLID TEAK TIMBER</div>
+                    </div>
+                    <div>
+                      <div className="cc-micro-eyebrow">EXPANDED TO</div>
+                      <div className="cc-micro-title">15,000+ SQ. FT. GALLERY</div>
+                    </div>
+                  </div>
+
+                  <div className="cc-story-signoff">
+                    <div>
+                      <div className="cc-signoff-title">
+                        Founding Leadership
+                      </div>
+                      <div className="cc-signoff-subtitle">
+                        Mallikarjuna Furniture World · Kurnool
+                      </div>
+                    </div>
+                    <a
+                      href={getShowroomBookingWhatsAppUrl()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-whatsapp cc-signoff-btn"
+                    >
+                      <span>Connect on WhatsApp</span>
+                    </a>
                   </div>
                 </div>
               </div>
+            </div>
+          </section>
 
-              {/* About Content & Heritage Story */}
-              <div>
-                <h2
-                  style={{
-                    fontFamily: "var(--font-serif)",
-                    fontSize: "clamp(2rem, 3.2vw, 2.65rem)",
-                    color: "var(--color-navy)",
-                    fontWeight: 400,
-                    lineHeight: 1.2,
-                    marginBottom: "1.25rem",
-                  }}
-                >
-                  Generations of Trust, Artisan Teakwood &amp; Timeless Elegance
+          {/* =========================================================
+              3. MARQUEE TICKER & MANIFESTO
+              ========================================================= */}
+          <section>
+            {/* Infinite Horizontal Ticker */}
+            <div className="cc-marquee-wrap" aria-hidden="true">
+              <div className="cc-marquee-track">
+                {[
+                  "25+ YEARS OF HERITAGE",
+                  "100% SOLID BURMA TEAKWOOD",
+                  "LIFETIME TERMITE WARRANTY",
+                  "ZERO ARTIFICIAL MARKUPS",
+                  "DIRECT SHOWROOM PRICING",
+                  "BESPOKE SIZING & FABRICS",
+                  "COMPLIMENTARY KURNOOL DELIVERY & SETUP",
+                  "15,000+ SQ. FT. GRAND GALLERY",
+                  "25+ YEARS OF HERITAGE",
+                  "100% SOLID BURMA TEAKWOOD",
+                  "LIFETIME TERMITE WARRANTY",
+                  "ZERO ARTIFICIAL MARKUPS",
+                  "DIRECT SHOWROOM PRICING",
+                  "BESPOKE SIZING & FABRICS",
+                  "COMPLIMENTARY KURNOOL DELIVERY & SETUP",
+                  "15,000+ SQ. FT. GRAND GALLERY",
+                ].map((item, idx) => (
+                  <span key={idx} className="cc-marquee-item">
+                    <span>{item}</span>
+                    <span className="cc-marquee-dot" />
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Typography Statement (Scroll-Driven Reveal Animation) */}
+            <div className="cc-container">
+              <ScrollManifesto />
+            </div>
+          </section>
+
+
+          {/* =========================================================
+              5. THE CORE PILLARS (Interactive Dark Showcase)
+              ========================================================= */}
+          <section className="cc-pillars-section">
+            <div className="cc-container">
+              <div style={{ textAlign: "center" }}>
+                <h2 className="cc-pillars-heading">
+                  EVERY PIECE, BUILT TO <span className="cc-pillars-underline">THE SAME STANDARD.</span>
                 </h2>
-                <p
-                  style={{
-                    color: "var(--color-text-body)",
-                    fontSize: "0.95rem",
-                    lineHeight: 1.75,
-                    fontWeight: 400,
-                    marginBottom: "1rem",
-                  }}
-                >
-                  Founded in Kurnool with a steadfast commitment to artisan excellence, Mallikarjuna Furniture World stands as Rayalaseema&apos;s premier destination for bespoke luxury living. What began as a master woodworking studio has blossomed into a 15,000+ sq. ft. multi-floor flagship gallery, rooted in authentic Indian values, heirloom durability, and modern European aesthetics.
-                </p>
-                <p
-                  style={{
-                    color: "var(--color-text-secondary)",
-                    fontSize: "0.9rem",
-                    lineHeight: 1.7,
-                    fontWeight: 300,
-                    marginBottom: "1.75rem",
-                  }}
-                >
-                  Under our founding leadership and next-generation vision, we marry hand-planed Burma teakwood joinery with imported Italian marbles, certified ergonomic recliners, and 500+ designer fabrics—curated to transform houses into enduring family sanctuaries across Kurnool, Nandyal, Dhone, and Andhra Pradesh.
-                </p>
+              </div>
 
-                {/* Metrics Grid */}
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(3, 1fr)",
-                    gap: "1.5rem",
-                    marginBottom: "2rem",
-                    borderTop: "1px solid var(--color-card-border)",
-                    paddingTop: "1.25rem",
-                  }}
-                >
-                  <div>
-                    <span style={{ fontFamily: "var(--font-serif)", fontSize: "1.85rem", color: "var(--color-burgundy)", display: "block", fontWeight: 600, lineHeight: 1.1 }}>25+</span>
-                    <span style={{ fontSize: "0.72rem", letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-navy)", fontWeight: 600 }}>Years of Trust</span>
-                  </div>
-                  <div>
-                    <span style={{ fontFamily: "var(--font-serif)", fontSize: "1.85rem", color: "var(--color-burgundy)", display: "block", fontWeight: 600, lineHeight: 1.1 }}>15,000+</span>
-                    <span style={{ fontSize: "0.72rem", letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-navy)", fontWeight: 600 }}>Sq. Ft. Display</span>
-                  </div>
-                  <div>
-                    <span style={{ fontFamily: "var(--font-serif)", fontSize: "1.85rem", color: "var(--color-burgundy)", display: "block", fontWeight: 600, lineHeight: 1.1 }}>10,000+</span>
-                    <span style={{ fontSize: "0.72rem", letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-navy)", fontWeight: 600 }}>Happy Homes</span>
-                  </div>
-                </div>
+              {/* 4 Interactive Accordion Cards */}
+              <div className="cc-pillars-strip">
+                {PILLARS.map((pillar, idx) => {
+                  const isExpanded = activePillar === idx;
+                  return (
+                    <div
+                      key={pillar.id}
+                      className={`cc-pillar-card ${isExpanded ? "cc-pillar-card--expanded" : ""}`}
+                      style={{ flex: isExpanded ? 3.4 : 1 }}
+                      onMouseEnter={() => setActivePillar(idx)}
+                      onClick={() => setActivePillar(idx)}
+                      role="button"
+                      tabIndex={0}
+                      aria-expanded={isExpanded}
+                      aria-label={`${pillar.title} pillar`}
+                    >
+                      <Image
+                        src={pillar.image}
+                        alt={pillar.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 35vw"
+                        style={{
+                          objectFit: "cover",
+                          filter: isExpanded ? "brightness(0.92)" : "brightness(0.55)",
+                        }}
+                      />
+                      <div className="cc-pillar-overlay" style={{ opacity: isExpanded ? 0.75 : 0.9 }} />
 
-                {/* Action Buttons */}
-                <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", alignItems: "center" }}>
-                  <a
-                    href={getShowroomBookingWhatsAppUrl()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-primary"
-                    style={{ padding: "0.85rem 1.65rem", borderRadius: "6px", fontSize: "0.75rem" }}
-                  >
-                    <span>Connect with Leadership</span>
-                  </a>
-                  <a
-                    href={SHOWROOM_INFO.googleMapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-secondary"
-                    style={{ padding: "0.85rem 1.5rem", borderRadius: "6px", fontSize: "0.75rem" }}
-                  >
-                    <span>Visit Showroom</span>
-                  </a>
-                </div>
+                      {!isExpanded && (
+                        <div className="cc-pillar-collapsed-label" aria-hidden="true">
+                          {pillar.title}
+                        </div>
+                      )}
+
+                      {isExpanded && (
+                        <div className="cc-pillar-expanded-content">
+                          <h3 className="cc-pillar-expanded-title">{pillar.title}</h3>
+                          <p className="cc-pillar-expanded-desc">{pillar.desc}</p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* Key Showroom Amenities & Guidance */}
-        <section style={{ padding: "5rem 0", backgroundColor: "var(--color-canvas)" }}>
-          <div className="container">
-            <div style={{ textAlign: "center", maxWidth: "680px", margin: "0 auto 3rem" }}>
-              <h2
-                style={{
-                  fontFamily: "var(--font-serif)",
-                  fontSize: "2.4rem",
-                  color: "var(--color-navy)",
-                  fontWeight: 300,
-                }}
-              >
-                Designed for Comfort & Confidence
-              </h2>
-            </div>
-
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-                gap: "1.75rem",
-              }}
-            >
-              {[
-                {
-                  icon: "🚗",
-                  title: "Valet & Dedicated Parking",
-                  desc: "Spacious private parking right at our showroom entrance for stress-free family visits.",
-                },
-                {
-                  icon: "🛋️",
-                  title: "Live Room Environments",
-                  desc: "Walk through fully styled living, dining, and master bedrooms with coordinated lighting.",
-                },
-                {
-                  icon: "📐",
-                  title: "Free In-Home Measurement",
-                  desc: "Our master carpenters will visit your Kurnool villa or flat to take accurate floor plan measurements.",
-                },
-                {
-                  icon: "💳",
-                  title: "0% Easy EMI Finance",
-                  desc: "Instant paperless approvals via Bajaj Finserv, HDFC, and all major credit cards.",
-                },
-              ].map((card, i) => (
-                <div
-                  key={i}
-                  style={{
-                    background: "#FFFFFF",
-                    border: "1px solid rgba(16, 43, 70, 0.08)",
-                    borderRadius: "6px",
-                    padding: "2rem 1.5rem",
-                    boxShadow: "var(--shadow-sm)",
-                  }}
-                >
-                  <div style={{ fontSize: "2rem", marginBottom: "1rem" }}>{card.icon}</div>
-                  <h3
-                    style={{
-                      fontFamily: "var(--font-serif)",
-                      fontSize: "1.25rem",
-                      color: "var(--color-navy)",
-                      marginBottom: "0.5rem",
-                    }}
-                  >
-                    {card.title}
-                  </h3>
-                  <p style={{ fontSize: "0.875rem", color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
-                    {card.desc}
+          {/* =========================================================
+              6. WHAT WE STAND BEHIND (Standards & Accordion FAQ)
+              ========================================================= */}
+          <section className="cc-standards-section">
+            <div className="cc-container">
+              <div className="cc-standards-grid">
+                {/* Left Column: Sticky Title & Description */}
+                <div className="cc-standards-sticky">
+                  <h2 className="cc-header-title">WHAT WE STAND BEHIND</h2>
+                  <div className="cc-standards-bar" />
+                  <p className="cc-body-p" style={{ fontSize: "1rem" }}>
+                    We design, inspect, and guarantee every piece that leaves our studio and showroom. These are our
+                    foundational promises to everyone who supports our vision.
                   </p>
                 </div>
-              ))}
+
+                {/* Right Column: Clean Accordion List */}
+                <div className="cc-accordion-list">
+                  {STANDARDS.map((std, idx) => {
+                    const isOpen = openStandard === idx;
+                    return (
+                      <div key={idx} className="cc-accordion-item">
+                        <button
+                          type="button"
+                          className="cc-accordion-btn"
+                          onClick={() => toggleStandard(idx)}
+                          aria-expanded={isOpen}
+                        >
+                          <h3 className="cc-accordion-title">{std.title}</h3>
+                          <span className="cc-accordion-icon" aria-hidden="true">
+                            {isOpen ? "−" : "+"}
+                          </span>
+                        </button>
+                        {isOpen && <p className="cc-accordion-body">{std.content}</p>}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
-          </div>
-        </section>
-      </>
-    )}
-  </ShopShell>
-);
+          </section>
+
+          {/* =========================================================
+              7. VISIT OUR KURNOOL SHOWROOM (Location & Booking CTA)
+              ========================================================= */}
+          <section style={{ paddingBottom: "clamp(4.5rem, 7vw, 6.5rem)" }}>
+            <div className="cc-container">
+              <div className="cc-visit-card">
+                <div>
+                  <h2
+                    style={{
+                      fontFamily: "var(--font-serif)",
+                      fontSize: "clamp(2rem, 3.5vw, 2.85rem)",
+                      fontWeight: 500,
+                      color: "var(--color-navy)",
+                      textTransform: "uppercase",
+                      lineHeight: 1.15,
+                      marginBottom: "1.25rem",
+                    }}
+                  >
+                    EXPERIENCE THE COLLECTION IN PERSON
+                  </h2>
+                  <p className="cc-body-p" style={{ marginBottom: "1.5rem" }}>
+                    Touch seasoned Burma teakwood, test motorized ergonomic recliners, compare cushion densities, and
+                    consult with our bespoke interior specialists.
+                  </p>
+
+                  <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "2rem" }}>
+                    <div style={{ fontSize: "0.9rem", color: "var(--color-navy)", fontWeight: 600 }}>
+                      📍 {SHOWROOM_INFO.address}
+                    </div>
+                    <div style={{ fontSize: "0.85rem", color: "var(--color-text-secondary)" }}>
+                      🕒 {SHOWROOM_INFO.timing}
+                    </div>
+                    <div style={{ fontSize: "0.85rem", color: "var(--color-navy)", fontWeight: 700 }}>
+                      📞 {SHOWROOM_INFO.displayPhone}
+                    </div>
+                  </div>
+
+                  <div className="cc-visit-actions">
+                    <a
+                      href={getShowroomBookingWhatsAppUrl()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-primary"
+                    >
+                      <span>Book a Showroom Visit</span>
+                    </a>
+                    <a
+                      href={SHOWROOM_INFO.googleMapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-secondary"
+                    >
+                      <span>Open in Google Maps</span>
+                    </a>
+                  </div>
+                </div>
+
+                <div className="cc-media-frame" style={{ aspectRatio: "4 / 3", height: "100%", minHeight: "280px" }}>
+                  <Image
+                    src="/images/mf-showroom-grand-hall.jpg"
+                    alt="Mallikarjuna Furniture World Grand Showroom Kurnool"
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    style={{ objectFit: "cover" }}
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      )}
+    </ShopShell>
+  );
+};

@@ -316,7 +316,7 @@ export const AutoInquiryPopup: React.FC<{ content: SiteContent["inquiryPopup"] }
                               setFormData({ ...formData, phone: val });
                               if (errors.phone) setErrors({ ...errors, phone: undefined });
                             }}
-                            placeholder="98490 XXXXX"
+                            placeholder="90631 XXXXX"
                             className={`inquiry-compact-input with-prefix ${errors.phone ? "is-error" : ""}`}
                           />
                         </div>

@@ -44,7 +44,7 @@ const config: Config = {
         },
       },
       fontFamily: {
-        serif: ["var(--font-serif)", "Cormorant Garamond", "Georgia", "serif"],
+        serif: ["var(--font-serif)", "Plus Jakarta Sans", "sans-serif"],
         sans: ["var(--font-sans)", "Plus Jakarta Sans", "sans-serif"],
       },
     },

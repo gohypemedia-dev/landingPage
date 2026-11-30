@@ -310,7 +310,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
         heading: "About",
         title: "Kurnool's furniture showroom since 1998",
         text: "Mallikarjuna Furniture World brings sofas, recliners, beds, dining sets, mattresses and curtains under one roof, so you can see, sit and compare before you buy.",
-        image: { src: "/images/mf-showroom-grand-hall.jpg", alt: "Inside the Mallikarjuna Furniture World showroom" },
+        image: { src: "/images/ceo-mallikarjuna.jpg", alt: "Nagella Mallikarjuna - CEO of Mallikarjuna Furniture World Kurnool" },
         cta: "Read More",
         href: "/furniture-showroom-kurnool",
         external: false,

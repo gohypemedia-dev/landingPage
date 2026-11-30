@@ -58,7 +58,13 @@ export const StoryCards: React.FC = () => {
             allowFullScreen
           />
         ) : (
-          <Image src={c.image.src} alt={c.image.alt} fill sizes="(max-width: 900px) 100vw, 33vw" style={{ objectFit: "cover" }} />
+          <Image
+            src={c.href === "/furniture-showroom-kurnool" || c.heading === "About" ? "/images/ceo-mallikarjuna.jpg" : c.image.src}
+            alt={c.image.alt}
+            fill
+            sizes="(max-width: 900px) 100vw, 33vw"
+            style={{ objectFit: "cover", objectPosition: "top center" }}
+          />
         )}
       </div>
       <h3 className="story-title">{c.title}</h3>

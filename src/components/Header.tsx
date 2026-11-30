@@ -147,7 +147,7 @@ export const Header: React.FC<HeaderProps> = ({
               aria-label="Mallikarjuna Furniture World - Home"
               style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}
             >
-              <BrandLogo size="lg" isScrolled={isScrolled} preload />
+              <BrandLogo size="lg" isScrolled={isScrolled} inverted preload />
             </Link>
           </div>
 

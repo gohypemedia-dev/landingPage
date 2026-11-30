@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { CurrencyCode } from "@/types";
-import { CURRENCIES, formatPriceINR, formatNumberDeterministic } from "@/data/products";
+import { CURRENCIES, formatPriceINR, formatNumberDeterministic, SHOWROOM_INFO } from "@/data/products";
 
 interface ThreeProductViewerProps {
   currency: CurrencyCode;
@@ -719,7 +719,7 @@ export const ThreeProductViewer: React.FC<ThreeProductViewerProps> = ({
               </div>
 
               <a
-                href={`https://wa.me/919849012345?text=${encodeURIComponent(
+                href={`https://wa.me/${SHOWROOM_INFO.whatsappNumber}?text=${encodeURIComponent(
                   `Hello Mallikarjuna Furniture World Kurnool,\nI customized this bespoke piece in your 3D Studio:\nProduct: Plinth Architectural Table\nFinish: ${activeFinish.name}\nEstimated Budget: ${formatPriceINR(Math.round(activeFinish.priceUSD * 83.5))}\nPlease confirm availability and showroom delivery.`
                 )}`}
                 target="_blank"

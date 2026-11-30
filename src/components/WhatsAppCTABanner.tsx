@@ -98,7 +98,7 @@ export const WhatsAppCTABanner: React.FC = () => {
             </a>
 
             <a
-              href="tel:+919849012345"
+              href={`tel:${SHOWROOM_INFO.phone}`}
               style={{
                 display: "inline-flex",
                 alignItems: "center",
