@@ -317,6 +317,74 @@ export const inquiryPopupSchema = z.object({
   buttonText: text("Button text"),
 });
 
+/** Content and photos for the /furniture-showroom-kurnool ("About") page. */
+export const showroomPageSchema = z.object({
+  heroTitle: text("Page title"),
+  founder: z
+    .object({
+      image: imageWithAlt("Founder / Managing Director Photo"),
+      name: text("Name"),
+      role: text("Role / designation"),
+    })
+    .meta({ label: "Founder / Managing Director" }),
+  ceo: z
+    .object({
+      image: imageWithAlt("CEO Photo"),
+      name: text("Name"),
+      role: text("Role / designation"),
+    })
+    .meta({ label: "CEO" }),
+  monogram: text("Monogram badge", "Short letters shown beside the lead statement, e.g. MFW"),
+  leadBold: text("Lead statement (bold brand name)"),
+  leadText: longText("Lead statement (rest of sentence)"),
+  storyParagraph1: longText("Story — left column, paragraph 1"),
+  storyParagraph2: longText("Story — left column, paragraph 2"),
+  quoteHeading: longText("Story — right column quote"),
+  quoteText: longText("Story — right column description"),
+  metrics: list(
+    z.object({
+      eyebrow: text("Small label"),
+      title: text("Title"),
+    }),
+    "Highlights (3 columns)",
+    6,
+    "title",
+  ),
+  signoffTitle: text("Sign-off title"),
+  signoffSubtitle: text("Sign-off subtitle"),
+  signoffButtonText: text("WhatsApp button text"),
+  pillarsHeading: text("Pillars heading"),
+  pillarsHeadingAccent: text("Pillars heading (underlined part)"),
+  pillar1: z
+    .object({
+      title: text("Title"),
+      desc: longText("Description"),
+      image: imageWithAlt("Pillar 1 Photo"),
+    })
+    .meta({ label: "Core Pillar 1" }),
+  pillar2: z
+    .object({
+      title: text("Title"),
+      desc: longText("Description"),
+      image: imageWithAlt("Pillar 2 Photo"),
+    })
+    .meta({ label: "Core Pillar 2" }),
+  pillar3: z
+    .object({
+      title: text("Title"),
+      desc: longText("Description"),
+      image: imageWithAlt("Pillar 3 Photo"),
+    })
+    .meta({ label: "Core Pillar 3" }),
+  pillar4: z
+    .object({
+      title: text("Title"),
+      desc: longText("Description"),
+      image: imageWithAlt("Pillar 4 Photo"),
+    })
+    .meta({ label: "Core Pillar 4" }),
+});
+
 // ── Registry ────────────────────────────────────────────────────────────────
 
 export const siteContentSchemas = {
@@ -334,6 +402,7 @@ export const siteContentSchemas = {
   projects: projectsSchema,
   storyCards: storyCardsSchema,
   inquiryPopup: inquiryPopupSchema,
+  showroomPage: showroomPageSchema,
 } as const;
 
 export type SiteContentKey = keyof typeof siteContentSchemas;
@@ -368,6 +437,12 @@ export const SITE_CONTENT_SECTIONS: {
     key: "inquiryPopup",
     title: "Inquiry popup",
     description: "The “Request Pricing & Catalogue” popup on every page",
+    siteWide: true,
+  },
+  {
+    key: "showroomPage",
+    title: "About",
+    description: "Our Story, Founder & CEO photos, story card and Core Pillars on /furniture-showroom-kurnool",
     siteWide: true,
   },
 ];

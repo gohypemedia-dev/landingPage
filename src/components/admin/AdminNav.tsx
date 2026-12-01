@@ -13,6 +13,7 @@ const LINKS = [
   { href: "/admin/categories", label: "Categories" },
   { href: "/admin/offers", label: "Offers & sales" },
   { href: "/admin/content/inquiryPopup", label: "Inquiry popup" },
+  { href: "/admin/content/showroomPage", label: "About" },
   { href: "/admin/media", label: "Media library" },
   { href: "/admin/enquiries", label: "Enquiries" },
 ];

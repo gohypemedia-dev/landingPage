@@ -5,6 +5,7 @@ import { CatalogEditor } from "@/components/admin/CatalogEditor";
 import { newProductInput, toProductInput } from "@/lib/catalog/schema";
 import { findProduct } from "@/lib/catalog/queries";
 import { getCatalogForAdmin } from "@/lib/server/catalog";
+import { getProductFolderImages } from "@/lib/server/product-images";
 import { requireAdmin } from "@/lib/server/session";
 
 type Props = { params: Promise<{ id: string }> };
@@ -26,13 +27,20 @@ export default async function ProductEditorPage({ params }: Props) {
   const product = findProduct(catalog, id);
   if (!product) notFound();
 
+  const initial = toProductInput(product);
+  if (initial.galleryImages.length === 0) {
+    initial.galleryImages = getProductFolderImages(id).gallery.filter(
+      (src) => src !== initial.primaryImage && src !== initial.hoverImage,
+    );
+  }
+
   return (
     <CatalogEditor
       // Remount when switching products so the form state resets.
       key={id}
       kind="product"
       originalKey={id}
-      initial={toProductInput(product)}
+      initial={initial}
       categoryOptions={categoryOptions}
       updatedAt={updatedAt[`product:${id}`]}
     />

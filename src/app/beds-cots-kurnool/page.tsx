@@ -33,6 +33,7 @@ export default function BedsCotsKurnoolPage() {
       filterCategoryKey="beds"
       categoryTiles={bedTiles}
       seoFaqs={faqs}
+      hideBreadcrumb
     />
   );
 }

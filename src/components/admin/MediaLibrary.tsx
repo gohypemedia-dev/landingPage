@@ -13,8 +13,28 @@ export function MediaLibrary({ initial, storageNote }: { initial: MediaItem[]; s
   const [filter, setFilter] = useState<"ALL" | "IMAGE" | "VIDEO">("ALL");
   const [progress, setProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [dragging, setDragging] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const copyUrl = async (item: MediaItem) => {
+    try {
+      await navigator.clipboard.writeText(item.url);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = item.url;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    setCopiedId(item.id);
+    if (copyTimer.current) clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => {
+      setCopiedId(null);
+    }, 2500);
+  };
 
   const uploadAll = async (files: File[]) => {
     setError(null);
@@ -126,8 +146,17 @@ export function MediaLibrary({ initial, storageNote }: { initial: MediaItem[]; s
                   />
                 )}
                 <span className="adm-row">
-                  <button type="button" className="adm-btn adm-btn--small adm-btn--ghost" onClick={() => navigator.clipboard.writeText(m.url)}>
-                    Copy URL
+                  <button
+                    type="button"
+                    className="adm-btn adm-btn--small adm-btn--ghost"
+                    style={
+                      copiedId === m.id
+                        ? { background: "var(--adm-ok-bg)", color: "var(--adm-ok)", borderColor: "var(--adm-ok)" }
+                        : undefined
+                    }
+                    onClick={() => copyUrl(m)}
+                  >
+                    {copiedId === m.id ? "✓ Copied!" : "Copy URL"}
                   </button>
                   <button type="button" className="adm-btn adm-btn--small adm-btn--danger" onClick={() => remove(m)}>
                     Delete

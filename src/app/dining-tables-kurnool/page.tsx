@@ -33,6 +33,7 @@ export default function DiningTablesKurnoolPage() {
       filterCategoryKey="dining"
       categoryTiles={diningTiles}
       seoFaqs={faqs}
+      hideBreadcrumb
     />
   );
 }

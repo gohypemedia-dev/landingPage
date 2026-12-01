@@ -33,6 +33,7 @@ export default function CurtainsBlindsKurnoolPage() {
       filterCategoryKey="curtains"
       categoryTiles={curtainTiles}
       seoFaqs={faqs}
+      hideBreadcrumb
     />
   );
 }

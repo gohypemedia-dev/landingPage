@@ -32,12 +32,15 @@ export interface CategoryLandingProps {
   heroImage?: string;
   productImageFit?: "cover" | "contain";
   productImageOverride?: string;
+  hideBreadcrumb?: boolean;
+  showCategoryFilter?: boolean;
 }
 
 // Banner image per category (fallback when no category photo is set in catalog)
 const HERO_IMAGES: Record<string, string> = {
   sofas: "/images/mf-signature-curved-living.jpg",
   recliners: "/images/catalogue-recliner-featured.jpg",
+  "home-theatres": "/images/recliners-kurnool-hero.jpg",
   beds: "/images/796767853_18093958568640692_8492671734547745348_n.webp",
   dining: "/images/dining-space.jpg",
   curtains: "/images/banner-living.jpg",
@@ -64,8 +67,11 @@ export const CategoryLandingTemplate: React.FC<CategoryLandingProps> = ({
   heroImage: heroOverride,
   productImageFit,
   productImageOverride,
+  hideBreadcrumb = false,
+  showCategoryFilter = false,
 }) => {
   const [priceFilter, setPriceFilter] = useState("all");
+  const [selectedCategory, setSelectedCategory] = useState("all");
   const [sort, setSort] = useState("featured");
   const [inStockOnly, setInStockOnly] = useState(false);
 
@@ -97,25 +103,34 @@ export const CategoryLandingTemplate: React.FC<CategoryLandingProps> = ({
 
   const gridProducts = useMemo(() => {
     const test = PRICE_FILTERS.find((f) => f.key === priceFilter)!.test;
-    const list = categoryProducts.filter((p) => test(priceOf(p)) && (!inStockOnly || p.inStock));
+    const list = categoryProducts.filter(
+      (p) =>
+        test(priceOf(p)) &&
+        (!inStockOnly || p.inStock) &&
+        (!showCategoryFilter || selectedCategory === "all" || p.categories?.includes(selectedCategory)),
+    );
     if (sort === "price-asc") return [...list].sort((a, b) => priceOf(a) - priceOf(b));
     if (sort === "price-desc") return [...list].sort((a, b) => priceOf(b) - priceOf(a));
     if (sort === "rating") return [...list].sort((a, b) => b.rating - a.rating);
     if (sort === "new") return [...list].sort((a, b) => b.year - a.year);
     if (products) return list; // collections keep their curated order
     return [...list].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
-  }, [products, categoryProducts, priceFilter, sort, inStockOnly]);
+  }, [products, categoryProducts, priceFilter, sort, inStockOnly, showCategoryFilter, selectedCategory]);
 
   return (
     <ShopShell>
       {({ currency, wishlistIds, toggleWishlist, addToEnquiry }) => (
         <>
           {/* Breadcrumb */}
-          <nav aria-label="Breadcrumb" className="shop-crumbs">
-            <Link href="/">Home</Link>
-            <span aria-hidden="true">/</span>
-            <span>{displayCategoryName}</span>
-          </nav>
+          {!hideBreadcrumb ? (
+            <nav aria-label="Breadcrumb" className="shop-crumbs">
+              <Link href="/">Home</Link>
+              <span aria-hidden="true">/</span>
+              <span>{displayCategoryName}</span>
+            </nav>
+          ) : (
+            <div className="cl-no-crumbs-spacer" aria-hidden="true" />
+          )}
 
           {/* Hero banner */}
           <section className="cl-hero">
@@ -178,6 +193,28 @@ export const CategoryLandingTemplate: React.FC<CategoryLandingProps> = ({
                   </label>
                 </div>
               </div>
+
+              {showCategoryFilter && catalog.categories.length > 0 && (
+                <div className="cl-chips" role="group" aria-label="Filter by category" style={{ marginBottom: "1rem" }}>
+                  <button
+                    type="button"
+                    className={selectedCategory === "all" ? "is-active" : undefined}
+                    onClick={() => setSelectedCategory("all")}
+                  >
+                    All Categories
+                  </button>
+                  {catalog.categories.map((cat) => (
+                    <button
+                      key={cat.slug}
+                      type="button"
+                      className={selectedCategory === cat.slug ? "is-active" : undefined}
+                      onClick={() => setSelectedCategory(cat.slug)}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+              )}
 
               <p className="cl-count">
                 Showing {gridProducts.length} of {categoryProducts.length} designs

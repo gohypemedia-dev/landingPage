@@ -218,7 +218,6 @@ const ProductDetailBody: React.FC<{
             )}
             <div className="pd-main">
               <Image src={gallery[imageIndex]} alt={product.name} fill priority sizes="(max-width: 1060px) 100vw, 55vw" style={{ objectFit: "cover" }} />
-              {product.tag && <span className="pt-tag">{product.tag}</span>}
               <button
                 type="button"
                 className={`pt-heart${isWishlisted ? " is-on" : ""}`}
@@ -312,6 +311,7 @@ const ProductDetailBody: React.FC<{
             </p>
           </div>
 
+          {/* Color / Finish selector temporarily hidden
           <div className="pd-option">
             <span className="pd-label">
               Finish: <b>{finish.name}</b>
@@ -333,6 +333,7 @@ const ProductDetailBody: React.FC<{
               ))}
             </div>
           </div>
+          */}
 
           {product.configurations && product.configurations.length > 0 && (
             <div className="pd-option">

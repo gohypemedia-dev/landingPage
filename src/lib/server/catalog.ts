@@ -46,6 +46,23 @@ function rowsToCatalog(products: ProductRow[], categories: CategoryRow[]): Catal
     if (parsed.success) out.products.push(toProduct(parsed.data));
     else console.warn(`[catalog] product "${row.id}" is invalid and was skipped`, parsed.error.issues[0]);
   }
+
+  // Ensure newly added built-in Home Theatres category & starter pieces appear even on already-imported DBs.
+  if (!out.categories.some((c) => c.slug === "home-theatres")) {
+    const builtIn = DEFAULT_CATALOG.categories.find((c) => c.slug === "home-theatres");
+    if (builtIn) out.categories.push(builtIn);
+  }
+  const existingIds = new Set(out.products.map((p) => p.id));
+  for (const builtInProduct of DEFAULT_CATALOG.products) {
+    if (builtInProduct.categories?.includes("home-theatres") && !existingIds.has(builtInProduct.id)) {
+      out.products.push(builtInProduct);
+    }
+  }
+  const cloudComfort = out.products.find((p) => p.id === "cloudcomfort-motorized-recliner");
+  if (cloudComfort && !cloudComfort.categories?.includes("home-theatres")) {
+    cloudComfort.categories = [...(cloudComfort.categories ?? []), "home-theatres"];
+  }
+
   return out;
 }
 
@@ -128,8 +145,20 @@ export async function saveProduct(originalId: string | null, input: ProductInput
   return transaction(async (tx) => {
     await ensureImported(tx, userId);
 
-    // Keep only categories that still exist.
+    // Ensure built-in categories referenced by the product (such as home-theatres) exist in DB.
     const known = new Set((await tx.category.findMany({ select: { slug: true } })).map((c) => c.slug));
+    for (const slug of input.categories) {
+      if (!known.has(slug)) {
+        const builtInCat = DEFAULT_CATALOG.categories.find((c) => c.slug === slug);
+        if (builtInCat) {
+          const catInput = toCategoryInput(builtInCat);
+          await tx.category.create({
+            data: { slug: catInput.slug, position: catInput.position, data: categoryData(catInput), updatedById: userId },
+          });
+          known.add(slug);
+        }
+      }
+    }
     const value: ProductInput = { ...input, categories: input.categories.filter((s) => known.has(s)) };
 
     if (originalId === null) {
@@ -147,7 +176,19 @@ export async function saveProduct(originalId: string | null, input: ProductInput
       where: { id: originalId },
       data: { data: productData({ ...value, id: originalId }), updatedById: userId },
     });
-    if (updated.count === 0) throw new CatalogError("This product no longer exists. It may have been deleted.");
+    if (updated.count === 0) {
+      const builtInProduct = DEFAULT_CATALOG.products.find((p) => p.id === originalId);
+      if (!builtInProduct) throw new CatalogError("This product no longer exists. It may have been deleted.");
+      const last = await tx.product.aggregate({ _max: { position: true } });
+      await tx.product.create({
+        data: {
+          id: originalId,
+          position: (last._max.position ?? 0) + 10,
+          data: productData({ ...value, id: originalId }),
+          updatedById: userId,
+        },
+      });
+    }
     return originalId;
   });
 }
@@ -178,7 +219,13 @@ export async function saveCategory(originalSlug: string | null, input: CategoryI
       where: { slug: originalSlug },
       data: { position: input.position, data: categoryData(input), updatedById: userId },
     });
-    if (updated.count === 0) throw new CatalogError("This category no longer exists. It may have been deleted.");
+    if (updated.count === 0) {
+      const builtInCat = DEFAULT_CATALOG.categories.find((c) => c.slug === originalSlug);
+      if (!builtInCat) throw new CatalogError("This category no longer exists. It may have been deleted.");
+      await tx.category.create({
+        data: { slug: originalSlug, position: input.position, data: categoryData(input), updatedById: userId },
+      });
+    }
     return originalSlug;
   });
 }

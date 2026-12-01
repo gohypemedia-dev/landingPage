@@ -44,6 +44,7 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
       categoryTiles={[]}
       products={categoryProducts(catalog, cat.slug)}
       heroImage={cat.image}
+      hideBreadcrumb={["chairs", "coffee-tables", "wardrobes", "dressing-tables", "decor", "outdoor", "study-office"].includes(cat.slug)}
     />
   );
 }

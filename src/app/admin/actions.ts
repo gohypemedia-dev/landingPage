@@ -47,6 +47,7 @@ function siteContentChanged() {
     revalidateTag(SITE_CONTENT_TAG, "default");
   } catch {}
   revalidatePath("/", "layout");
+  revalidatePath("/furniture-showroom-kurnool");
   revalidatePath("/admin", "layout");
 }
 
@@ -115,6 +116,7 @@ function catalogChanged() {
     revalidateTag(CATALOG_TAG, "default");
   } catch {}
   revalidatePath("/", "layout");
+  revalidatePath("/furniture-showroom-kurnool");
   revalidatePath("/admin", "layout");
   revalidatePath("/sofas-kurnool", "page");
   revalidatePath("/recliners-kurnool", "page");

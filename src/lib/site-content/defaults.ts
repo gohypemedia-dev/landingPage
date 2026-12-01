@@ -362,4 +362,66 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     ],
     buttonText: "Send Inquiry",
   },
+
+  showroomPage: {
+    heroTitle: "OUR STORY",
+    founder: {
+      image: {
+        src: "/images/about-our-story.jpg",
+        alt: "Nagella Rajagopal - Managing Director, Mallikarjuna Furniture World",
+      },
+      name: "Nagella Rajagopal",
+      role: "Managing Director",
+    },
+    ceo: {
+      image: {
+        src: "/images/about-founder.jpg",
+        alt: "Nagella Mallikarjuna - CEO, Mallikarjuna Furniture World",
+      },
+      name: "Nagella Mallikarjuna",
+      role: "CEO",
+    },
+    monogram: "MFW",
+    leadBold: "Mallikarjuna Furniture World",
+    leadText:
+      "started with a simple idea. The things we choose to live with every day should feel distinctive, deeply comfortable, and worth keeping.",
+    storyParagraph1:
+      "We began with authentic solid Burma & Ghanian teakwood and bespoke living suites, rejecting hollow boards and fast-trend disposable releases because the home deserves furniture built to last generations.",
+    storyParagraph2:
+      "From our beginnings as a master woodworking atelier to Rayalaseema's premier 15,000+ sq. ft. multi-floor flagship gallery, every suite is crafted with mature seasoned timber, precision mortise-and-tenon joints, and certified ergonomics.",
+    quoteHeading:
+      "“THE FURNITURE WE CHOOSE TO LIVE WITH SHOULD FEEL CONSIDERED, USEFUL AND WORTH KEEPING.”",
+    quoteText:
+      "Built the way we intend to furnish our own homes—welcomed into over 10,000 families across Andhra Pradesh since 1998.",
+    metrics: [
+      { eyebrow: "ALWAYS", title: "THOUGHTFULLY CRAFTED" },
+      { eyebrow: "FOUNDED WITH", title: "SOLID TEAK TIMBER" },
+      { eyebrow: "EXPANDED TO", title: "15,000+ SQ. FT. GALLERY" },
+    ],
+    signoffTitle: "Founding Leadership",
+    signoffSubtitle: "Mallikarjuna Furniture World · Kurnool",
+    signoffButtonText: "Connect on WhatsApp",
+    pillarsHeading: "EVERY PIECE, BUILT TO",
+    pillarsHeadingAccent: "THE SAME STANDARD.",
+    pillar1: {
+      title: "PRECISION",
+      desc: "Millimeter-accurate mortise joinery, hand-planed teak grains, and tailored luxury upholstery.",
+      image: { src: "/images/mf-fluted-luxury-lounge.jpg", alt: "Precision craftsmanship" },
+    },
+    pillar2: {
+      title: "LONGEVITY",
+      desc: "Kiln-seasoned Burma and Ghanian teakwood engineered to withstand generations of real family life.",
+      image: { src: "/images/bedroom-space.jpg", alt: "Solid teak longevity" },
+    },
+    pillar3: {
+      title: "CONSISTENCY",
+      desc: "Certified ergonomic recliners, high-density foam rebound, and enduring seating comfort in every suite.",
+      image: { src: "/images/catalogue-recliner-featured.jpg", alt: "Ergonomic comfort consistency" },
+    },
+    pillar4: {
+      title: "EXCLUSIVITY",
+      desc: "Bespoke dimensions, imported Italian marbles, and over 500+ curated fabrics tailored to your floor plan.",
+      image: { src: "/images/dining-space.jpg", alt: "Exclusive marble and bespoke fabrics" },
+    },
+  },
 };

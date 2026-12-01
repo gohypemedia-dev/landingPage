@@ -21,6 +21,7 @@ const text = (p: Product) => `${p.name} ${p.subtitle}`.toLowerCase();
 export const SHOP_CATEGORIES: ShopCategory[] = [
   { slug: "recliners", room: "living", label: "Recliners", href: "/recliners-kurnool", image: "/images/catalogue-recliner-featured.jpg", match: (p) => p.category === "recliners" },
   { slug: "sofas", room: "living", label: "Sofas", href: "/sofas-kurnool", image: "/images/mf-signature-curved-living.jpg", match: (p) => p.category === "sofas" },
+  { slug: "home-theatres", room: "living", label: "Home Theatres", href: "/home-theatres-kurnool", image: "/images/recliners-kurnool-hero.jpg", match: (p) => /home theatre|cinema|theatre row/.test(text(p)) || p.id === "cloudcomfort-motorized-recliner" || Boolean(p.categories?.includes("home-theatres")), inCircles: false },
   { slug: "dining", room: "dining", label: "Dining Sets", href: "/dining-tables-kurnool", image: "/images/dining-sets-hq.jpg", match: (p) => p.category === "dining" },
   { slug: "beds", room: "bedroom", label: "Beds & Cots", href: "/beds-cots-kurnool", image: "/images/796767853_18093958568640692_8492671734547745348_n.webp", match: (p) => p.category === "beds" },
   { slug: "mattresses", room: "mattresses", label: "Mattresses", href: "/mattresses-kurnool", image: "/images/bedroom-space.jpg", match: (p) => /mattress/.test(text(p)) },

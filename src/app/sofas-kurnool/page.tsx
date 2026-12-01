@@ -38,6 +38,7 @@ export default function SofasKurnoolPage() {
       filterCategoryKey="sofas"
       categoryTiles={sofaTiles}
       seoFaqs={faqs}
+      hideBreadcrumb
     />
   );
 }

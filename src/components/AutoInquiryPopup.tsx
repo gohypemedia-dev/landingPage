@@ -123,7 +123,7 @@ export const AutoInquiryPopup: React.FC<{ content: SiteContent["inquiryPopup"] }
     const cleanPhone = formData.phone.replace(/[^0-9]/g, "");
     if (!cleanPhone) {
       newErrors.phone = "Please enter your phone number";
-    } else if (cleanPhone.length < 10) {
+    } else if (cleanPhone.length !== 10) {
       newErrors.phone = "Please enter a valid 10-digit number";
     }
 
@@ -309,10 +309,12 @@ export const AutoInquiryPopup: React.FC<{ content: SiteContent["inquiryPopup"] }
                           <input
                             id="inquiry-phone"
                             type="tel"
-                            maxLength={12}
+                            inputMode="numeric"
+                            maxLength={10}
+                            pattern="[0-9]{10}"
                             value={formData.phone}
                             onChange={(e) => {
-                              const val = e.target.value.replace(/[^0-9]/g, "");
+                              const val = e.target.value.replace(/[^0-9]/g, "").slice(0, 10);
                               setFormData({ ...formData, phone: val });
                               if (errors.phone) setErrors({ ...errors, phone: undefined });
                             }}

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { SHOWROOM_INFO, getShowroomBookingWhatsAppUrl } from "@/data/products";
 import { ShopShell } from "@/components/shop/ShopShell";
+import { useSiteContent } from "@/lib/site-content/context";
 
 const ScrollProgress = dynamic(
   () => import("@/components/ScrollProgress").then((mod) => mod.ScrollProgress),
@@ -14,46 +15,18 @@ const ScrollProgress = dynamic(
 
 const SMOOTH_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
-interface Pillar {
-  id: string;
-  title: string;
-  desc: string;
-  image: string;
-}
-
-const PILLARS: Pillar[] = [
-  {
-    id: "precision",
-    title: "PRECISION",
-    desc: "Millimeter-accurate mortise joinery, hand-planed teak grains, and tailored luxury upholstery.",
-    image: "/images/mf-fluted-luxury-lounge.jpg",
-  },
-  {
-    id: "longevity",
-    title: "LONGEVITY",
-    desc: "Kiln-seasoned Burma and Ghanian teakwood engineered to withstand generations of real family life.",
-    image: "/images/bedroom-space.jpg",
-  },
-  {
-    id: "consistency",
-    title: "CONSISTENCY",
-    desc: "Certified ergonomic recliners, high-density foam rebound, and enduring seating comfort in every suite.",
-    image: "/images/catalogue-recliner-featured.jpg",
-  },
-  {
-    id: "exclusivity",
-    title: "EXCLUSIVITY",
-    desc: "Bespoke dimensions, imported Italian marbles, and over 500+ curated fabrics tailored to your floor plan.",
-    image: "/images/dining-space.jpg",
-  },
+const MARQUEE_ITEMS = [
+  "25+ YEARS OF HERITAGE",
+  "100% SOLID BURMA TEAKWOOD",
+  "LIFETIME TERMITE WARRANTY",
+  "ZERO ARTIFICIAL MARKUPS",
+  "DIRECT SHOWROOM PRICING",
+  "BESPOKE SIZING & FABRICS",
+  "COMPLIMENTARY KURNOOL DELIVERY & SETUP",
+  "15,000+ SQ. FT. GRAND GALLERY",
 ];
 
-interface StandardItem {
-  title: string;
-  content: string;
-}
-
-const STANDARDS: StandardItem[] = [
+const STANDARDS = [
   {
     title: "ONE HONEST PRICE",
     content:
@@ -159,7 +132,9 @@ const ScrollManifesto: React.FC = () => {
 };
 
 export const ShowroomPageClient: React.FC = () => {
-  const [activePillar, setActivePillar] = useState<number>(3); // "EXCLUSIVITY" expanded by default (matching reference)
+  const { showroomPage } = useSiteContent();
+  const pillars = [showroomPage.pillar1, showroomPage.pillar2, showroomPage.pillar3, showroomPage.pillar4];
+  const [activePillar, setActivePillar] = useState<number>(3);
   const [openStandard, setOpenStandard] = useState<number | null>(0); // First standard open by default
 
   const toggleStandard = (idx: number) => {
@@ -183,7 +158,7 @@ export const ShowroomPageClient: React.FC = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.8, ease: SMOOTH_EASE }}
                 >
-                  OUR STORY
+                  {showroomPage.heroTitle}
                 </motion.h1>
 
                 {/* Side-by-side Dual Leadership Photos */}
@@ -193,41 +168,24 @@ export const ShowroomPageClient: React.FC = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.85, delay: 0.1, ease: SMOOTH_EASE }}
                 >
-                  {/* Nagella Rajagopal Photo */}
-                  <div>
-                    <div className="cc-media-frame" style={{ aspectRatio: "4 / 5" }}>
-                      <Image
-                        src="/images/about-our-story.jpg"
-                        alt="Nagella Rajagopal - Managing Director, Mallikarjuna Furniture World"
-                        fill
-                        priority
-                        sizes="(max-width: 768px) 50vw, 520px"
-                        style={{ objectFit: "cover", objectPosition: "top center" }}
-                      />
+                  {[showroomPage.founder, showroomPage.ceo].map((leader, idx) => (
+                    <div key={idx}>
+                      <div className="cc-media-frame" style={{ aspectRatio: "4 / 5" }}>
+                        <Image
+                          src={leader.image.src}
+                          alt={leader.image.alt || `${leader.name} - ${leader.role}`}
+                          fill
+                          priority
+                          sizes="(max-width: 768px) 50vw, 520px"
+                          style={{ objectFit: "cover", objectPosition: "top center" }}
+                        />
+                      </div>
+                      <p className="cc-photos-caption">
+                        <strong>{leader.name}</strong>
+                        <span>{leader.role}</span>
+                      </p>
                     </div>
-                    <p className="cc-photos-caption">
-                      <strong>Nagella Rajagopal</strong>
-                      <span>Managing Director</span>
-                    </p>
-                  </div>
-
-                  {/* Nagella Mallikarjuna Photo */}
-                  <div>
-                    <div className="cc-media-frame" style={{ aspectRatio: "4 / 5" }}>
-                      <Image
-                        src="/images/about-founder.jpg"
-                        alt="Nagella Mallikarjuna - CEO, Mallikarjuna Furniture World"
-                        fill
-                        priority
-                        sizes="(max-width: 768px) 50vw, 520px"
-                        style={{ objectFit: "cover", objectPosition: "top center" }}
-                      />
-                    </div>
-                    <p className="cc-photos-caption">
-                      <strong>Nagella Mallikarjuna</strong>
-                      <span>CEO</span>
-                    </p>
-                  </div>
+                  ))}
                 </motion.div>
 
                 {/* Content Directly Below Both Photos */}
@@ -239,63 +197,45 @@ export const ShowroomPageClient: React.FC = () => {
                   transition={{ duration: 0.85, ease: SMOOTH_EASE }}
                 >
                   <p className="cc-lead-statement">
-                    <span className="cc-monogram-badge" aria-hidden="true">
-                      MFW
-                    </span>
-                    <strong>Mallikarjuna Furniture World</strong> started with a simple idea. The things we choose to live
-                    with every day should feel distinctive, deeply comfortable, and worth keeping.
+                    {showroomPage.monogram && (
+                      <span className="cc-monogram-badge" aria-hidden="true">
+                        {showroomPage.monogram}
+                      </span>
+                    )}
+                    <strong>{showroomPage.leadBold}</strong> {showroomPage.leadText}
                   </p>
 
                   <div className="cc-story-split">
                     {/* Left Column: Origins & Craft Narrative */}
                     <div>
-                      <p className="cc-body-p">
-                        We began with authentic solid Burma &amp; Ghanian teakwood and bespoke living suites, rejecting hollow
-                        boards and fast-trend disposable releases because the home deserves furniture built to last generations.
-                      </p>
-                      <p className="cc-body-p">
-                        From our beginnings as a master woodworking atelier to Rayalaseema&apos;s premier 15,000+ sq. ft.
-                        multi-floor flagship gallery, every suite is crafted with mature seasoned timber, precision
-                        mortise-and-tenon joints, and certified ergonomics.
-                      </p>
+                      <p className="cc-body-p">{showroomPage.storyParagraph1}</p>
+                      <p className="cc-body-p">{showroomPage.storyParagraph2}</p>
                     </div>
 
                     {/* Right Column: Founder's Note & Core Belief */}
                     <div>
                       <h3 className="cc-quote-heading" style={{ marginTop: 0 }}>
-                        &ldquo;THE FURNITURE WE CHOOSE TO LIVE WITH SHOULD FEEL CONSIDERED, USEFUL AND WORTH KEEPING.&rdquo;
+                        {showroomPage.quoteHeading}
                       </h3>
-                      <p className="cc-body-p">
-                        Built the way we intend to furnish our own homes—welcomed into over 10,000 families across Andhra Pradesh since 1998.
-                      </p>
+                      <p className="cc-body-p">{showroomPage.quoteText}</p>
                     </div>
                   </div>
 
                   <hr className="cc-divider-line" />
 
                   <div className="cc-micro-metrics">
-                    <div>
-                      <div className="cc-micro-eyebrow">ALWAYS</div>
-                      <div className="cc-micro-title">THOUGHTFULLY CRAFTED</div>
-                    </div>
-                    <div>
-                      <div className="cc-micro-eyebrow">FOUNDED WITH</div>
-                      <div className="cc-micro-title">SOLID TEAK TIMBER</div>
-                    </div>
-                    <div>
-                      <div className="cc-micro-eyebrow">EXPANDED TO</div>
-                      <div className="cc-micro-title">15,000+ SQ. FT. GALLERY</div>
-                    </div>
+                    {showroomPage.metrics.map((m, idx) => (
+                      <div key={idx}>
+                        <div className="cc-micro-eyebrow">{m.eyebrow}</div>
+                        <div className="cc-micro-title">{m.title}</div>
+                      </div>
+                    ))}
                   </div>
 
                   <div className="cc-story-signoff">
                     <div>
-                      <div className="cc-signoff-title">
-                        Founding Leadership
-                      </div>
-                      <div className="cc-signoff-subtitle">
-                        Mallikarjuna Furniture World · Kurnool
-                      </div>
+                      <div className="cc-signoff-title">{showroomPage.signoffTitle}</div>
+                      <div className="cc-signoff-subtitle">{showroomPage.signoffSubtitle}</div>
                     </div>
                     <a
                       href={getShowroomBookingWhatsAppUrl()}
@@ -303,7 +243,7 @@ export const ShowroomPageClient: React.FC = () => {
                       rel="noopener noreferrer"
                       className="btn-whatsapp cc-signoff-btn"
                     >
-                      <span>Connect on WhatsApp</span>
+                      <span>{showroomPage.signoffButtonText}</span>
                     </a>
                   </div>
                 </motion.div>
@@ -318,24 +258,7 @@ export const ShowroomPageClient: React.FC = () => {
             {/* Infinite Horizontal Ticker */}
             <div className="cc-marquee-wrap" aria-hidden="true">
               <div className="cc-marquee-track">
-                {[
-                  "25+ YEARS OF HERITAGE",
-                  "100% SOLID BURMA TEAKWOOD",
-                  "LIFETIME TERMITE WARRANTY",
-                  "ZERO ARTIFICIAL MARKUPS",
-                  "DIRECT SHOWROOM PRICING",
-                  "BESPOKE SIZING & FABRICS",
-                  "COMPLIMENTARY KURNOOL DELIVERY & SETUP",
-                  "15,000+ SQ. FT. GRAND GALLERY",
-                  "25+ YEARS OF HERITAGE",
-                  "100% SOLID BURMA TEAKWOOD",
-                  "LIFETIME TERMITE WARRANTY",
-                  "ZERO ARTIFICIAL MARKUPS",
-                  "DIRECT SHOWROOM PRICING",
-                  "BESPOKE SIZING & FABRICS",
-                  "COMPLIMENTARY KURNOOL DELIVERY & SETUP",
-                  "15,000+ SQ. FT. GRAND GALLERY",
-                ].map((item, idx) => (
+                {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
                   <span key={idx} className="cc-marquee-item">
                     <span>{item}</span>
                     <span className="cc-marquee-dot" />
@@ -364,7 +287,8 @@ export const ShowroomPageClient: React.FC = () => {
                 transition={{ duration: 0.8, ease: SMOOTH_EASE }}
               >
                 <h2 className="cc-pillars-heading">
-                  EVERY PIECE, BUILT TO <span className="cc-pillars-underline">THE SAME STANDARD.</span>
+                  {showroomPage.pillarsHeading}{" "}
+                  <span className="cc-pillars-underline">{showroomPage.pillarsHeadingAccent}</span>
                 </h2>
               </motion.div>
 
@@ -376,11 +300,11 @@ export const ShowroomPageClient: React.FC = () => {
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.85, delay: 0.1, ease: SMOOTH_EASE }}
               >
-                {PILLARS.map((pillar, idx) => {
+                {pillars.map((pillar, idx) => {
                   const isExpanded = activePillar === idx;
                   return (
                     <div
-                      key={pillar.id}
+                      key={`${pillar.title}-${idx}`}
                       className={`cc-pillar-card ${isExpanded ? "cc-pillar-card--expanded" : ""}`}
                       style={{ flex: isExpanded ? 3.4 : 1 }}
                       onMouseEnter={() => setActivePillar(idx)}
@@ -391,8 +315,8 @@ export const ShowroomPageClient: React.FC = () => {
                       aria-label={`${pillar.title} pillar`}
                     >
                       <Image
-                        src={pillar.image}
-                        alt={pillar.title}
+                        src={pillar.image.src}
+                        alt={pillar.image.alt || pillar.title}
                         fill
                         sizes="(max-width: 768px) 100vw, 35vw"
                         style={{

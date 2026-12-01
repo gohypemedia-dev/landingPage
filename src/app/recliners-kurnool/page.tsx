@@ -40,6 +40,7 @@ export default function ReclinersKurnoolPage() {
       filterCategoryKey="recliners"
       categoryTiles={reclinerTiles}
       seoFaqs={faqs}
+      hideBreadcrumb
     />
   );
 }

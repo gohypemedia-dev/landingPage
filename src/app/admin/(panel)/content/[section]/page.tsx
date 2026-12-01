@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { AboutEditor } from "@/components/admin/AboutEditor";
 import { SectionEditor } from "@/components/admin/SectionEditor";
 import { getSiteContentForAdmin } from "@/lib/server/site-content";
 import { isSiteContentKey, sectionHome, SITE_CONTENT_SECTIONS } from "@/lib/site-content/schema";
@@ -25,6 +26,10 @@ export default async function SectionPage({ params }: Props) {
 
   const meta = SITE_CONTENT_SECTIONS.find((s) => s.key === section)!;
   const { content, status } = await getSiteContentForAdmin();
+
+  if (section === "showroomPage") {
+    return <AboutEditor initial={content.showroomPage} status={status.showroomPage ?? null} />;
+  }
 
   return (
     <SectionEditor

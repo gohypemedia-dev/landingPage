@@ -85,6 +85,15 @@ export const Header: React.FC<HeaderProps> = ({
     room: c.room,
     count: designs(categoryProducts(catalog, c.slug).length),
   }));
+  if (!shopCategories.some((c) => c.href === "/home-theatres-kurnool")) {
+    shopCategories.push({
+      label: "Home Theatres",
+      href: "/home-theatres-kurnool",
+      image: "/images/recliners-kurnool-hero.jpg",
+      room: "living",
+      count: designs(3),
+    });
+  }
 
   // International Collection dropdown previews its pieces, then links to the full collection
   const internationalHref = "/collections/international-collection";
