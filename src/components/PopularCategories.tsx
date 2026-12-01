@@ -54,7 +54,7 @@ export const PopularCategories: React.FC = () => {
         >
           <Link href={href} className="pc-item">
             <span className="pc-circle">
-              <Image src={imageSrc} alt={label} fill sizes="(max-width: 640px) 30vw, 200px" style={{ objectFit: "cover" }} />
+              <Image src={imageSrc} alt={label} fill sizes="(max-width: 640px) 30vw, 240px" quality={90} style={{ objectFit: "cover" }} />
             </span>
             <span className="pc-label">{label}</span>
           </Link>

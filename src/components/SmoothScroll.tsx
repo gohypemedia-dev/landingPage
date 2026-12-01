@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 
@@ -8,16 +9,21 @@ import "lenis/dist/lenis.css";
 // Touch scrolling stays native; scrollable panels (drawers, modals) keep
 // their own scroll thanks to allowNestedScroll.
 export const SmoothScroll: React.FC = () => {
+  const pathname = usePathname();
+  const lenisRef = useRef<Lenis | null>(null);
+
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: 0.075,
       smoothWheel: true,
+      wheelMultiplier: 1,
       // Offset so same-page anchor jumps land below the floating navbar
       anchors: { offset: -90 },
       allowNestedScroll: true,
     });
+    lenisRef.current = lenis;
 
     let raf = 0;
     const loop = (time: number) => {
@@ -29,8 +35,17 @@ export const SmoothScroll: React.FC = () => {
     return () => {
       cancelAnimationFrame(raf);
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, []);
+
+  // Re-measure scroll height when navigating between pages (e.g. to /furniture-showroom-kurnool)
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      lenisRef.current?.resize();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [pathname]);
 
   return null;
 };

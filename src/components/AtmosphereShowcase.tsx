@@ -177,7 +177,7 @@ const BannerProductCard: React.FC<{
         fill
         sizes="400px"
         draggable={false}
-        style={{ objectFit: "contain", objectPosition: "center" }}
+        style={{ objectFit: "fill", objectPosition: "center" }}
       />
     </div>
     <div className="atm-card__meta">

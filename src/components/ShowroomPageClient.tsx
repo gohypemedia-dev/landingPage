@@ -1,10 +1,18 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { SHOWROOM_INFO, getShowroomBookingWhatsAppUrl } from "@/data/products";
 import { ShopShell } from "@/components/shop/ShopShell";
+
+const ScrollProgress = dynamic(
+  () => import("@/components/ScrollProgress").then((mod) => mod.ScrollProgress),
+  { ssr: false }
+);
+
+const SMOOTH_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 interface Pillar {
   id: string;
@@ -113,7 +121,6 @@ const ScrollWord: React.FC<{
         fontWeight: isBold ? 800 : 700,
         display: "inline-block",
         marginRight: "0.26em",
-        transition: "color 0.15s ease",
       }}
     >
       {word}
@@ -163,21 +170,34 @@ export const ShowroomPageClient: React.FC = () => {
     <ShopShell>
       {() => (
         <main className="cc-about-page">
+          <ScrollProgress />
           {/* =========================================================
               1. HERO SECTION: OUR STORY (Dual Leadership Photos + Combined Narrative)
               ========================================================= */}
           <section className="cc-hero-section">
             <div className="cc-container">
               <div className="cc-hero-wrap">
-                <h1 className="cc-page-hero-title">OUR STORY</h1>
+                <motion.h1
+                  className="cc-page-hero-title"
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.8, ease: SMOOTH_EASE }}
+                >
+                  OUR STORY
+                </motion.h1>
 
                 {/* Side-by-side Dual Leadership Photos */}
-                <div className="cc-photos-row">
+                <motion.div
+                  className="cc-photos-row"
+                  initial={{ opacity: 0, y: 28 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.85, delay: 0.1, ease: SMOOTH_EASE }}
+                >
                   {/* Nagella Rajagopal Photo */}
                   <div>
                     <div className="cc-media-frame" style={{ aspectRatio: "4 / 5" }}>
                       <Image
-                        src="/images/about-founder.jpg"
+                        src="/images/about-our-story.jpg"
                         alt="Nagella Rajagopal - Managing Director, Mallikarjuna Furniture World"
                         fill
                         priority
@@ -195,7 +215,7 @@ export const ShowroomPageClient: React.FC = () => {
                   <div>
                     <div className="cc-media-frame" style={{ aspectRatio: "4 / 5" }}>
                       <Image
-                        src="/images/about-our-story.jpg"
+                        src="/images/about-founder.jpg"
                         alt="Nagella Mallikarjuna - CEO, Mallikarjuna Furniture World"
                         fill
                         priority
@@ -208,10 +228,16 @@ export const ShowroomPageClient: React.FC = () => {
                       <span>CEO</span>
                     </p>
                   </div>
-                </div>
+                </motion.div>
 
                 {/* Content Directly Below Both Photos */}
-                <div className="cc-card-box cc-story-card">
+                <motion.div
+                  className="cc-card-box cc-story-card"
+                  initial={{ opacity: 0, y: 32 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.85, ease: SMOOTH_EASE }}
+                >
                   <p className="cc-lead-statement">
                     <span className="cc-monogram-badge" aria-hidden="true">
                       MFW
@@ -280,7 +306,7 @@ export const ShowroomPageClient: React.FC = () => {
                       <span>Connect on WhatsApp</span>
                     </a>
                   </div>
-                </div>
+                </motion.div>
               </div>
             </div>
           </section>
@@ -330,14 +356,26 @@ export const ShowroomPageClient: React.FC = () => {
               ========================================================= */}
           <section className="cc-pillars-section">
             <div className="cc-container">
-              <div style={{ textAlign: "center" }}>
+              <motion.div
+                style={{ textAlign: "center" }}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.8, ease: SMOOTH_EASE }}
+              >
                 <h2 className="cc-pillars-heading">
                   EVERY PIECE, BUILT TO <span className="cc-pillars-underline">THE SAME STANDARD.</span>
                 </h2>
-              </div>
+              </motion.div>
 
               {/* 4 Interactive Accordion Cards */}
-              <div className="cc-pillars-strip">
+              <motion.div
+                className="cc-pillars-strip"
+                initial={{ opacity: 0, y: 32 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.85, delay: 0.1, ease: SMOOTH_EASE }}
+              >
                 {PILLARS.map((pillar, idx) => {
                   const isExpanded = activePillar === idx;
                   return (
@@ -379,7 +417,7 @@ export const ShowroomPageClient: React.FC = () => {
                     </div>
                   );
                 })}
-              </div>
+              </motion.div>
             </div>
           </section>
 
@@ -430,7 +468,13 @@ export const ShowroomPageClient: React.FC = () => {
               ========================================================= */}
           <section style={{ paddingBottom: "clamp(4.5rem, 7vw, 6.5rem)" }}>
             <div className="cc-container">
-              <div className="cc-visit-card">
+              <motion.div
+                className="cc-visit-card"
+                initial={{ opacity: 0, y: 32 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.85, ease: SMOOTH_EASE }}
+              >
                 <div>
                   <h2
                     style={{
@@ -491,7 +535,7 @@ export const ShowroomPageClient: React.FC = () => {
                     style={{ objectFit: "cover" }}
                   />
                 </div>
-              </div>
+              </motion.div>
             </div>
           </section>
         </main>
