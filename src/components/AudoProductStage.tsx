@@ -88,6 +88,8 @@ export const AudoCardItem: React.FC<{
           position: "relative",
           borderRight: showDivider ? "1px solid #ECEAE5" : "none",
           background: "#FFFFFF",
+          display: "flex",
+          height: "100%",
         }}
         className="audo-card-col"
       >
@@ -97,6 +99,7 @@ export const AudoCardItem: React.FC<{
           onClick={() => onQuickView(product)}
           style={{
             width: "100%",
+            height: "100%",
             display: "flex",
             flexDirection: "column",
             cursor: "pointer",
@@ -232,6 +235,7 @@ export const AudoCardItem: React.FC<{
               alignItems: "center",
               textAlign: "center",
               width: "100%",
+              flex: 1,
             }}
           >
             {/* Dots: exact 1-to-1 match with the number of images when a product has extra images */}
@@ -313,7 +317,7 @@ export const AudoCardItem: React.FC<{
             </div>
 
             {/* Actions: WhatsApp on the left, add to inquiry list on the right */}
-            <div className="card-actions" onClick={(e) => e.stopPropagation()}>
+            <div className="card-actions" style={{ marginTop: "auto", paddingTop: "4px" }} onClick={(e) => e.stopPropagation()}>
               <a
                 href={getWhatsAppEnquiryUrl(product.name, undefined, selectedFinish.name, formattedPrice)}
                 target="_blank"
@@ -486,20 +490,6 @@ export const AudoProductStage: React.FC<AudoProductStageProps> = ({
                 </div>
               ))}
             </motion.div>
-          </div>
-        </div>
-
-        {/* Mobile progress, like the reference: 01 / 06 and a bar */}
-        <div className="audo-progress">
-          <span>
-            {String(clamped + 1).padStart(2, "0")} / {String(maxIndex + 1).padStart(2, "0")}
-          </span>
-          <div className="audo-progress__bar">
-            <motion.div
-              className="audo-progress__fill"
-              animate={{ width: `${((clamped + 1) / (maxIndex + 1)) * 100}%` }}
-              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            />
           </div>
         </div>
 

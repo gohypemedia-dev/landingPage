@@ -42,6 +42,7 @@ async function CollectionContent({ params }: { params: Promise<{ slug: string }>
       categoryTiles={[]}
       products={getCollectionProducts((await getCatalog()).products, collection.key)}
       heroImage={collection.hero}
+      hideBreadcrumb
     />
   );
 }

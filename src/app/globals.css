@@ -949,15 +949,15 @@ h4,
     object-position: center;
   }
 
-  /* Gradient overlay: light touch so the mobile video stays bright while keeping text readable */
+  /* Gradient overlay: ultra-light touch so the mobile video stays bright and clear */
   .hero-video-overlay {
     position: absolute;
     inset: 0;
     background: linear-gradient(180deg,
-        rgba(0, 0, 0, 0.14) 0%,
-        rgba(0, 0, 0, 0.02) 32%,
-        rgba(0, 0, 0, 0.14) 65%,
-        rgba(12, 26, 41, 0.34) 100%);
+        rgba(0, 0, 0, 0.06) 0%,
+        rgba(0, 0, 0, 0) 30%,
+        rgba(0, 0, 0, 0.05) 68%,
+        rgba(12, 26, 41, 0.15) 100%);
     pointer-events: none;
   }
 
@@ -9017,10 +9017,24 @@ body {
 
 /* Category grid on phones: two compact cards per row (names wrap, WhatsApp pill shows the icon only) */
 @media (max-width: 640px) {
+  .cl-grid .audo-card-col {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+  }
+
   .cl-grid .audo-card-col h3 {
     white-space: normal !important;
-    overflow: visible !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden !important;
     min-height: 2.5em;
+    height: 2.5em;
+  }
+
+  .cl-grid .card-actions {
+    margin-top: auto !important;
   }
 
   /* Comparison table: drop the long "Best For" column so name and price stay readable */
@@ -11576,5 +11590,13 @@ body {
 
   .cc-card-box {
     padding: 1.15rem 0.85rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .story-mobile-controls,
+  .catalogue-mobile-controls,
+  .audo-progress {
+    display: none !important;
   }
 }

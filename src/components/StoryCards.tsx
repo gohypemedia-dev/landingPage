@@ -121,6 +121,66 @@ export const StoryCards: React.FC = () => {
             </motion.div>
           </div>
 
+          {/* Mobile side arrows for sliding between About / Craftsmanship / Visit Us cards */}
+          {clamped > 0 && (
+            <button
+              type="button"
+              aria-label="Previous card"
+              onClick={() => setIndex(Math.max(0, clamped - 1))}
+              style={{
+                position: "absolute",
+                left: "0.75rem",
+                top: "38%",
+                transform: "translateY(-50%)",
+                zIndex: 5,
+                width: "36px",
+                height: "36px",
+                borderRadius: "50%",
+                background: "rgba(255, 255, 255, 0.92)",
+                border: "1px solid rgba(16, 43, 70, 0.14)",
+                boxShadow: "0 2px 10px rgba(0, 0, 0, 0.14)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                color: "var(--color-navy, #102B46)",
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+          )}
+          {clamped < cards.length - 1 && (
+            <button
+              type="button"
+              aria-label="Next card"
+              onClick={() => setIndex(Math.min(cards.length - 1, clamped + 1))}
+              style={{
+                position: "absolute",
+                right: "0.75rem",
+                top: "38%",
+                transform: "translateY(-50%)",
+                zIndex: 5,
+                width: "36px",
+                height: "36px",
+                borderRadius: "50%",
+                background: "rgba(255, 255, 255, 0.92)",
+                border: "1px solid rgba(16, 43, 70, 0.14)",
+                boxShadow: "0 2px 10px rgba(0, 0, 0, 0.14)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                color: "var(--color-navy, #102B46)",
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
+          )}
+
           {/* Progress bar & navigation arrows */}
           <div
             className="story-mobile-controls"

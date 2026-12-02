@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -8,7 +8,8 @@ import { useCatalog } from "@/lib/catalog/context";
 import { useSiteContent } from "@/lib/site-content/context";
 
 const EASE = [0.16, 1, 0.3, 1] as [number, number, number, number];
-const INITIAL_COUNT = 12;
+const INITIAL_DESKTOP_COUNT = 12;
+const INITIAL_MOBILE_COUNT = 9;
 
 // Circles are edited in Admin → Homepage sections → Popular categories,
 // falling back to live category photos from Admin → Categories when not overridden.
@@ -16,11 +17,20 @@ export const PopularCategories: React.FC = () => {
   const { popularCategories } = useSiteContent();
   const catalog = useCatalog();
   const [expanded, setExpanded] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
-  const hasMore = popularCategories.items.length > INITIAL_COUNT;
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth <= 1024);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+
+  const initialCount = isMobile ? INITIAL_MOBILE_COUNT : INITIAL_DESKTOP_COUNT;
+  const hasMore = popularCategories.items.length > initialCount;
   const visibleItems = expanded
     ? popularCategories.items
-    : popularCategories.items.slice(0, INITIAL_COUNT);
+    : popularCategories.items.slice(0, initialCount);
 
   return (
     <section className="pc-section" aria-labelledby="pc-heading">
@@ -53,7 +63,7 @@ export const PopularCategories: React.FC = () => {
               initial={{ opacity: 0, y: 28, scale: 0.94 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.8, delay: (i % INITIAL_COUNT) * 0.05, ease: EASE }}
+              transition={{ duration: 0.8, delay: (i % initialCount) * 0.05, ease: EASE }}
             >
               <Link href={href} className="pc-item">
                 <span className="pc-circle">
