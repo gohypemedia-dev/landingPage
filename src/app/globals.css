@@ -2224,6 +2224,14 @@ h4,
   .atm-card__price {
     font-size: 0.625rem;
   }
+
+  .atm-loop.is-x .atm-card__name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.6em;
+  }
 }
 
 /* ==========================================================================
@@ -7274,6 +7282,19 @@ body {
     padding-right: 1.25rem;
   }
 
+  .cl-grid {
+    gap: 0.75rem;
+    padding: 0 0.75rem 1.5rem;
+  }
+
+  .cl-grid>*,
+  .cl-grid>*:nth-child(3n),
+  .cl-grid>*:nth-child(2n) {
+    border: 1px solid #ECEAE5 !important;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
   .pd-info {
     padding: 1.75rem 1.25rem 2.5rem;
   }
@@ -10396,7 +10417,11 @@ body {
 
 /* Narrow cards (two per row on phones): icon-only round buttons in the corners */
 @media (max-width: 640px) {
-  .cl-grid .card-action {
+  .audo-card-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.cl-grid .card-action {
     width: 34px;
     padding: 0;
   }

@@ -8,10 +8,10 @@ export const metadata: Metadata = {
     "Explore the complete catalogue of luxury living room, bedroom, and dining furniture at Mallikarjuna Furniture World in Kurnool. 15-year Burma teakwood guarantee.",
 };
 
-// "New Arrivals" in the navbar: every product, newest first
+// "New Arrivals" in the navbar: every product, most recently added first
 export default async function AllFurniturePage() {
   const { products } = await getCatalog();
-  const newestFirst = [...products].reverse().sort((a, b) => b.year - a.year);
+  const newestFirst = [...products].reverse();
 
   return (
     <CategoryLandingTemplate

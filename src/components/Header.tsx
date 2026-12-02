@@ -91,7 +91,7 @@ export const Header: React.FC<HeaderProps> = ({
       href: "/home-theatres-kurnool",
       image: "/images/recliners-kurnool-hero.jpg",
       room: "living",
-      count: designs(3),
+      count: designs(6),
     });
   }
 

@@ -28,6 +28,10 @@ export const Hero: React.FC = () => {
 
   useEffect(() => {
     setIsMounted(true);
+    if (mobileVideoRef.current) {
+      mobileVideoRef.current.defaultPlaybackRate = 0.7;
+      mobileVideoRef.current.playbackRate = 0.7;
+    }
     [desktopVideoRef.current, mobileVideoRef.current].forEach((video) => {
       if (video) {
         video.defaultMuted = true;
@@ -80,6 +84,13 @@ export const Hero: React.FC = () => {
           playsInline
           preload="auto"
           aria-hidden="true"
+          onLoadedMetadata={(e) => {
+            e.currentTarget.defaultPlaybackRate = 0.7;
+            e.currentTarget.playbackRate = 0.7;
+          }}
+          onPlay={(e) => {
+            e.currentTarget.playbackRate = 0.7;
+          }}
           className="hero-video-element hero-video-mobile"
         />
 

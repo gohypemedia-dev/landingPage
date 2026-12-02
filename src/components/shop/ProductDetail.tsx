@@ -91,6 +91,7 @@ const ProductDetailBody: React.FC<{
   );
 
   const [imageIndex, setImageIndex] = useState(0);
+  const dragStartX = React.useRef<number | null>(null);
   const [finish, setFinish] = useState(product.finishes[0]);
   const [config, setConfig] = useState(product.configurations?.[0]);
   const [qty, setQty] = useState(1);
@@ -216,7 +217,20 @@ const ProductDetailBody: React.FC<{
                 ))}
               </div>
             )}
-            <div className="pd-main">
+            <div
+              className="pd-main"
+              style={gallery.length > 1 ? { cursor: "grab", touchAction: "pan-y", userSelect: "none" } : undefined}
+              onPointerDown={(e) => {
+                if (gallery.length > 1) dragStartX.current = e.clientX;
+              }}
+              onPointerUp={(e) => {
+                if (dragStartX.current === null || gallery.length <= 1) return;
+                const dx = e.clientX - dragStartX.current;
+                dragStartX.current = null;
+                if (dx <= -35) setImageIndex((i) => (i + 1) % gallery.length);
+                else if (dx >= 35) setImageIndex((i) => (i - 1 + gallery.length) % gallery.length);
+              }}
+            >
               <Image src={gallery[imageIndex]} alt={product.name} fill priority sizes="(max-width: 1060px) 100vw, 55vw" style={{ objectFit: "cover" }} />
               <button
                 type="button"
@@ -242,30 +256,6 @@ const ProductDetailBody: React.FC<{
                   </svg>
                 )}
               </button>
-              {gallery.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    className="audo-side-arrow audo-side-arrow--prev pd-arrow"
-                    onClick={() => setImageIndex((i) => (i - 1 + gallery.length) % gallery.length)}
-                    aria-label="Previous image"
-                  >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-                      <path d="M15 18l-6-6 6-6" />
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    className="audo-side-arrow audo-side-arrow--next pd-arrow"
-                    onClick={() => setImageIndex((i) => (i + 1) % gallery.length)}
-                    aria-label="Next image"
-                  >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-                      <path d="M9 18l6-6-6-6" />
-                    </svg>
-                  </button>
-                </>
-              )}
             </div>
           </div>
 

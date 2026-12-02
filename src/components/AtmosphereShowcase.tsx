@@ -326,9 +326,15 @@ export const AtmosphereShowcase: React.FC<AtmosphereShowcaseProps> = ({ currency
     desc: b.description,
     href: b.href,
     linkText: b.linkText,
-    image: b.image.src,
+    image:
+      i === 1 && b.image.src === "/images/bedroom-space.jpg"
+        ? "/images/bedroom-banner-light.jpg"
+        : b.image.src,
     alt: b.image.alt,
-    objectPosition: b.objectPosition || "center",
+    objectPosition:
+      i === 0 && (!b.objectPosition || b.objectPosition === "center 55%")
+        ? "center top"
+        : b.objectPosition || "center",
     bg: b.background || "#6B5B4A",
     side: i % 2 === 0 ? "left" : "right",
     products: pick(allProducts, b.productIds, b.image.src),

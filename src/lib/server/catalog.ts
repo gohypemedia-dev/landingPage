@@ -41,20 +41,30 @@ function rowsToCatalog(products: ProductRow[], categories: CategoryRow[]): Catal
     if (parsed.success) out.categories.push(toCategory(parsed.data));
     else console.warn(`[catalog] category "${row.slug}" is invalid and was skipped`, parsed.error.issues[0]);
   }
+  const deletedIds = new Set<string>();
   for (const row of products) {
+    if ((row.data as { _deleted?: boolean } | null)?._deleted) {
+      deletedIds.add(row.id);
+      continue;
+    }
     const parsed = productSchema.safeParse({ ...(row.data as object), id: row.id });
     if (parsed.success) out.products.push(toProduct(parsed.data));
     else console.warn(`[catalog] product "${row.id}" is invalid and was skipped`, parsed.error.issues[0]);
   }
 
-  // Ensure newly added built-in Home Theatres category & starter pieces appear even on already-imported DBs.
+  // Ensure newly added built-in Home Theatres, Dining & Outdoor pieces appear even on already-imported DBs,
+  // unless they were explicitly deleted in Admin.
   if (!out.categories.some((c) => c.slug === "home-theatres")) {
     const builtIn = DEFAULT_CATALOG.categories.find((c) => c.slug === "home-theatres");
     if (builtIn) out.categories.push(builtIn);
   }
   const existingIds = new Set(out.products.map((p) => p.id));
   for (const builtInProduct of DEFAULT_CATALOG.products) {
-    if (builtInProduct.categories?.includes("home-theatres") && !existingIds.has(builtInProduct.id)) {
+    const isAddedCategory =
+      builtInProduct.categories?.includes("home-theatres") ||
+      builtInProduct.categories?.includes("dining") ||
+      builtInProduct.categories?.includes("outdoor");
+    if (isAddedCategory && !existingIds.has(builtInProduct.id) && !deletedIds.has(builtInProduct.id)) {
       out.products.push(builtInProduct);
     }
   }
@@ -162,13 +172,23 @@ export async function saveProduct(originalId: string | null, input: ProductInput
     const value: ProductInput = { ...input, categories: input.categories.filter((s) => known.has(s)) };
 
     if (originalId === null) {
-      if (await tx.product.findUnique({ where: { id: value.id }, select: { id: true } })) {
+      const existing = await tx.product.findUnique({ where: { id: value.id }, select: { id: true, data: true } });
+      const wasDeleted = Boolean((existing?.data as { _deleted?: boolean } | null)?._deleted);
+      if (existing && !wasDeleted) {
         throw new CatalogError(`A product with the web address “${value.id}” already exists. Choose another.`);
       }
       const last = await tx.product.aggregate({ _max: { position: true } });
-      await tx.product.create({
-        data: { id: value.id, position: (last._max.position ?? 0) + 10, data: productData(value), updatedById: userId },
-      });
+      const nextPos = (last._max.position ?? 0) + 10;
+      if (existing && wasDeleted) {
+        await tx.product.update({
+          where: { id: value.id },
+          data: { position: nextPos, data: productData(value), updatedById: userId },
+        });
+      } else {
+        await tx.product.create({
+          data: { id: value.id, position: nextPos, data: productData(value), updatedById: userId },
+        });
+      }
       return value.id;
     }
 
@@ -196,7 +216,16 @@ export async function saveProduct(originalId: string | null, input: ProductInput
 export async function deleteProduct(id: string, userId: string) {
   await transaction(async (tx) => {
     await ensureImported(tx, userId);
-    await tx.product.deleteMany({ where: { id } });
+    const isBuiltIn = DEFAULT_CATALOG.products.some((p) => p.id === id);
+    if (isBuiltIn) {
+      await tx.product.upsert({
+        where: { id },
+        create: { id, position: 0, data: { _deleted: true }, updatedById: userId },
+        update: { data: { _deleted: true }, updatedById: userId },
+      });
+    } else {
+      await tx.product.deleteMany({ where: { id } });
+    }
   });
 }
 
