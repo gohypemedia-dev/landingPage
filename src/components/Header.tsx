@@ -424,15 +424,6 @@ export const Header: React.FC<HeaderProps> = ({
                     )}
                     <div className="mnav-sub">
                       <div className="mnav-sub-inner">
-                        {menu.landingHref && (
-                          <Link href={menu.landingHref} onClick={closeMobileMenu} className="mnav-subitem">
-                            <span className="mnav-subimg">
-                              <Image src={menu.image} alt="" fill sizes="44px" style={{ objectFit: "cover" }} />
-                            </span>
-                            <span className="mnav-sublabel">All {menu.label}</span>
-                            <small>Explore all</small>
-                          </Link>
-                        )}
                         {menu.items.map((item) => (
                           <Link key={item.href} href={item.href} onClick={closeMobileMenu} className="mnav-subitem">
                             <span className="mnav-subimg">
