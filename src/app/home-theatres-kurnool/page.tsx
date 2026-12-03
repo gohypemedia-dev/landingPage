@@ -49,6 +49,7 @@ export default async function HomeTheatresKurnoolPage() {
       categoryTiles={theatreTiles}
       seoFaqs={faqs}
       hideBreadcrumb
+      hideCount
     />
   );
 }

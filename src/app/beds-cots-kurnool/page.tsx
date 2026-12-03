@@ -34,6 +34,7 @@ export default function BedsCotsKurnoolPage() {
       categoryTiles={bedTiles}
       seoFaqs={faqs}
       hideBreadcrumb
+      hideCount
     />
   );
 }
