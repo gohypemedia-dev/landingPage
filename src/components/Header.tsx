@@ -376,9 +376,6 @@ export const Header: React.FC<HeaderProps> = ({
                       <Image src={menu.image} alt="" fill sizes="40px" style={{ objectFit: "cover" }} />
                     </span>
                     <span className="mnav-row-label">{menu.label}</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                      <path d="M9 18l6-6-6-6" />
-                    </svg>
                   </Link>
                 ) : (
                   <div key={menu.key} className={`mnav-group${mobileOpen === menu.key ? " is-open" : ""}`}>

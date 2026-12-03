@@ -3624,8 +3624,9 @@ body {
   position: relative;
   padding: 1rem 1.05rem;
   border-radius: 10px;
-  background: linear-gradient(135deg, var(--color-navy) 0%, #0c2136 100%);
-  color: var(--color-ivory);
+  background: #F4F0E7;
+  border: 1px solid rgba(16, 43, 70, 0.14);
+  color: var(--color-navy);
   overflow: hidden;
 }
 
@@ -3637,8 +3638,8 @@ body {
   width: 120px;
   height: 120px;
   border-radius: 50%;
-  border: 1px solid rgba(179, 148, 92, 0.25);
-  box-shadow: 0 0 0 18px rgba(179, 148, 92, 0.05);
+  border: 1px solid rgba(16, 43, 70, 0.12);
+  box-shadow: 0 0 0 18px rgba(16, 43, 70, 0.03);
   pointer-events: none;
 }
 
@@ -3653,26 +3654,26 @@ body {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--color-gold);
-  box-shadow: 0 0 0 3px rgba(179, 148, 92, 0.25);
+  background: #b81d24;
+  box-shadow: 0 0 0 3px rgba(184, 29, 36, 0.18);
 }
 
 .mnav-eyebrow-light {
-  color: var(--color-gold);
+  color: #b81d24;
 }
 
 .mnav-showroom-address {
   font-family: var(--font-serif);
   font-size: 1.02rem;
   line-height: 1.3;
-  color: #FFFFFF;
+  color: var(--color-navy);
   margin: 0;
 }
 
 .mnav-showroom-time {
   margin: 0.35rem 0 0;
   font-size: 0.7rem;
-  color: rgba(247, 243, 234, 0.7);
+  color: rgba(16, 43, 70, 0.78);
 }
 
 .mnav-showroom-links {
@@ -3689,10 +3690,10 @@ body {
   font-family: var(--font-sans);
   font-size: 0.72rem;
   font-weight: 600;
-  color: var(--color-gold);
+  color: #b81d24;
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: rgba(179, 148, 92, 0.5);
+  text-decoration-color: rgba(184, 29, 36, 0.45);
   cursor: pointer;
 }
 
@@ -9507,7 +9508,7 @@ body {
   font-size: 0.85rem;
   font-weight: 500;
   line-height: 1.45;
-  color: rgba(247, 243, 234, 0.92);
+  color: var(--color-navy);
   margin-top: 0.35rem;
 }
 
