@@ -47,7 +47,7 @@ export default async function LivingPage() {
       heading="Discover Living Room Furniture"
       introduction="From sculptural curved sofas and whisper-quiet German motorized recliners to private home theatre seating, accent chairs, and stone coffee tables—crafted for timeless Kurnool living."
       products={livingProducts}
-      heroImage="/images/mf-signature-curved-living.jpg"
+      heroImage="/images/living-banner-light.jpg"
       categoryTiles={[]}
       seoFaqs={faqs}
       hideBreadcrumb

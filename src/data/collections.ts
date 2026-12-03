@@ -1,6 +1,6 @@
 import { Product } from "@/types";
 
-export type CollectionKey = "new" | "bestsellers" | "exclusive" | "international";
+export type CollectionKey = "new" | "bestsellers" | "exclusive" | "international" | "italian" | "malaysian" | "american";
 
 // Curated groups that mix categories. Each has a homepage row and its own page at /collections/<slug>.
 export const COLLECTIONS: {
@@ -38,6 +38,27 @@ export const COLLECTIONS: {
     hero: "/images/mf-showroom-warehouse.jpg",
     intro: "Pieces designed abroad or made with imported materials such as Italian marble, German mechanisms and Belgian linen.",
   },
+  {
+    key: "italian",
+    slug: "italian",
+    title: "Italian Collection",
+    hero: "/images/dining-sets-hq.jpg",
+    intro: "Sculptural Italian marble dining tables, European bouclé sofas, and refined minimalist silhouettes curated for Kurnool homes.",
+  },
+  {
+    key: "malaysian",
+    slug: "malaysian",
+    title: "Malaysian Collection",
+    hero: "/images/bedroom-banner-light.jpg",
+    intro: "Precision-crafted Malaysian solid hardwood dining sets, beds, and warm contemporary silhouettes built for lasting everyday comfort.",
+  },
+  {
+    key: "american",
+    slug: "american",
+    title: "American Collection",
+    hero: "/images/recliners-kurnool-hero.jpg",
+    intro: "Generously proportioned American-style zero-gravity motorized recliners, plush home theatre rows, and sink-in luxury lounges.",
+  },
 ];
 
 // International Collection: designed abroad or built with imported materials. Add or remove product ids here.
@@ -58,6 +79,21 @@ export const getCollectionProducts = (products: Product[], key: CollectionKey): 
   const stage = STAGE_IDS.map((id) => products.find((p) => p.id === id)).filter((p): p is Product => !!p);
   const rest = products.filter((p) => !STAGE_IDS.includes(p.id));
   if (key === "international") return INTERNATIONAL_IDS.map((id) => products.find((p) => p.id === id)).filter((p): p is Product => !!p);
+  if (key === "italian") {
+    return products.filter((p) =>
+      /italian|onyx|carrara|emperador|crema|verona|palazzo|nero|marble|eave|echasse|venetian/i.test(`${p.name} ${p.subtitle} ${p.materials}`),
+    );
+  }
+  if (key === "malaysian") {
+    return products.filter((p) =>
+      /malaysian|walnut|teak|fluted|trestle|pillar|cane|nordic|kyoto|savannah|sierra/i.test(`${p.name} ${p.subtitle} ${p.materials}`),
+    );
+  }
+  if (key === "american") {
+    return products.filter((p) =>
+      /american|recliner|cinema|theatre|sectional|cloud|plush|lounger|zero-gravity|okin/i.test(`${p.name} ${p.subtitle} ${p.materials}`),
+    );
+  }
   if (key === "bestsellers") return [...products].sort((a, b) => b.reviewCount - a.reviewCount);
   if (key === "exclusive") return [...products].sort((a, b) => (a.priceINR ?? a.priceUSD) - (b.priceINR ?? b.priceUSD)).slice(0, 8);
   return [...stage, ...rest.sort((a, b) => b.year - a.year)];

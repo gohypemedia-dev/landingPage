@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CurrencyCode } from "@/types";
-import { getCollectionProducts } from "@/data/collections";
 import { ROOMS } from "@/data/categories";
 import { useCatalog } from "@/lib/catalog/context";
 import { categoryProducts } from "@/lib/catalog/queries";
@@ -95,16 +94,26 @@ export const Header: React.FC<HeaderProps> = ({
     });
   }
 
-  // International Collection dropdown previews its pieces, then links to the full collection
-  const internationalHref = "/collections/international-collection";
+  // International Collection dropdown lists Italian, Malaysian, and American collections
   const internationalItems = [
-    ...getCollectionProducts(catalog.products, "international").map((p) => ({
-      label: p.name,
-      href: `/product/${p.id}`,
-      image: p.primaryImage,
-      count: formatPriceINR(p.priceINR ?? p.priceUSD * 83.5),
-    })),
-    { label: "View All International", href: internationalHref, image: "/images/mf-showroom-warehouse.jpg", count: "See the collection" },
+    {
+      label: "Italian",
+      href: "/collections/italian",
+      image: "/images/dining-sets-hq.jpg",
+      count: "Marble & European Luxury",
+    },
+    {
+      label: "Malaysian",
+      href: "/collections/malaysian",
+      image: "/images/bedroom-banner-light.jpg",
+      count: "Solid Hardwood Craft",
+    },
+    {
+      label: "American",
+      href: "/collections/american",
+      image: "/images/recliners-kurnool-hero.jpg",
+      count: "Plush Recliners & Lounges",
+    },
   ];
 
   // Category row: International Collection, one item per room (dropdown when a room has several categories), New Arrivals.
