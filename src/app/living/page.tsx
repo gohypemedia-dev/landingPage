@@ -10,9 +10,10 @@ export const metadata: Metadata = {
 
 export default async function LivingPage() {
   const catalog = await getCatalog();
-  const PAGE_ONLY = new Set(["living", "italian", "malaysian", "american"]);
+  const PAGE_ONLY = new Set(["living", "italian", "italian-collection", "malaysian", "malaysian-collection", "american", "american-collection"]);
+  const PAGE_ONLY_HREFS = new Set(["/living", "/collections/italian", "/collections/malaysian", "/collections/american"]);
   const livingCategories = catalog.categories
-    .filter((c) => c.room === "living" && !PAGE_ONLY.has(c.slug))
+    .filter((c) => c.room === "living" && !PAGE_ONLY.has(c.slug) && !PAGE_ONLY_HREFS.has(c.href))
     .map((c) => ({ slug: c.slug, label: c.label, image: c.image }));
   const livingSlugs = new Set(livingCategories.map((c) => c.slug));
 

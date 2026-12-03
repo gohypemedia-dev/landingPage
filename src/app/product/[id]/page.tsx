@@ -1,10 +1,21 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
 import { findProduct } from "@/lib/catalog/queries";
-import { getCatalog } from "@/lib/server/catalog";
+import { CATALOG_TAG, getCatalog } from "@/lib/server/catalog";
 import { getProductFolderImages } from "@/lib/server/product-images";
 import { ProductDetail } from "@/components/shop/ProductDetail";
+
+async function getCachedProductData(id: string) {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("max");
+  const product = findProduct(await getCatalog(), id);
+  if (!product) return null;
+  const images = await getProductFolderImages(id);
+  return { product, featureImages: images.features };
+}
 
 // Prerenders every product; ones added later in the admin render on first visit.
 export async function generateStaticParams() {
@@ -34,9 +45,8 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
 
 async function ProductContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const product = findProduct(await getCatalog(), id);
-  if (!product) notFound();
-  const images = getProductFolderImages(id);
+  const data = await getCachedProductData(id);
+  if (!data) notFound();
   const extraImages: string[] = [];
-  return <ProductDetail product={product} extraImages={extraImages} featureImages={images.features} />;
+  return <ProductDetail product={data.product} extraImages={extraImages} featureImages={data.featureImages} />;
 }

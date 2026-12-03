@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { CurrencyCode, Product, ProductFinish } from "@/types";
 import { formatPriceWithCurrency, getWhatsAppEnquiryUrl } from "@/data/products";
@@ -43,6 +44,13 @@ export const AudoCardItem: React.FC<{
   showDivider,
   imageFit = "cover",
 }) => {
+    const router = useRouter();
+    const prefetched = useRef(false);
+    const prefetchProduct = () => {
+      if (prefetched.current) return;
+      prefetched.current = true;
+      router.prefetch(`/product/${product.id}`);
+    };
     const [selectedFinish, setSelectedFinish] = useState<ProductFinish>(product.finishes[0]);
     const [isHovered, setIsHovered] = useState(false);
     const [activeSlide, setActiveSlide] = useState(0);
@@ -93,7 +101,11 @@ export const AudoCardItem: React.FC<{
         className="audo-card-col"
       >
         <div
-          onMouseEnter={() => setIsHovered(true)}
+          onMouseEnter={() => {
+            setIsHovered(true);
+            prefetchProduct();
+          }}
+          onTouchStart={prefetchProduct}
           onMouseLeave={() => setIsHovered(false)}
           onClick={() => onQuickView(product)}
           style={{

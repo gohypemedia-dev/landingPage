@@ -2,6 +2,7 @@ import "server-only";
 
 import fs from "node:fs";
 import path from "node:path";
+import { cacheLife } from "next/cache";
 
 /**
  * Reads extra product photos from `public/images/products/<product-id>/`
@@ -9,7 +10,9 @@ import path from "node:path";
  * Key Features; everything else joins the product gallery when `galleryImages`
  * has not been saved in the database.
  */
-export function getProductFolderImages(id: string): { gallery: string[]; features: string[] } {
+export async function getProductFolderImages(id: string): Promise<{ gallery: string[]; features: string[] }> {
+  "use cache";
+  cacheLife("max");
   const dir = path.join(process.cwd(), "public", "images", "products", id);
   let files: string[] = [];
   try {
