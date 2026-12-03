@@ -385,6 +385,61 @@ export const showroomPageSchema = z.object({
     .meta({ label: "Core Pillar 4" }),
 });
 
+export const offersPageSchema = z.object({
+  enabled: enabled().default(true),
+  showCategoryDeals: z.boolean().default(true).meta({ label: "Show Category Deal Cards section" }),
+  showPromotions: z.boolean().default(true).meta({ label: "Show Promotion Cards section" }),
+  showCtaBanner: z.boolean().default(true).meta({ label: "Show Bottom Consultation Banner" }),
+  eyebrow: text("Small heading above title"),
+  heading: text("Heading"),
+  headingAccent: text("Highlighted word in heading"),
+  subtitle: longText("Intro paragraph"),
+  categoryDeals: list(
+    z.object({
+      badge: text("Discount badge (e.g. 30% OFF)"),
+      title: text("Category title"),
+      subtitle: text("Short subtitle"),
+      href: link("Product or Category Link", "Enter a product page (/product/product-id) or category page (/sofas-kurnool, /recliners-kurnool)"),
+      image: imageUrl("Card photo"),
+    }),
+    "Category Deal Cards",
+    12,
+    "title",
+  ),
+  promotions: list(
+    z.object({
+      badge: text("Offer badge (e.g. FESTIVE & WEDDING SPECIAL)"),
+      title: text("Offer title"),
+      description: longText("Offer description"),
+      offerPriceINR: z.coerce.number().int().min(0).meta({ label: "Offer Price (₹)" }),
+      originalPriceINR: z.coerce.number().int().min(0).meta({ label: "Original Price (₹)" }),
+      savingsText: text("Savings text (e.g. Save ₹46,000 with showroom bundle)"),
+      highlights: list(text("Bullet point"), "Highlights", 10),
+    }),
+    "Promotion Cards",
+    12,
+    "title",
+  ),
+  ctaEyebrow: text("Bottom banner small heading"),
+  ctaHeading: text("Bottom banner heading"),
+  ctaHeadingAccent: text("Bottom banner highlighted text"),
+  ctaDescription: longText("Bottom banner description"),
+  ctaImage: imageUrl("Bottom banner photo"),
+  extraSections: list(
+    z.object({
+      badge: text("Badge / Label (optional)"),
+      title: text("Section title"),
+      description: longText("Section description"),
+      image: imageUrl("Section photo", false),
+      buttonText: text("Button text (e.g. Shop Now)"),
+      buttonHref: link("Button link (or WhatsApp if blank)"),
+    }),
+    "Custom Offer Sections (shown on /offers)",
+    10,
+    "title",
+  ).default([]),
+});
+
 // ── Registry ────────────────────────────────────────────────────────────────
 
 export const siteContentSchemas = {
@@ -403,6 +458,7 @@ export const siteContentSchemas = {
   storyCards: storyCardsSchema,
   inquiryPopup: inquiryPopupSchema,
   showroomPage: showroomPageSchema,
+  offersPage: offersPageSchema,
 } as const;
 
 export type SiteContentKey = keyof typeof siteContentSchemas;
@@ -421,10 +477,10 @@ export const SITE_CONTENT_SECTIONS: {
   offer?: boolean;
 }[] = [
   { key: "hero", title: "Hero", description: "Top video, title and button" },
-  { key: "promoSlides", title: "Promo slides", description: "Two-photo banners in the top carousel", offer: true },
-  { key: "festiveOffer", title: "Festive offer", description: "Seasonal sale slide in the carousel", offer: true },
-  { key: "addOnSale", title: "Add-On sale", description: "Four-column add-on discount slide", offer: true },
-  { key: "dealBanner", title: "Deal strip", description: "Countdown, cashback and EMI banks", offer: true },
+  { key: "promoSlides", title: "Promo slides", description: "Two-photo banners in the homepage top carousel" },
+  { key: "festiveOffer", title: "Festive offer", description: "Seasonal sale slide in the homepage carousel" },
+  { key: "addOnSale", title: "Add-On sale", description: "Four-column add-on discount slide on homepage" },
+  { key: "dealBanner", title: "Deal strip", description: "Homepage countdown, cashback and EMI banks" },
   { key: "popularCategories", title: "Popular categories", description: "Round category photos" },
   { key: "productRows", title: "Product rows", description: "Titles and visibility of the product rows" },
   { key: "atmosphere", title: "Room banners", description: "Full-width Living, Bedroom, Office, Dining banners" },
@@ -444,6 +500,12 @@ export const SITE_CONTENT_SECTIONS: {
     title: "About",
     description: "Our Story, Founder & CEO photos, story card and Core Pillars on /furniture-showroom-kurnool",
     siteWide: true,
+  },
+  {
+    key: "offersPage",
+    title: "Offers page (/offers)",
+    description: "Category deal cards, promotion cards, and consultation banner on /offers",
+    offer: true,
   },
 ];
 

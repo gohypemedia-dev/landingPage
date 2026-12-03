@@ -424,4 +424,74 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       image: { src: "/images/dining-space.jpg", alt: "Exclusive marble and bespoke fabrics" },
     },
   },
+
+  offersPage: {
+    enabled: true,
+    showCategoryDeals: true,
+    showPromotions: true,
+    showCtaBanner: true,
+    eyebrow: "FESTIVE PACKAGES & SPECIAL INCENTIVES",
+    heading: "Current",
+    headingAccent: "Promotions",
+    subtitle: "Limited seasonal showroom offers for home upgrades, weddings, and zero-cost EMI assistance in Kurnool.",
+    categoryDeals: [
+      {
+        badge: "30% OFF",
+        title: "Premium Sofas",
+        subtitle: "Luxury & Comfort Combined",
+        href: "/sofas-kurnool",
+        image: "/images/mf-signature-curved-living.jpg",
+      },
+      {
+        badge: "25% OFF",
+        title: "Recliners",
+        subtitle: "Relax in Absolute Comfort",
+        href: "/recliners-kurnool",
+        image: "/images/catalogue-recliner-featured.jpg",
+      },
+      {
+        badge: "35% OFF",
+        title: "Home Theatre",
+        subtitle: "Experience the Next Level",
+        href: "/home-theatres-kurnool",
+        image: "/images/home-theatre-cognac-rows.jpg",
+      },
+      {
+        badge: "20% OFF",
+        title: "Dining Tables",
+        subtitle: "Elegance for Every Meal",
+        href: "/dining-tables-kurnool",
+        image: "/images/dining-sets-hq.jpg",
+      },
+    ],
+    promotions: [
+      {
+        badge: "FESTIVE & WEDDING SPECIAL",
+        title: "The Kurnool Complete Home Suite",
+        description:
+          "Furnish your entire 3BHK villa or apartment with solid teakwood: King Cot + Hydraulic Storage, 3+1+1 Contemporary Sofa Suite, and 6-Seater Marble Dining Table.",
+        offerPriceINR: 189000,
+        originalPriceINR: 235000,
+        savingsText: "Save ₹46,000 with showroom bundle",
+        highlights: ["Complimentary delivery in Kurnool", "Free orthopedic mattress included", "0% EMI options available"],
+      },
+      {
+        badge: "COMFORT UPGRADE",
+        title: "Exchange & Upgrade to Motorized Recliner",
+        description:
+          "Bring your old sofa or chair and get up to ₹12,000 exchange bonus towards any German OKIN motorized recliner lounge.",
+        offerPriceINR: 34000,
+        originalPriceINR: 46000,
+        savingsText: "Up to ₹12,000 Exchange Bonus",
+        highlights: ["5-year German motor warranty", "Ready stock in 3 finishes", "Same-day delivery in Kurnool town"],
+      },
+    ],
+    ctaEyebrow: "PERSONALIZED SALES & CUSTOM CONSULTATION",
+    ctaHeading: "Let's Find the Right",
+    ctaHeadingAccent: "Furniture for You.",
+    ctaDescription:
+      "Tell us what you need, and our Kurnool team can help with custom dimensions, fabric swatches, quotations, and showroom appointments.",
+    ctaImage: "/images/mf-fluted-luxury-lounge.jpg",
+    extraSections: [],
+  },
 };

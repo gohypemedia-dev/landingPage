@@ -37,6 +37,6 @@ async function ProductContent({ params }: { params: Promise<{ id: string }> }) {
   const product = findProduct(await getCatalog(), id);
   if (!product) notFound();
   const images = getProductFolderImages(id);
-  const extraImages = product.galleryImages && product.galleryImages.length > 0 ? [] : images.gallery;
+  const extraImages: string[] = [];
   return <ProductDetail product={product} extraImages={extraImages} featureImages={images.features} />;
 }

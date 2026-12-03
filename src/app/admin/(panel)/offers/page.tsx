@@ -107,6 +107,27 @@ function Summary({ content, sectionKey }: { content: SiteContent; sectionKey: st
         </dl>
       );
     }
+    case "offersPage": {
+      const o = content.offersPage;
+      return (
+        <>
+          <p className="adm-offer-headline">
+            {o.heading} <strong>{o.headingAccent}</strong> · {o.promotions.length} promotion cards
+          </p>
+          <ul className="adm-offer-items">
+            {o.categoryDeals.map((d, i) => (
+              <li key={i}>
+                <Thumb src={d.image} />
+                <span>
+                  <strong>{d.title}</strong>
+                  <small>{d.badge} · {d.subtitle}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      );
+    }
     default:
       return null;
   }
@@ -123,10 +144,13 @@ export default async function OffersPage() {
         <div>
           <h1>Offers &amp; sales</h1>
           <p className="adm-muted">
-            The sale banners on the homepage. Switch one on or off here, or press Edit to change its text, photos and
-            discounts.
+            The sale banners on the homepage and /offers page. Switch one on or off here, or press Edit to change its
+            text, photos and discounts.
           </p>
         </div>
+        <Link href="/admin/content/offersPage" className="adm-btn adm-btn--primary">
+          + Add offer
+        </Link>
       </header>
 
       <div className="adm-offers">

@@ -63,16 +63,12 @@ function rowsToCatalog(products: ProductRow[], categories: CategoryRow[]): Catal
     const isAddedCategory =
       builtInProduct.categories?.includes("home-theatres") ||
       builtInProduct.categories?.includes("dining") ||
-      builtInProduct.categories?.includes("outdoor");
+      builtInProduct.categories?.includes("outdoor") ||
+      builtInProduct.categories?.includes("sofas");
     if (isAddedCategory && !existingIds.has(builtInProduct.id) && !deletedIds.has(builtInProduct.id)) {
       out.products.push(builtInProduct);
     }
   }
-  const cloudComfort = out.products.find((p) => p.id === "cloudcomfort-motorized-recliner");
-  if (cloudComfort && !cloudComfort.categories?.includes("home-theatres")) {
-    cloudComfort.categories = [...(cloudComfort.categories ?? []), "home-theatres"];
-  }
-
   return out;
 }
 

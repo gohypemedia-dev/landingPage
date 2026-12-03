@@ -10,7 +10,7 @@ export const PromotionsSection: React.FC = () => {
       id="offers"
       style={{
         padding: "6.5rem 0",
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "var(--color-canvas, #FAF8F4)",
         borderBottom: "1px solid var(--color-card-border)",
       }}
     >
@@ -23,7 +23,7 @@ export const PromotionsSection: React.FC = () => {
               letterSpacing: "0.22em",
               textTransform: "uppercase",
               fontWeight: 700,
-              color: "var(--color-gold)",
+              color: "var(--color-burgundy)",
               display: "block",
               marginBottom: "0.75rem",
             }}
@@ -40,7 +40,7 @@ export const PromotionsSection: React.FC = () => {
               marginBottom: "1rem",
             }}
           >
-            Current <span style={{ fontStyle: "italic", color: "var(--color-gold)" }}>Promotions</span>
+            Current <span style={{ fontStyle: "italic", color: "var(--color-burgundy)" }}>Promotions</span>
           </h2>
           <p
             style={{
@@ -70,8 +70,8 @@ export const PromotionsSection: React.FC = () => {
                 style={{
                   display: "inline-block",
                   alignSelf: "flex-start",
-                  background: "var(--color-navy)",
-                  color: "var(--color-gold)",
+                  background: "var(--color-burgundy)",
+                  color: "#FFFFFF",
                   fontSize: "0.625rem",
                   letterSpacing: "0.16em",
                   textTransform: "uppercase",
@@ -122,7 +122,7 @@ export const PromotionsSection: React.FC = () => {
                   border: "1px solid rgba(16, 43, 70, 0.08)",
                 }}
               >
-                <div suppressHydrationWarning style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--color-navy)" }}>
+                <div suppressHydrationWarning style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--color-burgundy)" }}>
                   {formatPriceINR(promo.offerPriceINR)}
                 </div>
                 <div suppressHydrationWarning style={{ fontSize: "0.875rem", textDecoration: "line-through", color: "var(--color-text-muted)" }}>
@@ -147,7 +147,7 @@ export const PromotionsSection: React.FC = () => {
               >
                 {promo.highlights.map((h, i) => (
                   <li key={i} style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.8125rem", color: "var(--color-text-main)" }}>
-                    <span style={{ color: "var(--color-gold)", fontWeight: 700 }}>✓</span>
+                    <span style={{ color: "var(--color-burgundy)", fontWeight: 700 }}>✓</span>
                     <span>{h}</span>
                   </li>
                 ))}

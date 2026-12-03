@@ -117,6 +117,7 @@ export const Header: React.FC<HeaderProps> = ({
       label: "International",
       items: internationalItems,
       href: undefined as string | undefined,
+      landingHref: undefined as string | undefined,
       image: internationalItems[0]?.image ?? "/images/mf-showroom-warehouse.jpg",
     },
     ...ROOMS.map((r) => {
@@ -126,15 +127,18 @@ export const Header: React.FC<HeaderProps> = ({
         label: r.label,
         items,
         href: items.length === 1 ? items[0].href : undefined,
+        landingHref: r.key === "living" ? "/living" : r.key === "bedroom" ? "/bedroom" : undefined,
         image: items[0]?.image ?? newestProductImage,
       };
     }),
-    { key: "new-arrivals", label: "New Arrivals", items: [], href: "/furniture", image: newestProductImage },
+    { key: "new-arrivals", label: "New Arrivals", items: [], href: "/furniture", landingHref: undefined as string | undefined, image: newestProductImage },
   ];
 
   // Underline the menu for the page you're on (a dropdown counts when any of its links matches)
   const isActive = (menu: (typeof navMenus)[number]) =>
-    menu.href ? pathname === menu.href : menu.items.some((i) => i.href === pathname);
+    menu.href
+      ? pathname === menu.href
+      : (menu.landingHref && pathname === menu.landingHref) || menu.items.some((i) => i.href === pathname);
 
   return (
     <>
@@ -174,30 +178,57 @@ export const Header: React.FC<HeaderProps> = ({
                   onMouseEnter={() => setOpenMenu(menu.key)}
                   onMouseLeave={() => setOpenMenu(null)}
                 >
-                  <button
-                    type="button"
-                    className={`nav-link${isActive(menu) ? " is-current" : ""}`}
-                    aria-expanded={openMenu === menu.key}
-                    aria-haspopup="true"
-                    onClick={() => setOpenMenu(menu.key)}
-                  >
-                    <span>{menu.label}</span>
-                    <svg
-                      width="9"
-                      height="9"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.4"
-                      style={{
-                        transition: "transform 0.2s ease",
-                        transform: openMenu === menu.key ? "rotate(180deg)" : "rotate(0deg)",
-                        marginLeft: "0.4rem",
-                      }}
+                  {menu.landingHref ? (
+                    <Link
+                      href={menu.landingHref}
+                      className={`nav-link${isActive(menu) ? " is-current" : ""}`}
+                      aria-expanded={openMenu === menu.key}
+                      aria-haspopup="true"
+                      onClick={() => setOpenMenu(null)}
                     >
-                      <polyline points="6 9 12 15 18 9"></polyline>
-                    </svg>
-                  </button>
+                      <span>{menu.label}</span>
+                      <svg
+                        width="9"
+                        height="9"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.4"
+                        style={{
+                          transition: "transform 0.2s ease",
+                          transform: openMenu === menu.key ? "rotate(180deg)" : "rotate(0deg)",
+                          marginLeft: "0.4rem",
+                        }}
+                      >
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                      </svg>
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      className={`nav-link${isActive(menu) ? " is-current" : ""}`}
+                      aria-expanded={openMenu === menu.key}
+                      aria-haspopup="true"
+                      onClick={() => setOpenMenu(menu.key)}
+                    >
+                      <span>{menu.label}</span>
+                      <svg
+                        width="9"
+                        height="9"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.4"
+                        style={{
+                          transition: "transform 0.2s ease",
+                          transform: openMenu === menu.key ? "rotate(180deg)" : "rotate(0deg)",
+                          marginLeft: "0.4rem",
+                        }}
+                      >
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                      </svg>
+                    </button>
+                  )}
 
                   {openMenu === menu.key && (
                     <div className="nav-dropdown-panel">
@@ -354,6 +385,15 @@ export const Header: React.FC<HeaderProps> = ({
                     </button>
                     <div className="mnav-sub">
                       <div className="mnav-sub-inner">
+                        {menu.landingHref && (
+                          <Link href={menu.landingHref} onClick={closeMobileMenu} className="mnav-subitem">
+                            <span className="mnav-subimg">
+                              <Image src={menu.image} alt="" fill sizes="44px" style={{ objectFit: "cover" }} />
+                            </span>
+                            <span className="mnav-sublabel">All {menu.label}</span>
+                            <small>Explore all</small>
+                          </Link>
+                        )}
                         {menu.items.map((item) => (
                           <Link key={item.href} href={item.href} onClick={closeMobileMenu} className="mnav-subitem">
                             <span className="mnav-subimg">

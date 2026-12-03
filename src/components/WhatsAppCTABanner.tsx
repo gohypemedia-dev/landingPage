@@ -9,7 +9,7 @@ export const WhatsAppCTABanner: React.FC = () => {
     <section
       id="whatsapp-cta-banner"
       style={{
-        padding: "6rem 0",
+        padding: "3.75rem 0",
         backgroundColor: "var(--color-navy)",
         color: "#FFFFFF",
         position: "relative",
@@ -23,8 +23,8 @@ export const WhatsAppCTABanner: React.FC = () => {
           top: "50%",
           left: "50%",
           transform: "translate(-50%, -50%)",
-          width: "700px",
-          height: "350px",
+          width: "600px",
+          height: "280px",
           background: "radial-gradient(ellipse, rgba(197, 164, 93, 0.15) 0%, rgba(16, 43, 70, 0) 70%)",
           pointerEvents: "none",
         }}
@@ -35,7 +35,7 @@ export const WhatsAppCTABanner: React.FC = () => {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          style={{ maxWidth: "780px", margin: "0 auto" }}
+          style={{ maxWidth: "660px", margin: "0 auto" }}
         >
           <span
             style={{
@@ -45,7 +45,7 @@ export const WhatsAppCTABanner: React.FC = () => {
               fontWeight: 700,
               color: "var(--color-gold)",
               display: "block",
-              marginBottom: "1rem",
+              marginBottom: "0.75rem",
             }}
           >
             PERSONALIZED SALES & CUSTOM CONSULTATION
@@ -54,11 +54,12 @@ export const WhatsAppCTABanner: React.FC = () => {
           <h2
             style={{
               fontFamily: "var(--font-serif)",
-              fontSize: "clamp(2.25rem, 4.5vw, 3.75rem)",
+              fontSize: "clamp(1.85rem, 3.6vw, 2.85rem)",
               fontWeight: 300,
               lineHeight: 1.15,
-              marginBottom: "1.25rem",
+              marginBottom: "1rem",
               letterSpacing: "-0.015em",
+              color: "#FFFFFF",
             }}
           >
             Let&apos;s Find the Right <span style={{ fontStyle: "italic", color: "var(--color-gold)" }}>Furniture for You.</span>
@@ -66,10 +67,10 @@ export const WhatsAppCTABanner: React.FC = () => {
 
           <p
             style={{
-              fontSize: "clamp(1rem, 1.6vw, 1.15rem)",
-              lineHeight: 1.7,
+              fontSize: "clamp(0.95rem, 1.4vw, 1.05rem)",
+              lineHeight: 1.65,
               color: "rgba(247, 243, 234, 0.88)",
-              marginBottom: "2.5rem",
+              marginBottom: "1.75rem",
               fontWeight: 300,
             }}
           >

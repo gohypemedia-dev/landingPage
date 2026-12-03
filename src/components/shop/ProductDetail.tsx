@@ -82,7 +82,7 @@ const ProductDetailBody: React.FC<{
     () =>
       Array.from(
         new Set(
-          [product.primaryImage, product.hoverImage, ...(product.galleryImages ?? []), ...extraImages, ...product.finishes.map((f) => f.image)].filter(
+          [product.primaryImage, product.hoverImage, ...(product.galleryImages ?? []), ...extraImages].filter(
             (src): src is string => !!src
           )
         )

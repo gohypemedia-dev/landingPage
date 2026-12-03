@@ -34,6 +34,8 @@ export interface CategoryLandingProps {
   productImageOverride?: string;
   hideBreadcrumb?: boolean;
   showCategoryFilter?: boolean;
+  categoryFilterItems?: { slug: string; label: string; image?: string }[];
+  showCategoryCircles?: boolean;
 }
 
 // Banner image per category (fallback when no category photo is set in catalog)
@@ -69,6 +71,8 @@ export const CategoryLandingTemplate: React.FC<CategoryLandingProps> = ({
   productImageOverride,
   hideBreadcrumb = false,
   showCategoryFilter = false,
+  categoryFilterItems,
+  showCategoryCircles = false,
 }) => {
   const [priceFilter, setPriceFilter] = useState("all");
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -141,6 +145,46 @@ export const CategoryLandingTemplate: React.FC<CategoryLandingProps> = ({
             </div>
           </section>
 
+          {/* Optional category circles strip right below the banner (used on /living) */}
+          {showCategoryCircles && (categoryFilterItems ?? catalog.categories).length > 0 && (
+            <section className="cl-cat-circles-wrap" aria-label={`${baseName} categories`}>
+              <ul className="cl-cat-circles">
+                <li>
+                  <button
+                    type="button"
+                    className={`cl-cat-circle-btn${selectedCategory === "all" ? " is-active" : ""}`}
+                    onClick={() => setSelectedCategory("all")}
+                  >
+                    <span className="pc-circle">
+                      <Image src={heroImage} alt={`All ${baseName}`} fill sizes="120px" style={{ objectFit: "cover" }} />
+                    </span>
+                    <span className="pc-label">All {baseName}</span>
+                  </button>
+                </li>
+                {(categoryFilterItems ?? catalog.categories).map((cat) => (
+                  <li key={cat.slug}>
+                    <button
+                      type="button"
+                      className={`cl-cat-circle-btn${selectedCategory === cat.slug ? " is-active" : ""}`}
+                      onClick={() => setSelectedCategory(cat.slug)}
+                    >
+                      <span className="pc-circle">
+                        <Image
+                          src={cat.image || heroImage}
+                          alt={cat.label}
+                          fill
+                          sizes="120px"
+                          style={{ objectFit: "cover" }}
+                        />
+                      </span>
+                      <span className="pc-label">{cat.label}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {/* No products listed online yet: point to WhatsApp / showroom instead of an empty grid */}
           {categoryProducts.length === 0 && (
             <section className="cl-enquire">
@@ -194,7 +238,7 @@ export const CategoryLandingTemplate: React.FC<CategoryLandingProps> = ({
                 </div>
               </div>
 
-              {showCategoryFilter && catalog.categories.length > 0 && (
+              {showCategoryFilter && !showCategoryCircles && (categoryFilterItems ?? catalog.categories).length > 0 && (
                 <div className="cl-chips" role="group" aria-label="Filter by category" style={{ marginBottom: "1rem" }}>
                   <button
                     type="button"
@@ -203,7 +247,7 @@ export const CategoryLandingTemplate: React.FC<CategoryLandingProps> = ({
                   >
                     All Categories
                   </button>
-                  {catalog.categories.map((cat) => (
+                  {(categoryFilterItems ?? catalog.categories).map((cat) => (
                     <button
                       key={cat.slug}
                       type="button"

@@ -56,11 +56,10 @@ export const AudoCardItem: React.FC<{
               product.primaryImage,
               product.hoverImage,
               ...(product.galleryImages ?? []),
-              ...product.finishes.map((f) => f.image),
             ].filter((src): src is string => Boolean(src)),
           ),
         ),
-      [product.primaryImage, product.hoverImage, product.galleryImages, product.finishes],
+      [product.primaryImage, product.hoverImage, product.galleryImages],
     );
     const hasMultipleImages = cardImages.length > 1;
 
