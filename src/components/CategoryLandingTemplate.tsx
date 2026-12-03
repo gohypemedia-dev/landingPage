@@ -33,6 +33,7 @@ export interface CategoryLandingProps {
   productImageFit?: "cover" | "contain";
   productImageOverride?: string;
   hideBreadcrumb?: boolean;
+  hideCount?: boolean;
   showCategoryFilter?: boolean;
   categoryFilterItems?: { slug: string; label: string; image?: string }[];
   showCategoryCircles?: boolean;
@@ -70,6 +71,7 @@ export const CategoryLandingTemplate: React.FC<CategoryLandingProps> = ({
   productImageFit,
   productImageOverride,
   hideBreadcrumb = false,
+  hideCount = false,
   showCategoryFilter = false,
   categoryFilterItems,
   showCategoryCircles = false,
@@ -260,9 +262,11 @@ export const CategoryLandingTemplate: React.FC<CategoryLandingProps> = ({
                 </div>
               )}
 
-              <p className="cl-count">
-                Showing {gridProducts.length} of {categoryProducts.length} designs
-              </p>
+              {!hideCount && (
+                <p className="cl-count">
+                  Showing {gridProducts.length} of {categoryProducts.length} designs
+                </p>
+              )}
 
               {gridProducts.length > 0 ? (
                 <div className="cl-grid">

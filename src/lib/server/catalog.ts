@@ -52,11 +52,12 @@ function rowsToCatalog(products: ProductRow[], categories: CategoryRow[]): Catal
     else console.warn(`[catalog] product "${row.id}" is invalid and was skipped`, parsed.error.issues[0]);
   }
 
-  // Ensure newly added built-in Home Theatres, Dining & Outdoor pieces appear even on already-imported DBs,
-  // unless they were explicitly deleted in Admin.
-  if (!out.categories.some((c) => c.slug === "home-theatres")) {
-    const builtIn = DEFAULT_CATALOG.categories.find((c) => c.slug === "home-theatres");
-    if (builtIn) out.categories.push(builtIn);
+  // Ensure newly added built-in page categories appear even on already-imported DBs.
+  for (const slug of ["home-theatres", "living", "bedroom", "italian", "malaysian", "american"]) {
+    if (!out.categories.some((c) => c.slug === slug)) {
+      const builtIn = DEFAULT_CATALOG.categories.find((c) => c.slug === slug);
+      if (builtIn) out.categories.push(builtIn);
+    }
   }
   const existingIds = new Set(out.products.map((p) => p.id));
   for (const builtInProduct of DEFAULT_CATALOG.products) {
@@ -64,7 +65,8 @@ function rowsToCatalog(products: ProductRow[], categories: CategoryRow[]): Catal
       builtInProduct.categories?.includes("home-theatres") ||
       builtInProduct.categories?.includes("dining") ||
       builtInProduct.categories?.includes("outdoor") ||
-      builtInProduct.categories?.includes("sofas");
+      builtInProduct.categories?.includes("sofas") ||
+      builtInProduct.categories?.includes("beds");
     if (isAddedCategory && !existingIds.has(builtInProduct.id) && !deletedIds.has(builtInProduct.id)) {
       out.products.push(builtInProduct);
     }

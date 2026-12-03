@@ -43,6 +43,8 @@ async function CollectionContent({ params }: { params: Promise<{ slug: string }>
       products={getCollectionProducts((await getCatalog()).products, collection.key)}
       heroImage={collection.hero}
       hideBreadcrumb
+      hideCount={collection.slug === "malaysian" || collection.slug === "italian" || collection.slug === "american"}
+      hideCount={collection.slug === "malaysian" || collection.slug === "italian" || collection.slug === "american"}
     />
   );
 }

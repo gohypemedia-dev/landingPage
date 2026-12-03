@@ -56,7 +56,7 @@ export const COLLECTIONS: {
     key: "american",
     slug: "american",
     title: "American Collection",
-    hero: "/images/recliners-kurnool-hero.jpg",
+    hero: "/images/american-banner-light.jpg",
     intro: "Generously proportioned American-style zero-gravity motorized recliners, plush home theatre rows, and sink-in luxury lounges.",
   },
 ];
@@ -80,18 +80,24 @@ export const getCollectionProducts = (products: Product[], key: CollectionKey): 
   const rest = products.filter((p) => !STAGE_IDS.includes(p.id));
   if (key === "international") return INTERNATIONAL_IDS.map((id) => products.find((p) => p.id === id)).filter((p): p is Product => !!p);
   if (key === "italian") {
-    return products.filter((p) =>
-      /italian|onyx|carrara|emperador|crema|verona|palazzo|nero|marble|eave|echasse|venetian/i.test(`${p.name} ${p.subtitle} ${p.materials}`),
+    return products.filter(
+      (p) =>
+        p.categories?.includes("italian") ||
+        /italian|onyx|carrara|emperador|crema|verona|palazzo|nero|marble|eave|echasse|venetian/i.test(`${p.name} ${p.subtitle} ${p.materials}`),
     );
   }
   if (key === "malaysian") {
-    return products.filter((p) =>
-      /malaysian|walnut|teak|fluted|trestle|pillar|cane|nordic|kyoto|savannah|sierra/i.test(`${p.name} ${p.subtitle} ${p.materials}`),
+    return products.filter(
+      (p) =>
+        p.categories?.includes("malaysian") ||
+        /malaysian|walnut|teak|fluted|trestle|pillar|cane|nordic|kyoto|savannah|sierra/i.test(`${p.name} ${p.subtitle} ${p.materials}`),
     );
   }
   if (key === "american") {
-    return products.filter((p) =>
-      /american|recliner|cinema|theatre|sectional|cloud|plush|lounger|zero-gravity|okin/i.test(`${p.name} ${p.subtitle} ${p.materials}`),
+    return products.filter(
+      (p) =>
+        p.categories?.includes("american") ||
+        /american|recliner|cinema|theatre|sectional|cloud|plush|lounger|zero-gravity|okin/i.test(`${p.name} ${p.subtitle} ${p.materials}`),
     );
   }
   if (key === "bestsellers") return [...products].sort((a, b) => b.reviewCount - a.reviewCount);

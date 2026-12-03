@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default async function BedroomPage() {
   const catalog = await getCatalog();
   const bedroomCategories = catalog.categories
-    .filter((c) => c.room === "bedroom")
+    .filter((c) => c.room === "bedroom" && c.slug !== "bedroom")
     .map((c) => ({ slug: c.slug, label: c.label, image: c.image }));
   const bedroomSlugs = new Set(bedroomCategories.map((c) => c.slug));
 
