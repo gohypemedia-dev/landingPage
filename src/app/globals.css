@@ -12092,3 +12092,47 @@ body {
     height: 68px;
   }
 }
+
+.room-view-more-btn {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.8rem 2rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--color-navy);
+  background: transparent;
+  color: var(--color-navy);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.room-view-more-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #b81d24;
+  transform: translateX(-100%);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.room-view-more-btn:hover,
+.room-view-more-btn:active,
+.room-view-more-btn:focus-visible {
+  border-color: #b81d24;
+  color: #ffffff;
+}
+
+.room-view-more-btn:hover::before,
+.room-view-more-btn:active::before,
+.room-view-more-btn:focus-visible::before {
+  transform: translateX(0);
+}

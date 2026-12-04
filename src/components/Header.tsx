@@ -33,7 +33,6 @@ export const Header: React.FC<HeaderProps> = ({
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState<string | null>(null);
   const pathname = usePathname();
-  const [contactModalOpen, setContactModalOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -130,18 +129,24 @@ export const Header: React.FC<HeaderProps> = ({
       label: "International",
       items: internationalItems,
       href: undefined as string | undefined,
-      landingHref: undefined as string | undefined,
-      image: internationalItems[0]?.image ?? "/images/mf-showroom-warehouse.jpg",
+      landingHref: "/international" as string | undefined,
+      image: "/images/nav-earth-globe.jpg",
     },
     ...ROOMS.map((r) => {
       const items = shopCategories.filter((c) => c.room === r.key);
+      const roomThumbnail =
+        r.key === "living"
+          ? "/images/living-banner-light.jpg"
+          : r.key === "bedroom"
+            ? "/images/bedroom-banner-light.jpg"
+            : items[0]?.image ?? newestProductImage;
       return {
         key: r.key as string,
         label: r.label,
         items,
         href: items.length === 1 ? items[0].href : undefined,
         landingHref: r.key === "living" ? "/living" : r.key === "bedroom" ? "/bedroom" : undefined,
-        image: items[0]?.image ?? newestProductImage,
+        image: roomThumbnail,
       };
     }),
     { key: "new-arrivals", label: "New Arrivals", items: [], href: "/furniture", landingHref: undefined as string | undefined, image: newestProductImage },
@@ -386,8 +391,15 @@ export const Header: React.FC<HeaderProps> = ({
                           onClick={closeMobileMenu}
                           style={{ display: "flex", alignItems: "center", gap: "12px", flex: 1, minWidth: 0, textDecoration: "none", color: "inherit" }}
                         >
-                          <span className="mnav-row-img">
-                            <Image src={menu.image} alt="" fill sizes="40px" style={{ objectFit: "cover" }} />
+                          <span
+                            className="mnav-row-img"
+                            style={menu.key === "international" ? { background: "transparent" } : undefined}
+                          >
+                            {menu.key === "international" ? (
+                              <Image src="/images/nav-earth-icon.png" alt="" fill sizes="48px" style={{ objectFit: "contain", mixBlendMode: "multiply", transform: "scale(1.28)" }} />
+                            ) : (
+                              <Image src={menu.image} alt="" fill sizes="40px" style={{ objectFit: "cover" }} />
+                            )}
                           </span>
                           <span className="mnav-row-label">{menu.label}</span>
                         </Link>
@@ -449,15 +461,9 @@ export const Header: React.FC<HeaderProps> = ({
                 <a href={SHOWROOM_INFO.googleMapsUrl} target="_blank" rel="noopener noreferrer">
                   Get Directions
                 </a>
-                <button
-                  type="button"
-                  onClick={() => {
-                    closeMobileMenu();
-                    setContactModalOpen(true);
-                  }}
-                >
+                <Link href="/contact" onClick={closeMobileMenu}>
                   Contact &amp; Timings
-                </button>
+                </Link>
               </div>
             </div>
 
@@ -484,136 +490,6 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         )}
       </header>
-
-      {/* CONTACT / SHOWROOM DETAILS MODAL */}
-      {contactModalOpen && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            backgroundColor: "rgba(16, 43, 70, 0.75)",
-            backdropFilter: "blur(8px)",
-            zIndex: 1100,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "1.5rem",
-            animation: "fadeIn 0.25s ease",
-          }}
-          onClick={() => setContactModalOpen(false)}
-        >
-          <div
-            style={{
-              background: "#FFFFFF",
-              borderRadius: "8px",
-              padding: "2.5rem",
-              maxWidth: "480px",
-              width: "100%",
-              boxShadow: "0 20px 50px rgba(0, 0, 0, 0.3)",
-              position: "relative",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              onClick={() => setContactModalOpen(false)}
-              aria-label="Close modal"
-              style={{
-                position: "absolute",
-                top: "1.25rem",
-                right: "1.25rem",
-                background: "transparent",
-                border: "none",
-                fontSize: "1.25rem",
-                cursor: "pointer",
-                color: "var(--color-navy)",
-              }}
-            >
-              ✕
-            </button>
-
-            <div style={{ textAlign: "center", marginBottom: "1.75rem" }}>
-              <div
-                style={{
-                  width: "48px",
-                  height: "48px",
-                  borderRadius: "50%",
-                  background: "rgba(16, 43, 70, 0.06)",
-                  border: "1px solid var(--color-gold)",
-                  color: "var(--color-gold)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  margin: "0 auto 1rem",
-                }}
-              >
-                📍
-              </div>
-
-              <span
-                style={{
-                  fontSize: "0.6875rem",
-                  letterSpacing: "0.16em",
-                  textTransform: "uppercase",
-                  color: "var(--color-gold)",
-                  fontWeight: 700,
-                  display: "block",
-                  marginBottom: "0.25rem",
-                }}
-              >
-                MALLIKARJUNA FURNITURE WORLD
-              </span>
-
-              <h3
-                style={{
-                  fontFamily: "var(--font-serif)",
-                  fontSize: "1.65rem",
-                  color: "var(--color-navy)",
-                  marginBottom: "0.5rem",
-                }}
-              >
-                Contact & Showroom Visit
-              </h3>
-
-              <p style={{ fontSize: "0.875rem", color: "var(--color-text-secondary)", lineHeight: 1.55 }}>
-                {SHOWROOM_INFO.address}
-              </p>
-              <div style={{ fontSize: "0.8125rem", color: "var(--color-gold)", fontWeight: 600, marginTop: "0.4rem" }}>
-                🕒 {SHOWROOM_INFO.timing}
-              </div>
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-              <a
-                href={getWhatsAppEnquiryUrl("Contact Modal Inquiry")}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-whatsapp"
-                style={{ width: "100%", padding: "0.85rem", justifyContent: "center", borderRadius: "6px" }}
-              >
-                <span>CHAT ON WHATSAPP: {SHOWROOM_INFO.displayWhatsApp}</span>
-              </a>
-
-              <a
-                href={`tel:${SHOWROOM_INFO.phone}`}
-                className="btn-secondary"
-                style={{ width: "100%", padding: "0.85rem", justifyContent: "center", borderRadius: "6px" }}
-              >
-                <span>CALL SHOWROOM: {SHOWROOM_INFO.displayPhone}</span>
-              </a>
-
-              <a
-                href={SHOWROOM_INFO.googleMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary"
-                style={{ width: "100%", padding: "0.85rem", justifyContent: "center", borderRadius: "6px", fontSize: "0.75rem" }}
-              >
-                <span>GET GOOGLE MAP DIRECTIONS</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Responsive styles handled globally in globals.css */}
     </>

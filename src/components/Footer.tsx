@@ -20,7 +20,6 @@ const collectionLinks = [
   { label: "International Collection", href: "/collections/international-collection" },
   { label: "Best Sellers", href: "/collections/best-sellers" },
   { label: "Online Exclusive", href: "/collections/online-exclusive" },
-  { label: "Offers", href: "/offers" },
   { label: "Our Showroom", href: "/furniture-showroom-kurnool" },
 ];
 

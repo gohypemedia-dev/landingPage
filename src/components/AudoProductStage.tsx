@@ -18,8 +18,14 @@ interface AudoProductStageProps {
   onAddToCart?: (p: Product, f: ProductFinish) => void;
   collection?: CollectionType;
   title: string;
+  titlePrefix?: React.ReactNode;
   /** Show these products instead of a homepage collection (used on category & product pages) */
   products?: Product[];
+  autoPlay?: boolean;
+  autoPlayIntervalMs?: number;
+  viewMoreHref?: string;
+  viewMoreLabel?: string;
+  viewMoreClassName?: string;
 }
 
 type CollectionType = CollectionKey;
@@ -372,7 +378,13 @@ export const AudoProductStage: React.FC<AudoProductStageProps> = ({
   onAddToCart,
   collection = "new",
   title,
+  titlePrefix,
   products,
+  autoPlay: autoPlayOverride,
+  autoPlayIntervalMs,
+  viewMoreHref,
+  viewMoreLabel,
+  viewMoreClassName,
 }) => {
   const catalog = useCatalog();
   const [index, setIndex] = useState(0);
@@ -401,7 +413,7 @@ export const AudoProductStage: React.FC<AudoProductStageProps> = ({
   const [inView, setInView] = useState(false);
   const [tick, setTick] = useState(0);
   const hovering = React.useRef(false);
-  const autoPlay = !products;
+  const autoPlay = autoPlayOverride ?? !products;
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -416,9 +428,9 @@ export const AudoProductStage: React.FC<AudoProductStageProps> = ({
     const id = setTimeout(() => {
       if (hovering.current || Date.now() - lastTouch.current < 5000) setTick((t) => t + 1); // hovered or recently touched: wait
       else setIndex(clamped >= maxIndex ? 0 : clamped + 1);
-    }, VISIBLE === 1 ? 3500 : 1500); // phones keep a gentler pace; laptops/desktops move every 1.5s
+    }, autoPlayIntervalMs ?? (VISIBLE === 1 ? 3500 : 1500)); // phones keep a gentler pace; laptops/desktops move every 1.5s
     return () => clearTimeout(id);
-  }, [autoPlay, inView, clamped, maxIndex, tick, VISIBLE]);
+  }, [autoPlay, inView, clamped, maxIndex, tick, VISIBLE, autoPlayIntervalMs]);
 
   // Swipe / drag the track sideways to move one card at a time.
   const swipeStart = React.useRef<number | null>(null);
@@ -447,7 +459,10 @@ export const AudoProductStage: React.FC<AudoProductStageProps> = ({
       <div className="audo-stage-container" style={{ background: "#FFFFFF", overflow: "hidden" }}>
         {/* Header Row: Title */}
         <div className="audo-header-row">
-          <h2 className="audo-tab-btn is-active">{title}</h2>
+          <h2 className="audo-tab-btn is-active" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "0.6rem", lineHeight: 1 }}>
+            {titlePrefix}
+            <span style={{ lineHeight: 1, display: "inline-block" }}>{title}</span>
+          </h2>
         </div>
 
         {/* Sliding product track, with minimal side arrows centred on the images */}
@@ -514,24 +529,30 @@ export const AudoProductStage: React.FC<AudoProductStageProps> = ({
             justifyContent: "center",
           }}
         >
-          <Link
-            href={products ? "/furniture" : collectionHref(collection)}
-            style={{
-              fontFamily: "var(--font-sans)",
-              fontSize: "0.875rem",
-              fontWeight: 700,
-              color: "#111111",
-              textDecoration: "none",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "0.6rem",
-            }}
-          >
-            <span>{products ? "Shop All" : "View All"}</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
-          </Link>
+          {viewMoreClassName ? (
+            <Link href={viewMoreHref || "/furniture"} className={viewMoreClassName}>
+              {viewMoreLabel || "View More"}
+            </Link>
+          ) : (
+            <Link
+              href={viewMoreHref ?? (products ? "/furniture" : collectionHref(collection))}
+              style={{
+                fontFamily: "var(--font-sans)",
+                fontSize: "0.875rem",
+                fontWeight: 700,
+                color: "#111111",
+                textDecoration: "none",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.6rem",
+              }}
+            >
+              <span>{viewMoreLabel ?? (products ? "Shop All" : "View All")}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </Link>
+          )}
         </div>
       </div>
     </section>

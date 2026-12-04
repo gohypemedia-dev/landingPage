@@ -4,7 +4,6 @@ import { submitEnquiryAction } from "@/app/actions/enquiry";
 import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { SHOWROOM_INFO } from "@/data/products";
-import { BrandLogo } from "@/components/BrandLogo";
 import type { SiteContent } from "@/lib/site-content/schema";
 
 interface InquiryData {
@@ -223,10 +222,6 @@ export const AutoInquiryPopup: React.FC<{ content: SiteContent["inquiryPopup"] }
                       priority={i === 0}
                     />
                   ))}
-                  <div className="inquiry-promo-copy">
-                    <BrandLogo height={36} className="inquiry-promo-logo" />
-                  </div>
-
                   {PROMO_SLIDES.length > 1 && (
                     <div className="inquiry-promo-dots" role="tablist" aria-label="Banner images">
                       {PROMO_SLIDES.map((slide, i) => (

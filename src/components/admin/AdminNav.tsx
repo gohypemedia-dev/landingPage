@@ -11,7 +11,6 @@ const LINKS = [
   { href: "/admin", label: "Homepage sections", exact: true },
   { href: "/admin/products", label: "Products" },
   { href: "/admin/categories", label: "Categories" },
-  { href: "/admin/offers", label: "Offers & sales" },
   { href: "/admin/content/inquiryPopup", label: "Inquiry popup" },
   { href: "/admin/content/showroomPage", label: "About" },
   { href: "/admin/media", label: "Media library" },

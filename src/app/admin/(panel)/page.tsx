@@ -41,14 +41,6 @@ export default async function AdminHome() {
         </div>
       </div>
 
-      <p className="adm-muted">
-        Sale banners (promo slides, festive offer, Add-On sale, deal strip) are under{" "}
-        <Link href="/admin/offers" className="adm-link">
-          Offers &amp; sales
-        </Link>
-        .
-      </p>
-
       <ol className="adm-sections">
         {HOMEPAGE_SECTIONS.map((s, i) => {
           const value = content[s.key] as { enabled?: boolean };
