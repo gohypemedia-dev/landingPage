@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 
 import { AdminNav } from "@/components/admin/AdminNav";
-import { getPrisma } from "@/lib/server/db";
+import { getNewEnquiriesCount } from "@/lib/server/admin-stats";
 import { isDatabaseConfigured } from "@/lib/server/env";
 import { isLoginSkipped, requireAdmin } from "@/lib/server/session";
 
@@ -16,8 +16,7 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
 async function AuthGate({ children }: { children: React.ReactNode }) {
   if (!isDatabaseConfigured()) return <SetupNotice />;
 
-  const user = await requireAdmin();
-  const newEnquiries = await getPrisma().enquiry.count({ where: { status: "NEW" } });
+  const [user, newEnquiries] = await Promise.all([requireAdmin(), getNewEnquiriesCount()]);
 
   return (
     <div className="adm-shell">

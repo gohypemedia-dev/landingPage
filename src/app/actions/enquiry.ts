@@ -1,6 +1,9 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { z } from "zod";
+
+import { ADMIN_ENQUIRIES_TAG } from "@/lib/server/admin-stats";
 
 import { getPrisma } from "@/lib/server/db";
 import { isDatabaseConfigured } from "@/lib/server/env";
@@ -30,6 +33,9 @@ export async function submitEnquiryAction(input: unknown): Promise<{ ok: boolean
   const { name, phone, category, requirement, pagePath } = parsed.data;
   try {
     await getPrisma().enquiry.create({ data: { name, phone, category, requirement, pagePath } });
+    try {
+      updateTag(ADMIN_ENQUIRIES_TAG);
+    } catch {}
     return { ok: true };
   } catch (error) {
     console.error("[enquiry] could not be saved", error);

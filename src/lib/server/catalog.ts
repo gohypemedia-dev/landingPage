@@ -107,8 +107,12 @@ export async function getCatalog(): Promise<Catalog> {
   }
 }
 
-/** Fresh (uncached) read for the admin. `imported` is false while the built-in catalog is in use. */
+/** Cached read for the admin (invalidated by updateTag when saved/deleted/imported). */
 export async function getCatalogForAdmin() {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("max");
+
   const { products, categories, imported } = await loadRows(getPrisma());
   if (!imported) return { catalog: DEFAULT_CATALOG, imported, updatedAt: {} as Record<string, string> };
   const updatedAt = Object.fromEntries([

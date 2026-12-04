@@ -56,8 +56,12 @@ export async function getSiteContent(): Promise<SiteContent> {
 
 export type SectionStatus = { updatedAt: string; updatedBy: string | null } | null;
 
-/** Fresh (uncached) read for the admin, with who last edited each section. */
+/** Cached read for the admin (invalidated by updateTag when saved/reset). */
 export async function getSiteContentForAdmin() {
+  "use cache";
+  cacheTag(SITE_CONTENT_TAG);
+  cacheLife("max");
+
   const rows = await getPrisma().siteContent.findMany();
   const editorIds = [...new Set(rows.map((r) => r.updatedById).filter((id): id is string => !!id))];
   const editors = editorIds.length

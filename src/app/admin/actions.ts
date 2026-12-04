@@ -14,6 +14,7 @@ import {
   saveCategory,
   saveProduct,
 } from "@/lib/server/catalog";
+import { ADMIN_ENQUIRIES_TAG, ADMIN_MEDIA_TAG } from "@/lib/server/admin-stats";
 import { getPrisma } from "@/lib/server/db";
 import { getR2Env } from "@/lib/server/env";
 import { assertAdmin, UnauthorizedError } from "@/lib/server/session";
@@ -241,6 +242,9 @@ export async function registerMediaAction(input: unknown): Promise<ActionResult<
         uploadedById: user.id,
       },
     });
+    try {
+      updateTag(ADMIN_MEDIA_TAG);
+    } catch {}
     revalidatePath("/admin/media");
     return { ok: true, data: toMediaItem(asset) };
   } catch (error) {
@@ -297,6 +301,9 @@ export async function deleteMediaAction(id: unknown, force = false): Promise<Act
 
     await deleteObject(asset.objectKey);
     await getPrisma().mediaAsset.delete({ where: { id } });
+    try {
+      updateTag(ADMIN_MEDIA_TAG);
+    } catch {}
     revalidatePath("/admin/media");
     return { ok: true };
   } catch (error) {
@@ -314,6 +321,9 @@ export async function updateEnquiryStatusAction(id: unknown, status: unknown): P
   try {
     await assertAdmin();
     await getPrisma().enquiry.update({ where: { id: parsed.data.id }, data: { status: parsed.data.status } });
+    try {
+      updateTag(ADMIN_ENQUIRIES_TAG);
+    } catch {}
     revalidatePath("/admin/enquiries");
     revalidatePath("/admin");
     return { ok: true };
@@ -327,6 +337,9 @@ export async function deleteEnquiryAction(id: unknown): Promise<ActionResult> {
   try {
     await assertAdmin();
     await getPrisma().enquiry.deleteMany({ where: { id } });
+    try {
+      updateTag(ADMIN_ENQUIRIES_TAG);
+    } catch {}
     revalidatePath("/admin/enquiries");
     revalidatePath("/admin");
     return { ok: true };

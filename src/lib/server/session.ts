@@ -47,6 +47,16 @@ export const getCurrentUser = cache(async () => {
   const session = await getAuth().api.getSession({ headers: await headers() });
   if (!session?.user.id) return null;
 
+  const sessionUser = session.user as { id: string; name: string; email: string; role?: string };
+  if (sessionUser.role === "ADMIN" || sessionUser.role === "EDITOR") {
+    return {
+      id: sessionUser.id,
+      name: sessionUser.name,
+      email: sessionUser.email,
+      role: sessionUser.role,
+    };
+  }
+
   return getPrisma().user.findUnique({ where: { id: session.user.id }, select: userSelect });
 });
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { getPrisma } from "@/lib/server/db";
+import { getMediaAssetCount, getNewEnquiriesCount } from "@/lib/server/admin-stats";
 import { getSiteContentForAdmin } from "@/lib/server/site-content";
 import { HOMEPAGE_SECTIONS } from "@/lib/site-content/schema";
 import { requireAdmin } from "@/lib/server/session";
@@ -13,8 +13,8 @@ export default async function AdminHome() {
   await requireAdmin();
   const [{ content, status }, mediaCount, newEnquiries] = await Promise.all([
     getSiteContentForAdmin(),
-    getPrisma().mediaAsset.count(),
-    getPrisma().enquiry.count({ where: { status: "NEW" } }),
+    getMediaAssetCount(),
+    getNewEnquiriesCount(),
   ]);
 
   return (

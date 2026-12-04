@@ -3888,27 +3888,35 @@ body {
   border: 1.5px solid rgba(179, 148, 92, 0.4);
   box-shadow: 0 25px 70px rgba(9, 22, 36, 0.45), 0 0 45px rgba(179, 148, 92, 0.14);
   overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   -webkit-overflow-scrolling: touch;
   animation: inquiryPopIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   padding: 0;
 }
 
+.inquiry-popup-card.compact-card::-webkit-scrollbar {
+  display: none;
+}
+
 /* Promo banner across the top of the card */
 .inquiry-promo {
   position: relative;
-  height: 196px;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  height: auto;
   overflow: hidden;
-  background: #EFE6D6;
+  background: transparent;
   border-bottom: 1px solid rgba(179, 148, 92, 0.35);
 }
 
-/* Slides stack and crossfade; the active one also drifts in slightly */
+/* Slides stack and crossfade edge-to-edge without extra background */
 .inquiry-promo-img {
   object-fit: cover;
+  object-position: center center;
   opacity: 0;
-  transform: scale(1.08);
-  transform-origin: 85% 80%;
-  transition: opacity 0.9s ease, transform 3.6s ease-out;
+  transition: opacity 0.9s ease;
 }
 
 .inquiry-promo-img.is-active {
@@ -10291,7 +10299,8 @@ body {
   }
 
   .inquiry-popup-card.compact-card .inquiry-promo {
-    height: clamp(170px, 30vh, 230px);
+    height: auto;
+    aspect-ratio: 16 / 10;
   }
 
   .inquiry-popup-card.compact-card .inquiry-compact-body {
@@ -10355,18 +10364,23 @@ body {
   }
 }
 
-/* Taller photo now the notes field is gone, so the furniture isn't cropped */
+/* Edge-to-edge card-width landscape container with no background bars */
 .inquiry-promo {
-  height: 230px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  background: transparent;
 }
 
 .inquiry-promo-img {
-  object-position: center 60%;
+  object-fit: cover;
+  object-position: center center;
 }
 
 @media (max-width: 640px) {
   .inquiry-promo {
-    height: 190px;
+    height: auto;
+    aspect-ratio: 16 / 10;
   }
 }
 

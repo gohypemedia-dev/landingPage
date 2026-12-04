@@ -1,16 +1,29 @@
 "use client";
 
 import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { CurrencyCode, Product, ProductFinish } from "@/types";
 import { shopActions, useShopStore } from "@/lib/shopStore";
 import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { CartDrawer } from "@/components/CartDrawer";
-import { WishlistDrawer } from "@/components/WishlistDrawer";
-import { SearchModal } from "@/components/SearchModal";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { Toast } from "@/components/Toast";
+
+const Footer = dynamic(() =>
+  import("@/components/Footer").then((mod) => mod.Footer)
+);
+const CartDrawer = dynamic(
+  () => import("@/components/CartDrawer").then((mod) => mod.CartDrawer),
+  { ssr: false }
+);
+const WishlistDrawer = dynamic(
+  () => import("@/components/WishlistDrawer").then((mod) => mod.WishlistDrawer),
+  { ssr: false }
+);
+const SearchModal = dynamic(
+  () => import("@/components/SearchModal").then((mod) => mod.SearchModal),
+  { ssr: false }
+);
 
 export interface ShopContext {
   currency: CurrencyCode;
