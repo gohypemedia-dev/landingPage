@@ -15,7 +15,7 @@ export type FieldMeta = {
   label?: string;
   help?: string;
   /** Input to render for a string: plain text by default. */
-  widget?: "textarea" | "image" | "video" | "color" | "checklist" | "datetime";
+  widget?: "textarea" | "image" | "video" | "color" | "checklist" | "datetime" | "stars";
   /** For arrays of objects: the field whose value titles each item. */
   itemLabel?: string;
   /** Choices for a select (enum) or a checklist (array of strings), with display labels. */
@@ -226,7 +226,7 @@ export const testimonialsSchema = z.object({
     z.object({
       author: text("Customer name"),
       product: text("Product"),
-      rating: z.number().int().min(1).max(5).meta({ label: "Rating (1–5)" }),
+      rating: z.number().int().min(1).max(5).meta({ label: "Rating", widget: "stars" }),
       comment: longText("Review"),
     }),
     "Reviews",

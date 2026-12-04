@@ -53,6 +53,54 @@ function NumberInput({
   );
 }
 
+function StarRatingInput({
+  id,
+  value,
+  max = 5,
+  onChange,
+}: {
+  id: string;
+  value: number;
+  max?: number;
+  onChange: (n: number) => void;
+}) {
+  const [hovered, setHovered] = useState<number | null>(null);
+  const current = Math.max(0, Math.min(max, Math.round(value || 0)));
+  const active = hovered ?? current;
+
+  return (
+    <div
+      id={id}
+      className="adm-stars"
+      role="radiogroup"
+      aria-label="Rating"
+      onMouseLeave={() => setHovered(null)}
+    >
+      {Array.from({ length: max }, (_, idx) => {
+        const star = idx + 1;
+        const filled = star <= active;
+        return (
+          <button
+            key={star}
+            type="button"
+            role="radio"
+            aria-checked={current === star}
+            aria-label={`${star} star${star === 1 ? "" : "s"}`}
+            className={`adm-star-btn${filled ? " is-filled" : ""}`}
+            onMouseEnter={() => setHovered(star)}
+            onClick={() => onChange(star)}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2.25l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.32l-5.9 3.11 1.13-6.58L2.45 9.19l6.6-.96L12 2.25z" />
+            </svg>
+          </button>
+        );
+      })}
+      <span className="adm-stars-value">{current > 0 ? `${current} / ${max}` : "Select rating"}</span>
+    </div>
+  );
+}
+
 function unwrap(s: AnySchema): AnySchema {
   let cur = s;
   while (["optional", "default", "nullable"].includes(typeOf(cur))) {
@@ -195,6 +243,20 @@ function Field({ schema, value, path, label, onChange }: FieldProps) {
 
   if (type === "number") {
     const { minValue, maxValue } = s as unknown as { minValue: number | null; maxValue: number | null };
+    if (meta.widget === "stars") {
+      return (
+        <div className="adm-field">
+          <label htmlFor={id}>{title}</label>
+          <StarRatingInput
+            id={id}
+            max={maxValue ?? 5}
+            value={typeof value === "number" ? value : 5}
+            onChange={(n) => onChange(path, n)}
+          />
+          {meta.help && <small>{meta.help}</small>}
+        </div>
+      );
+    }
     return (
       <div className="adm-field">
         <label htmlFor={id}>{title}</label>
@@ -226,10 +288,10 @@ function Field({ schema, value, path, label, onChange }: FieldProps) {
       ) : meta.widget === "color" ? (
         <span className="adm-color">
           <input type="color" aria-label={`${title} picker`} value={/^#[0-9a-f]{6}$/i.test(str) ? str : "#000000"} onChange={(e) => onChange(path, e.target.value)} />
-          <input id={id} type="text" value={str} onChange={(e) => onChange(path, e.target.value)} />
+          <input id={id} type="text" autoComplete="off" value={str} onChange={(e) => onChange(path, e.target.value)} />
         </span>
       ) : (
-        <input id={id} type="text" value={str} onChange={(e) => onChange(path, e.target.value)} />
+        <input id={id} type="text" autoComplete="off" value={str} onChange={(e) => onChange(path, e.target.value)} />
       )}
       {meta.help && <small>{meta.help}</small>}
     </div>
@@ -323,6 +385,7 @@ function ListField({
     [next[i], next[j]] = [next[j], next[i]];
     update(next);
     if (open === i) setOpen(j);
+    else if (open === j) setOpen(i);
   };
 
   const itemTitle = (item: unknown, i: number) => {
@@ -352,10 +415,26 @@ function ListField({
               onChange={(v) => update(items.map((x, k) => (k === i ? v : x)))}
             />
             <span className="adm-item-actions">
-              <button type="button" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}>
+              <button
+                type="button"
+                aria-label="Move up"
+                disabled={i === 0}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  move(i, -1);
+                }}
+              >
                 ↑
               </button>
-              <button type="button" aria-label="Move down" disabled={i === items.length - 1} onClick={() => move(i, 1)}>
+              <button
+                type="button"
+                aria-label="Move down"
+                disabled={i === items.length - 1}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  move(i, 1);
+                }}
+              >
                 ↓
               </button>
               <button type="button" aria-label="Remove" className="is-danger" onClick={() => update(items.filter((_, k) => k !== i))}>
@@ -433,10 +512,26 @@ function ListField({
               {itemTitle(item, i)}
             </button>
             <span className="adm-item-actions">
-              <button type="button" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}>
+              <button
+                type="button"
+                aria-label="Move up"
+                disabled={i === 0}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  move(i, -1);
+                }}
+              >
                 ↑
               </button>
-              <button type="button" aria-label="Move down" disabled={i === items.length - 1} onClick={() => move(i, 1)}>
+              <button
+                type="button"
+                aria-label="Move down"
+                disabled={i === items.length - 1}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  move(i, 1);
+                }}
+              >
                 ↓
               </button>
               <button

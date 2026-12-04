@@ -10,6 +10,7 @@ export const Hero: React.FC = () => {
   // Copy, videos and posters are edited in Admin → Homepage sections → Hero
   const { hero } = useSiteContent();
   const [isMounted, setIsMounted] = useState(false);
+  const [isMobile, setIsMobile] = useState<boolean | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const desktopVideoRef = useRef<HTMLVideoElement>(null);
   const mobileVideoRef = useRef<HTMLVideoElement>(null);
@@ -28,23 +29,30 @@ export const Hero: React.FC = () => {
 
   useEffect(() => {
     setIsMounted(true);
-    if (mobileVideoRef.current) {
-      mobileVideoRef.current.defaultPlaybackRate = 0.7;
-      mobileVideoRef.current.playbackRate = 0.7;
-    }
-    [desktopVideoRef.current, mobileVideoRef.current].forEach((video) => {
-      if (video) {
-        video.defaultMuted = true;
-        video.muted = true;
-        const playPromise = video.play();
-        if (playPromise !== undefined) {
-          playPromise.catch(() => {
-            // Handled browser autoplay restrictions gracefully
-          });
-        }
-      }
-    });
+    const mq = window.matchMedia("(max-width: 768px)");
+    const syncViewport = () => setIsMobile(mq.matches);
+    syncViewport();
+    mq.addEventListener("change", syncViewport);
+    return () => mq.removeEventListener("change", syncViewport);
   }, []);
+
+  useEffect(() => {
+    if (isMobile === null) return;
+    const video = isMobile ? mobileVideoRef.current : desktopVideoRef.current;
+    if (!video) return;
+    if (isMobile) {
+      video.defaultPlaybackRate = 0.7;
+      video.playbackRate = 0.7;
+    }
+    video.defaultMuted = true;
+    video.muted = true;
+    const playPromise = video.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        // Handled browser autoplay restrictions gracefully
+      });
+    }
+  }, [isMobile]);
 
   return (
     <section id="hero" ref={containerRef} className="hero-section">
@@ -59,40 +67,43 @@ export const Hero: React.FC = () => {
           overflow: "hidden",
         }}
       >
-        {/* Desktop Landscape Video (16:9 / 1280x720) */}
-        <video
-          ref={desktopVideoRef}
-          src={hero.desktopVideo}
-          poster={hero.desktopPoster || undefined}
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="auto"
-          aria-hidden="true"
-          className="hero-video-element hero-video-desktop"
-        />
+        {/* Only mount the video for the active viewport so mobile & desktop don't download both MP4s */}
+        {isMobile === false && (
+          <video
+            ref={desktopVideoRef}
+            src={hero.desktopVideo}
+            poster={hero.desktopPoster || undefined}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            className="hero-video-element hero-video-desktop"
+          />
+        )}
 
-        {/* Mobile Portrait Video (9:16 / 720x1280 story.mp4) */}
-        <video
-          ref={mobileVideoRef}
-          src={hero.mobileVideo}
-          poster={hero.mobilePoster || undefined}
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="auto"
-          aria-hidden="true"
-          onLoadedMetadata={(e) => {
-            e.currentTarget.defaultPlaybackRate = 0.7;
-            e.currentTarget.playbackRate = 0.7;
-          }}
-          onPlay={(e) => {
-            e.currentTarget.playbackRate = 0.7;
-          }}
-          className="hero-video-element hero-video-mobile"
-        />
+        {isMobile === true && (
+          <video
+            ref={mobileVideoRef}
+            src={hero.mobileVideo}
+            poster={hero.mobilePoster || undefined}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            onLoadedMetadata={(e) => {
+              e.currentTarget.defaultPlaybackRate = 0.7;
+              e.currentTarget.playbackRate = 0.7;
+            }}
+            onPlay={(e) => {
+              e.currentTarget.playbackRate = 0.7;
+            }}
+            className="hero-video-element hero-video-mobile"
+          />
+        )}
 
         {/* Ambient Film Vignette Gradient */}
         <div className="hero-video-overlay" />

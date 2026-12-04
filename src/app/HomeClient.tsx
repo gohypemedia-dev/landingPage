@@ -8,18 +8,8 @@ import { shopActions, useShopStore } from "@/lib/shopStore";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { AudoProductStage } from "@/components/AudoProductStage";
-import { AtmosphereShowcase } from "@/components/AtmosphereShowcase";
-// import { LookbookHotspot } from "@/components/LookbookHotspot";
-import { Footer } from "@/components/Footer";
-import { StoryCards } from "@/components/StoryCards";
-import { Testimonials } from "@/components/Testimonials";
-import { CaseStudySection } from "@/components/CaseStudySection";
-import { HomeFaqs } from "@/components/HomeFaqs";
-import { ShopByLook } from "@/components/ShopByLook";
 import { PopularCategories } from "@/components/PopularCategories";
-import { CartDrawer } from "@/components/CartDrawer";
-import { SearchModal } from "@/components/SearchModal";
-import { WishlistDrawer } from "@/components/WishlistDrawer";
+// import { LookbookHotspot } from "@/components/LookbookHotspot";
 import { Toast } from "@/components/Toast";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { DealBanner } from "@/components/DealBanner";
@@ -28,6 +18,40 @@ import { useSiteContent } from "@/lib/site-content/context";
 import { FestiveOfferBanner } from "@/components/FestiveOfferBanner";
 import { AddOnSaleBanner } from "@/components/AddOnSaleBanner";
 import { PromoCarousel } from "@/components/PromoCarousel";
+
+const AtmosphereShowcase = dynamic(() =>
+  import("@/components/AtmosphereShowcase").then((mod) => mod.AtmosphereShowcase)
+);
+const ShopByLook = dynamic(() =>
+  import("@/components/ShopByLook").then((mod) => mod.ShopByLook)
+);
+const HomeFaqs = dynamic(() =>
+  import("@/components/HomeFaqs").then((mod) => mod.HomeFaqs)
+);
+const Testimonials = dynamic(() =>
+  import("@/components/Testimonials").then((mod) => mod.Testimonials)
+);
+const CaseStudySection = dynamic(() =>
+  import("@/components/CaseStudySection").then((mod) => mod.CaseStudySection)
+);
+const StoryCards = dynamic(() =>
+  import("@/components/StoryCards").then((mod) => mod.StoryCards)
+);
+const Footer = dynamic(() =>
+  import("@/components/Footer").then((mod) => mod.Footer)
+);
+const CartDrawer = dynamic(
+  () => import("@/components/CartDrawer").then((mod) => mod.CartDrawer),
+  { ssr: false }
+);
+const WishlistDrawer = dynamic(
+  () => import("@/components/WishlistDrawer").then((mod) => mod.WishlistDrawer),
+  { ssr: false }
+);
+const SearchModal = dynamic(
+  () => import("@/components/SearchModal").then((mod) => mod.SearchModal),
+  { ssr: false }
+);
 
 const CustomCursor = dynamic(
   () => import("@/components/CustomCursor").then((mod) => mod.CustomCursor),

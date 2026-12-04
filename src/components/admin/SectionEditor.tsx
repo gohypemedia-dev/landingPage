@@ -40,7 +40,7 @@ export function SectionEditor<K extends SiteContentKey>({
       const result = await saveSectionAction(sectionKey, value);
       if (result.ok) {
         setSaved(value);
-        setMessage({ kind: "ok", text: `Published. The ${siteWide ? "website" : "homepage"} now shows this version.` });
+        setMessage({ kind: "ok", text: "Saved. The website now shows this version." });
         router.refresh();
       } else {
         setMessage({ kind: "error", text: result.message });

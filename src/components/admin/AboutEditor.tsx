@@ -84,7 +84,7 @@ export function AboutEditor({
       const result = await saveSectionAction("showroomPage", data);
       if (result.ok) {
         setSaved(data);
-        setMessage({ kind: "ok", text: "Published! Your About page (/furniture-showroom-kurnool) is now updated." });
+        setMessage({ kind: "ok", text: "Saved. The website now shows this version." });
         router.refresh();
       } else {
         setMessage({ kind: "error", text: result.message });

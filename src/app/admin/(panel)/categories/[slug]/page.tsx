@@ -20,7 +20,7 @@ export default async function CategoryEditorPage({ params }: Props) {
 
   if (slug === "new") {
     const last = Math.max(0, ...catalog.categories.map((c) => c.position));
-    return <CatalogEditor kind="category" originalKey={null} initial={newCategoryInput(last + 10)} productCount={0} />;
+    return <CatalogEditor key="new" kind="category" originalKey={null} initial={newCategoryInput(last + 10)} productCount={0} />;
   }
 
   const category = catalog.categories.find((c) => c.slug === slug);

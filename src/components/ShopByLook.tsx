@@ -26,8 +26,7 @@ const layoutFor = (w: number) => (w <= 640 ? { card: 210, spread: 72 } : w <= 11
 export const ShopByLook: React.FC = () => {
   const { shopByLook } = useSiteContent();
   const looks = shopByLook.looks;
-  // The video reel ("Signature Living") stays in front until the visitor moves the carousel
-  const [active, setActive] = useState(() => Math.max(0, looks.findIndex((l) => l.video || l.instagram)));
+  const [active, setActive] = useState(0);
   const [muted, setMuted] = useState(true);
   const [layout, setLayout] = useState({ card: 290, spread: 175 });
   const swipeStart = useRef<number | null>(null);
@@ -78,7 +77,7 @@ export const ShopByLook: React.FC = () => {
 
           return (
             <motion.div
-              key={i}
+              key={`${look.title}-${i}`}
               className={`sbl-card${isActive ? " is-active" : ""}`}
               initial={false}
               animate={{ x: d * layout.spread, scale: 1 - dist * 0.13, opacity: dist > 3 ? 0 : 1 }}

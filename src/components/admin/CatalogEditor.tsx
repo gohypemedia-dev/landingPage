@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
@@ -77,7 +77,7 @@ const SECTIONS: Record<Props["kind"], Section[]> = {
   ],
   category: [
     { title: "Basic details", hint: "Name, photo and menu group", keys: ["slug", "label", "image", "room"], open: true },
-    { title: "Page & menu settings", hint: "Link, introduction text and order", keys: ["href", "description", "position"] },
+    { title: "Page & menu settings", hint: "Introduction text and order", keys: ["description", "position"] },
   ],
 };
 
@@ -93,6 +93,21 @@ export function CatalogEditor(props: Props) {
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const dirty = JSON.stringify(value) !== JSON.stringify(saved);
+
+  useEffect(() => {
+    setValue(initial);
+    setSaved(initial);
+    try {
+      if (sessionStorage.getItem("adm_saved_banner") === "1") {
+        sessionStorage.removeItem("adm_saved_banner");
+        setMessage({ kind: "ok", text: "Saved. The website now shows this version." });
+      } else {
+        setMessage(null);
+      }
+    } catch {
+      setMessage(null);
+    }
+  }, [kind, originalKey, initial]);
 
   const categoryOptions = kind === "product" ? props.categoryOptions : null;
   const schema = useMemo(() => {
@@ -131,7 +146,13 @@ export function CatalogEditor(props: Props) {
       }
       if (isNew) {
         const key = result.data?.id ?? result.data?.slug;
+        try {
+          sessionStorage.setItem("adm_saved_banner", "1");
+        } catch {
+          // Ignore storage access errors
+        }
         router.replace(`${text.list}/${key}`);
+        router.refresh();
         return;
       }
       setSaved(value);

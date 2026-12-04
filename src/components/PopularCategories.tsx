@@ -53,9 +53,9 @@ export const PopularCategories: React.FC = () => {
               k.slug === c.href.replace(/^\//, "").replace(/-kurnool$/, "") ||
               k.label.toLowerCase() === c.label.toLowerCase(),
           );
-          const imageSrc = cat?.image || c.image;
-          const label = cat?.label || c.label;
-          const href = cat?.href || c.href;
+          const imageSrc = c.image || cat?.image || "/images/showroom-kurnool-main.jpg";
+          const label = c.label || cat?.label || "";
+          const href = c.href || cat?.href || "/";
 
           return (
             <motion.li

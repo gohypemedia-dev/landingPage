@@ -20,7 +20,7 @@ export default async function ProductEditorPage({ params }: Props) {
   const categoryOptions = catalog.categories.map((c) => ({ value: c.slug, label: c.label }));
 
   if (id === "new") {
-    return <CatalogEditor kind="product" originalKey={null} initial={newProductInput()} categoryOptions={categoryOptions} />;
+    return <CatalogEditor key="new" kind="product" originalKey={null} initial={newProductInput()} categoryOptions={categoryOptions} />;
   }
 
   const product = findProduct(catalog, id);

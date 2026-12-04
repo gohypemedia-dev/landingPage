@@ -474,3 +474,11 @@ a.adm-stat:hover { border-color: var(--adm-border-strong); }
 .adm-offer-facts dd { margin: 0; }
 .adm-switch-wrap { display: inline-flex; flex-direction: column; gap: 0.2rem; }
 .adm-error-text { color: var(--adm-error); font-size: 0.8rem; }
+
+/* 5-star rating selector */
+.adm-stars { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.35rem 0; }
+.adm-star-btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.2rem; border: none; background: transparent; color: #d5d0c5; cursor: pointer; border-radius: 6px; transition: transform 0.12s ease, color 0.12s ease; }
+.adm-star-btn:hover { transform: scale(1.12); }
+.adm-star-btn.is-filled { color: #d49b27; }
+.adm-star-btn:focus-visible { outline: 2px solid var(--adm-accent, #c5a45d); outline-offset: 2px; }
+.adm-stars-value { margin-left: 0.5rem; font-size: 0.85rem; font-weight: 500; color: var(--adm-muted); }
