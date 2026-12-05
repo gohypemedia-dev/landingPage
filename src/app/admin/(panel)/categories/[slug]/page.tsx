@@ -14,9 +14,7 @@ export const metadata: Metadata = { title: "Category" };
 /** /admin/categories/new creates a category; any other slug edits that category. */
 export default async function CategoryEditorPage({ params }: Props) {
   // Checked here, not only in the layout: layouts do not re-run on navigation, so each page guards its own data.
-  await requireAdmin();
-  const { slug } = await params;
-  const { catalog, updatedAt } = await getCatalogForAdmin();
+  const [, { slug }, { catalog, updatedAt }] = await Promise.all([requireAdmin(), params, getCatalogForAdmin()]);
 
   if (slug === "new") {
     const last = Math.max(0, ...catalog.categories.map((c) => c.position));

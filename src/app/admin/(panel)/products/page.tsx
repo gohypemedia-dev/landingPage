@@ -9,8 +9,7 @@ export const metadata: Metadata = { title: "Products" };
 
 export default async function ProductsPage() {
   // Checked here, not only in the layout: layouts do not re-run on navigation, so each page guards its own data.
-  await requireAdmin();
-  const { catalog, imported } = await getCatalogForAdmin();
+  const [, { catalog, imported }] = await Promise.all([requireAdmin(), getCatalogForAdmin()]);
   const categoryLabels = Object.fromEntries(catalog.categories.map((c) => [c.slug, c.label]));
 
   return (

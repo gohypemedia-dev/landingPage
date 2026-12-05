@@ -20,12 +20,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SectionPage({ params }: Props) {
   // Checked here, not only in the layout: layouts do not re-run on navigation, so each page guards its own data.
-  await requireAdmin();
-  const { section } = await params;
+  const [, { section }, { content, status }] = await Promise.all([requireAdmin(), params, getSiteContentForAdmin()]);
   if (!isSiteContentKey(section)) notFound();
 
   const meta = SITE_CONTENT_SECTIONS.find((s) => s.key === section)!;
-  const { content, status } = await getSiteContentForAdmin();
 
   if (section === "showroomPage") {
     return <AboutEditor initial={content.showroomPage} status={status.showroomPage ?? null} />;

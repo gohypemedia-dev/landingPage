@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath, revalidateTag, updateTag } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 
 import { categorySchema, productSchema, slugify } from "@/lib/catalog/schema";
@@ -258,7 +259,16 @@ export async function listMediaAction(kind?: "IMAGE" | "VIDEO"): Promise<ActionR
     const rows = await getPrisma().mediaAsset.findMany({
       where: kind ? { kind } : undefined,
       orderBy: { createdAt: "desc" },
-      take: 500,
+      take: 250,
+      select: {
+        id: true,
+        url: true,
+        kind: true,
+        fileName: true,
+        alt: true,
+        size: true,
+        createdAt: true,
+      },
     });
     return { ok: true, data: rows.map(toMediaItem) };
   } catch (error) {
@@ -272,6 +282,9 @@ export async function updateMediaAltAction(id: unknown, alt: unknown): Promise<A
   try {
     await assertAdmin();
     await getPrisma().mediaAsset.update({ where: { id: parsed.data.id }, data: { alt: parsed.data.alt } });
+    try {
+      updateTag(ADMIN_MEDIA_TAG);
+    } catch {}
     return { ok: true };
   } catch (error) {
     return failure(error, "The description could not be saved.");
@@ -287,11 +300,13 @@ export async function deleteMediaAction(id: unknown, force = false): Promise<Act
     if (!asset) return { ok: true };
 
     if (!force) {
-      const { content } = await getSiteContentForAdmin();
+      const [{ content }, { catalog }] = await Promise.all([
+        getSiteContentForAdmin(),
+        getCatalogForAdmin(),
+      ]);
       const usedIn = SITE_CONTENT_SECTIONS.filter((s) => JSON.stringify(content[s.key]).includes(asset.url)).map(
         (s) => s.title,
       );
-      const { catalog } = await getCatalogForAdmin();
       usedIn.push(
         ...catalog.products.filter((p) => JSON.stringify(p).includes(asset.url)).map((p) => `Product: ${p.name}`),
         ...catalog.categories.filter((c) => c.image === asset.url).map((c) => `Category: ${c.label}`),
@@ -299,8 +314,10 @@ export async function deleteMediaAction(id: unknown, force = false): Promise<Act
       if (usedIn.length) return { ok: true, data: { usedIn } };
     }
 
-    await deleteObject(asset.objectKey);
     await getPrisma().mediaAsset.delete({ where: { id } });
+    after(() =>
+      deleteObject(asset.objectKey).catch((err) => console.error("[media] storage delete failed", err)),
+    );
     try {
       updateTag(ADMIN_MEDIA_TAG);
     } catch {}

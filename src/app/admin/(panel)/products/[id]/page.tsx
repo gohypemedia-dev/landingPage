@@ -14,9 +14,7 @@ export const metadata: Metadata = { title: "Product" };
 /** /admin/products/new creates a product; any other id edits that product. */
 export default async function ProductEditorPage({ params }: Props) {
   // Checked here, not only in the layout: layouts do not re-run on navigation, so each page guards its own data.
-  await requireAdmin();
-  const { id } = await params;
-  const { catalog, updatedAt } = await getCatalogForAdmin();
+  const [, { id }, { catalog, updatedAt }] = await Promise.all([requireAdmin(), params, getCatalogForAdmin()]);
   const categoryOptions = catalog.categories.map((c) => ({ value: c.slug, label: c.label }));
 
   if (id === "new") {

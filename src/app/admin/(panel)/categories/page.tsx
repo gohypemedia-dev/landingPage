@@ -11,8 +11,7 @@ export const metadata: Metadata = { title: "Categories" };
 
 export default async function CategoriesPage() {
   // Checked here, not only in the layout: layouts do not re-run on navigation, so each page guards its own data.
-  await requireAdmin();
-  const { catalog, imported } = await getCatalogForAdmin();
+  const [, { catalog, imported }] = await Promise.all([requireAdmin(), getCatalogForAdmin()]);
 
   return (
     <>
