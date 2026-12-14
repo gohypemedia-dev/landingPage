@@ -61,7 +61,8 @@ const INTERNATIONAL_SECTIONS: { key: "italian" | "malaysian" | "american"; title
 export const InternationalSectionsView: React.FC<{
   heroImage?: string;
   seoFaqs?: FaqItem[];
-}> = ({ heroImage: heroFallback = "/images/mf-showroom-warehouse.jpg", seoFaqs }) => {
+  sectionsConfig?: { key: "italian" | "malaysian" | "american"; title: string; flagImage?: string }[];
+}> = ({ heroImage: heroFallback = "/images/mf-showroom-warehouse.jpg", seoFaqs, sectionsConfig }) => {
   const router = useRouter();
   const catalog = useCatalog();
 
@@ -69,13 +70,15 @@ export const InternationalSectionsView: React.FC<{
     () =>
       INTERNATIONAL_SECTIONS.map((sec) => {
         const catOverride = catalog.categories.find((c) => c.slug === sec.key || c.href === sec.href);
+        const secOverride = sectionsConfig?.find((s) => s.key === sec.key);
         return {
           ...sec,
-          title: catOverride?.label || sec.title,
+          title: secOverride?.title || catOverride?.label || sec.title,
+          flagImage: secOverride?.flagImage || "",
           products: getCollectionProducts(catalog.products, sec.key as CollectionKey),
         };
       }).filter((s) => s.products.length > 0),
-    [catalog.categories, catalog.products],
+    [catalog.categories, catalog.products, sectionsConfig],
   );
 
   return (
@@ -97,7 +100,18 @@ export const InternationalSectionsView: React.FC<{
             <AudoProductStage
               key={sec.key}
               title={sec.title}
-              titlePrefix={<CountryFlag country={sec.key} />}
+              titlePrefix={
+                sec.flagImage ? (
+                  <img
+                    src={sec.flagImage}
+                    alt=""
+                    style={{ width: "36px", height: "22px", objectFit: "cover", borderRadius: "2px", flexShrink: 0 }}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <CountryFlag country={sec.key} />
+                )
+              }
               products={sec.products}
               autoPlay
               autoPlayIntervalMs={1000}

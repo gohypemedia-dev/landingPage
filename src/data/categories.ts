@@ -36,6 +36,7 @@ export const SHOP_CATEGORIES: ShopCategory[] = [
   // Page-level categories so /living, /bedroom, and /collections/{italian,malaysian,american} banners & info are editable in Admin → Categories
   { slug: "living", room: "living", label: "Living", href: "/living", image: "/images/living-banner-light.jpg", match: () => false, inCircles: false },
   { slug: "bedroom", room: "bedroom", label: "Bedroom", href: "/bedroom", image: "/images/bedroom-banner-light.jpg", match: () => false, inCircles: false },
+  { slug: "international", room: "living", label: "International Collection", href: "/international", image: "/images/mf-showroom-warehouse.jpg", match: () => false, inCircles: false },
   { slug: "italian", room: "living", label: "Italian Collection", href: "/collections/italian", image: "/images/dining-sets-hq.jpg", match: () => false, inCircles: false },
   { slug: "malaysian", room: "living", label: "Malaysian Collection", href: "/collections/malaysian", image: "/images/bedroom-banner-light.jpg", match: () => false, inCircles: false },
   { slug: "american", room: "living", label: "American Collection", href: "/collections/american", image: "/images/american-banner-light.jpg", match: () => false, inCircles: false },

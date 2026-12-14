@@ -494,4 +494,14 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     ctaImage: "/images/mf-fluted-luxury-lounge.jpg",
     extraSections: [],
   },
+
+  internationalPage: {
+    title: "International Furniture Collection in Kurnool",
+    heroImage: "/images/mf-showroom-warehouse.jpg",
+    sections: [
+      { key: "italian", title: "Italian Collection", flagImage: "" },
+      { key: "malaysian", title: "Malaysian Collection", flagImage: "" },
+      { key: "american", title: "American Collection", flagImage: "" },
+    ],
+  },
 };

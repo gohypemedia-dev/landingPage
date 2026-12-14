@@ -50,6 +50,7 @@ function siteContentChanged() {
   revalidatePath("/", "layout");
   revalidatePath("/", "page");
   revalidatePath("/furniture-showroom-kurnool", "page");
+  revalidatePath("/international", "page");
   revalidatePath("/offers", "page");
   revalidatePath("/admin", "layout");
 }

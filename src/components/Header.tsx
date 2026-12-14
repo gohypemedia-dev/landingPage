@@ -75,8 +75,8 @@ export const Header: React.FC<HeaderProps> = ({
   const designs = (n: number) => (n ? `${n} ${n === 1 ? "Design" : "Designs"}` : "Enquire");
 
   // Categories and counts come from Admin → Products / Categories (exclude page-only banner categories from room dropdowns)
-  const PAGE_ONLY_SLUGS = new Set(["living", "bedroom", "italian", "italian-collection", "malaysian", "malaysian-collection", "american", "american-collection"]);
-  const PAGE_ONLY_HREFS = new Set(["/living", "/bedroom", "/collections/italian", "/collections/malaysian", "/collections/american"]);
+  const PAGE_ONLY_SLUGS = new Set(["living", "bedroom", "international", "italian", "italian-collection", "malaysian", "malaysian-collection", "american", "american-collection"]);
+  const PAGE_ONLY_HREFS = new Set(["/living", "/bedroom", "/international", "/collections/italian", "/collections/malaysian", "/collections/american"]);
   const catalog = useCatalog();
   const shopCategories = catalog.categories
     .filter((c) => !PAGE_ONLY_SLUGS.has(c.slug) && !PAGE_ONLY_HREFS.has(c.href))

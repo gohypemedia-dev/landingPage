@@ -10,9 +10,12 @@ import {
   deleteProductAction,
   saveCategoryAction,
   saveProductAction,
+  saveSectionAction,
   type ActionResult,
 } from "@/app/admin/actions";
+import { MediaPicker } from "@/components/admin/MediaPicker";
 import { SchemaForm } from "@/components/admin/SchemaForm";
+import type { SiteContent } from "@/lib/site-content/schema";
 import { categorySchema, productSchema, type CategoryInput, type ProductInput } from "@/lib/catalog/schema";
 import type { Product } from "@/types";
 
@@ -36,6 +39,7 @@ type Props =
       updatedAt?: string;
       /** Where "View on site" opens (defaults to the record's own page). */
       viewHref?: string;
+      internationalPage?: SiteContent["internationalPage"];
     };
 
 const TEXT = {
@@ -81,6 +85,8 @@ const SECTIONS: Record<Props["kind"], Section[]> = {
   ],
 };
 
+let justSavedKey: string | null = null;
+
 /** Create / edit / delete form for one product or category. */
 export function CatalogEditor(props: Props) {
   const { kind, originalKey, initial, updatedAt } = props;
@@ -90,24 +96,33 @@ export function CatalogEditor(props: Props) {
 
   const [value, setValue] = useState<unknown>(initial);
   const [saved, setSaved] = useState<unknown>(initial);
-  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const intlInitial = kind === "category" ? props.internationalPage : undefined;
+  const [intlSections, setIntlSections] = useState(intlInitial?.sections ?? []);
+  const [savedIntlSections, setSavedIntlSections] = useState(intlInitial?.sections ?? []);
+  const [pickingFlagIdx, setPickingFlagIdx] = useState<number | null>(null);
+  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(() =>
+    originalKey && justSavedKey === originalKey
+      ? { kind: "ok", text: "Saved. The website now shows this version." }
+      : null,
+  );
   const [pending, startTransition] = useTransition();
-  const dirty = JSON.stringify(value) !== JSON.stringify(saved);
+  const dirty =
+    JSON.stringify(value) !== JSON.stringify(saved) ||
+    JSON.stringify(intlSections) !== JSON.stringify(savedIntlSections);
 
   useEffect(() => {
     setValue(initial);
     setSaved(initial);
-    try {
-      if (sessionStorage.getItem("adm_saved_banner") === "1") {
-        sessionStorage.removeItem("adm_saved_banner");
-        setMessage({ kind: "ok", text: "Saved. The website now shows this version." });
-      } else {
-        setMessage(null);
-      }
-    } catch {
-      setMessage(null);
+    if (originalKey && justSavedKey === originalKey) {
+      setMessage({ kind: "ok", text: "Saved. The website now shows this version." });
+      const timer = setTimeout(() => {
+        if (justSavedKey === originalKey) justSavedKey = null;
+      }, 1000);
+      return () => clearTimeout(timer);
     }
-  }, [kind, originalKey, initial]);
+    setMessage(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kind, originalKey]);
 
   const categoryOptions = kind === "product" ? props.categoryOptions : null;
   const schema = useMemo(() => {
@@ -144,13 +159,20 @@ export function CatalogEditor(props: Props) {
         setMessage({ kind: "error", text: result.message });
         return;
       }
-      if (isNew) {
-        const key = result.data?.id ?? result.data?.slug;
-        try {
-          sessionStorage.setItem("adm_saved_banner", "1");
-        } catch {
-          // Ignore storage access errors
+      if (kind === "category" && originalKey === "international" && props.internationalPage) {
+        const secRes = await saveSectionAction("internationalPage", {
+          ...props.internationalPage,
+          sections: intlSections,
+        });
+        if (!secRes.ok) {
+          setMessage({ kind: "error", text: secRes.message });
+          return;
         }
+        setSavedIntlSections(intlSections);
+      }
+      if (isNew) {
+        const key = result.data?.id ?? result.data?.slug ?? null;
+        justSavedKey = key;
         router.replace(`${text.list}/${key}`);
         router.refresh();
         return;
@@ -228,6 +250,84 @@ export function CatalogEditor(props: Props) {
           </div>
         </details>
       ))}
+
+      {kind === "category" && originalKey === "international" && intlSections.length > 0 && (
+        <details className="adm-fold" open>
+          <summary>
+            <span>
+              <strong>International sections (Title &amp; Flag)</strong>
+              <small>Edit the section titles and flag images shown on /international</small>
+            </span>
+          </summary>
+          <div className="adm-fold-body" style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+            {intlSections.map((sec, idx) => (
+              <div key={sec.key} style={{ padding: "0.85rem", border: "1px solid var(--adm-border)", borderRadius: "8px", display: "grid", gap: "0.75rem" }}>
+                <div className="adm-field">
+                  <label htmlFor={`intl-title-${sec.key}`}>
+                    {sec.key.charAt(0).toUpperCase() + sec.key.slice(1)} Section Title
+                  </label>
+                  <input
+                    id={`intl-title-${sec.key}`}
+                    type="text"
+                    value={sec.title}
+                    onChange={(e) =>
+                      setIntlSections((prev) => prev.map((s, i) => (i === idx ? { ...s, title: e.target.value } : s)))
+                    }
+                  />
+                </div>
+                <div className="adm-field">
+                  <label htmlFor={`intl-flag-${sec.key}`}>
+                    {sec.key.charAt(0).toUpperCase() + sec.key.slice(1)} Flag Image (optional)
+                  </label>
+                  <div className="adm-media-field">
+                    <div className="adm-media-thumb">
+                      {sec.flagImage ? <img src={sec.flagImage} alt="" /> : <span>Default</span>}
+                    </div>
+                    <div className="adm-media-controls">
+                      <input
+                        id={`intl-flag-${sec.key}`}
+                        type="text"
+                        value={sec.flagImage ?? ""}
+                        placeholder="Leave empty for default flag"
+                        onChange={(e) =>
+                          setIntlSections((prev) => prev.map((s, i) => (i === idx ? { ...s, flagImage: e.target.value } : s)))
+                        }
+                      />
+                      <span className="adm-row">
+                        <button type="button" className="adm-btn adm-btn--small" onClick={() => setPickingFlagIdx(idx)}>
+                          Choose image
+                        </button>
+                        {sec.flagImage && (
+                          <button
+                            type="button"
+                            className="adm-btn adm-btn--small adm-btn--ghost"
+                            onClick={() =>
+                              setIntlSections((prev) => prev.map((s, i) => (i === idx ? { ...s, flagImage: "" } : s)))
+                            }
+                          >
+                            Clear
+                          </button>
+                        )}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          {pickingFlagIdx !== null && (
+            <MediaPicker
+              kind="IMAGE"
+              onClose={() => setPickingFlagIdx(null)}
+              onSelect={(url) => {
+                const targetIdx = pickingFlagIdx;
+                setIntlSections((prev) => prev.map((s, i) => (i === targetIdx ? { ...s, flagImage: url } : s)));
+                setPickingFlagIdx(null);
+              }}
+            />
+          )}
+        </details>
+      )}
 
       {kind === "category" && props.products && props.products.length > 0 && (
         <details className="adm-fold" open>

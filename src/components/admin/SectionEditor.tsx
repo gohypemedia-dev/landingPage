@@ -80,7 +80,13 @@ export function SectionEditor<K extends SiteContentKey>({
         </div>
         <span className="adm-row">
           <a
-            href={sectionKey === "showroomPage" ? "/furniture-showroom-kurnool" : "/"}
+            href={
+              sectionKey === "showroomPage"
+                ? "/furniture-showroom-kurnool"
+                : sectionKey === "internationalPage"
+                  ? "/international"
+                  : "/"
+            }
             target="_blank"
             rel="noreferrer"
             className="adm-btn adm-btn--ghost"

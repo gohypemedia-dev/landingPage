@@ -38,7 +38,9 @@ export function MediaPicker({
     setError(null);
     try {
       const item = await uploadMedia(file);
+      setItems((prev) => (prev ? [item, ...prev] : [item]));
       onSelect(item.url);
+      onClose();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Upload failed.");
     } finally {

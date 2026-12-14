@@ -458,6 +458,24 @@ export const siteContentSchemas = {
   storyCards: storyCardsSchema,
   inquiryPopup: inquiryPopupSchema,
   showroomPage: showroomPageSchema,
+  internationalPage: z.object({
+    title: text("Page title"),
+    heroImage: imageUrl("Banner image"),
+    sections: z
+      .array(
+        z.object({
+          key: z.enum(["italian", "malaysian", "american"]),
+          title: text("Section title"),
+          flagImage: imageUrl("Flag image (optional)", false),
+        }),
+      )
+      .max(3)
+      .default([
+        { key: "italian", title: "Italian Collection", flagImage: "" },
+        { key: "malaysian", title: "Malaysian Collection", flagImage: "" },
+        { key: "american", title: "American Collection", flagImage: "" },
+      ]),
+  }),
   offersPage: offersPageSchema,
 } as const;
 
@@ -499,6 +517,12 @@ export const SITE_CONTENT_SECTIONS: {
     key: "showroomPage",
     title: "About",
     description: "Our Story, Founder & CEO photos, story card and Core Pillars on /furniture-showroom-kurnool",
+    siteWide: true,
+  },
+  {
+    key: "internationalPage",
+    title: "International page",
+    description: "Banner image and title on the /international page",
     siteWide: true,
   },
   {

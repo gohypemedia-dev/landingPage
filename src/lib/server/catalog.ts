@@ -53,7 +53,7 @@ function rowsToCatalog(products: ProductRow[], categories: CategoryRow[]): Catal
   }
 
   // Ensure newly added built-in page categories appear even on already-imported DBs.
-  for (const slug of ["home-theatres", "living", "bedroom", "italian", "malaysian", "american"]) {
+  for (const slug of ["home-theatres", "living", "bedroom", "international", "italian", "malaysian", "american"]) {
     if (!out.categories.some((c) => c.slug === slug)) {
       const builtIn = DEFAULT_CATALOG.categories.find((c) => c.slug === slug);
       if (builtIn) out.categories.push(builtIn);
