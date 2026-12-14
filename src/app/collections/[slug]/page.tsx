@@ -10,12 +10,15 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params;
+  const [{ slug }, catalog] = await Promise.all([params, getCatalog()]);
   const collection = COLLECTIONS.find((c) => c.slug === slug);
   if (!collection) return {};
+  const adminCat = catalog.categories.find((c) => c.slug === collection.slug);
+  const title = adminCat?.label || collection.title;
+  const intro = adminCat?.description || collection.intro;
   return {
-    title: `${collection.title} | Mallikarjuna Furniture World Kurnool`,
-    description: collection.intro,
+    title: `${title} | Mallikarjuna Furniture World Kurnool`,
+    description: intro,
   };
 }
 
@@ -29,19 +32,23 @@ export default function CollectionPage({ params }: { params: Promise<{ slug: str
 }
 
 async function CollectionContent({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+  const [{ slug }, catalog] = await Promise.all([params, getCatalog()]);
   const collection = COLLECTIONS.find((c) => c.slug === slug);
   if (!collection) notFound();
+  const adminCat = catalog.categories.find((c) => c.slug === collection.slug);
+  const title = adminCat?.label || collection.title;
+  const intro = adminCat?.description || collection.intro;
+  const heroImage = adminCat?.image || collection.hero;
   return (
     <CategoryLandingTemplate
       categorySlug={`collections/${collection.slug}`}
-      categoryName={collection.title}
-      heading={collection.title}
-      subheading={collection.title}
-      introduction={collection.intro}
+      categoryName={title}
+      heading={title}
+      subheading={title}
+      introduction={intro}
       categoryTiles={[]}
-      products={getCollectionProducts((await getCatalog()).products, collection.key)}
-      heroImage={collection.hero}
+      products={getCollectionProducts(catalog.products, collection.key)}
+      heroImage={heroImage}
       hideBreadcrumb
       hideCount={collection.slug === "malaysian" || collection.slug === "italian" || collection.slug === "american"}
     />

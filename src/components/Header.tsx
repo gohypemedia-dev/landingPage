@@ -98,23 +98,24 @@ export const Header: React.FC<HeaderProps> = ({
   }
 
   // International Collection dropdown lists Italian, Malaysian, and American collections
+  const internationalCat = (slug: string) => catalog.categories.find((c) => c.slug === slug);
   const internationalItems = [
     {
       label: "Italian",
       href: "/collections/italian",
-      image: "/images/dining-sets-hq.jpg",
+      image: internationalCat("italian")?.image || "/images/dining-sets-hq.jpg",
       count: "Marble & European Luxury",
     },
     {
       label: "Malaysian",
       href: "/collections/malaysian",
-      image: "/images/bedroom-banner-light.jpg",
+      image: internationalCat("malaysian")?.image || "/images/bedroom-banner-light.jpg",
       count: "Solid Hardwood Craft",
     },
     {
       label: "American",
       href: "/collections/american",
-      image: "/images/recliners-kurnool-hero.jpg",
+      image: internationalCat("american")?.image || "/images/recliners-kurnool-hero.jpg",
       count: "Plush Recliners & Lounges",
     },
   ];

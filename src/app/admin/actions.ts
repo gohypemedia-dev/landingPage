@@ -44,12 +44,13 @@ function issueMessage(error: z.ZodError) {
 function siteContentChanged() {
   try {
     updateTag(SITE_CONTENT_TAG);
-  } catch {}
-  try {
-    revalidateTag(SITE_CONTENT_TAG, "default");
-  } catch {}
+  } catch {
+    revalidateTag(SITE_CONTENT_TAG, { expire: 0 });
+  }
   revalidatePath("/", "layout");
-  revalidatePath("/furniture-showroom-kurnool");
+  revalidatePath("/", "page");
+  revalidatePath("/furniture-showroom-kurnool", "page");
+  revalidatePath("/offers", "page");
   revalidatePath("/admin", "layout");
 }
 
@@ -113,19 +114,31 @@ const originalKey = (v: unknown) => (typeof v === "string" && v ? v : null);
 function catalogChanged() {
   try {
     updateTag(CATALOG_TAG);
-  } catch {}
-  try {
-    revalidateTag(CATALOG_TAG, "default");
-  } catch {}
+  } catch {
+    revalidateTag(CATALOG_TAG, { expire: 0 });
+  }
   revalidatePath("/", "layout");
-  revalidatePath("/furniture-showroom-kurnool");
+  revalidatePath("/", "page");
+  revalidatePath("/furniture-showroom-kurnool", "page");
   revalidatePath("/admin", "layout");
   revalidatePath("/sofas-kurnool", "page");
   revalidatePath("/recliners-kurnool", "page");
+  revalidatePath("/home-theatres-kurnool", "page");
   revalidatePath("/beds-cots-kurnool", "page");
+  revalidatePath("/mattresses-kurnool", "page");
   revalidatePath("/dining-tables-kurnool", "page");
   revalidatePath("/curtains-blinds-kurnool", "page");
+  revalidatePath("/living", "page");
+  revalidatePath("/bedroom", "page");
+  revalidatePath("/offers", "page");
   revalidatePath("/furniture", "page");
+  revalidatePath("/international", "page");
+  revalidatePath("/product/[id]", "page");
+  revalidatePath("/collections/[slug]", "page");
+  revalidatePath("/collections/italian", "page");
+  revalidatePath("/collections/malaysian", "page");
+  revalidatePath("/collections/american", "page");
+  revalidatePath("/category/[slug]", "page");
 }
 
 export async function saveProductAction(originalId: unknown, value: unknown): Promise<ActionResult<{ id: string }>> {
