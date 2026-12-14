@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { AboutEditor } from "@/components/admin/AboutEditor";
 import { SectionEditor } from "@/components/admin/SectionEditor";
@@ -21,9 +21,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SectionPage({ params }: Props) {
   // Checked here, not only in the layout: layouts do not re-run on navigation, so each page guards its own data.
   const [, { section }, { content, status }] = await Promise.all([requireAdmin(), params, getSiteContentForAdmin()]);
-  if (!isSiteContentKey(section)) notFound();
-
-  const meta = SITE_CONTENT_SECTIONS.find((s) => s.key === section)!;
+  // The International page is now edited as a collection.
+  if (section === "internationalPage") redirect("/admin/collections/international");
+  const meta = SITE_CONTENT_SECTIONS.find((s) => s.key === section);
+  // Only sections with a place on the site can be edited.
+  if (!isSiteContentKey(section) || !meta) notFound();
 
   if (section === "showroomPage") {
     return <AboutEditor initial={content.showroomPage} status={status.showroomPage ?? null} />;

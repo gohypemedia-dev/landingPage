@@ -6,13 +6,17 @@ import { useRouter } from "next/navigation";
 import { ShopShell } from "@/components/shop/ShopShell";
 import { AudoProductStage } from "@/components/AudoProductStage";
 import { useCatalog } from "@/lib/catalog/context";
-import { CollectionKey, getCollectionProducts } from "@/data/collections";
+import { childCollections, collectionProducts, findCollection } from "@/lib/catalog/queries";
 
 interface FaqItem {
   question: string;
   answer: string;
 }
 
+const COUNTRIES = ["italian", "malaysian", "american"] as const;
+const isCountry = (slug: string): slug is (typeof COUNTRIES)[number] => (COUNTRIES as readonly string[]).includes(slug);
+
+// Drawn flags for the built-in country collections when no row icon is set
 const CountryFlag: React.FC<{ country: "italian" | "malaysian" | "american" }> = ({ country }) => {
   const style: React.CSSProperties = {
     width: "34px",
@@ -52,33 +56,22 @@ const CountryFlag: React.FC<{ country: "italian" | "malaysian" | "american" }> =
   );
 };
 
-const INTERNATIONAL_SECTIONS: { key: "italian" | "malaysian" | "american"; title: string; href: string }[] = [
-  { key: "italian", title: "Italian", href: "/collections/italian" },
-  { key: "malaysian", title: "Malaysian", href: "/collections/malaysian" },
-  { key: "american", title: "American", href: "/collections/american" },
-];
-
+/** A collection laid out as "rows of other collections" (e.g. International → Italian, Malaysian, American). */
 export const InternationalSectionsView: React.FC<{
-  heroImage?: string;
+  slug: string;
   seoFaqs?: FaqItem[];
-  sectionsConfig?: { key: "italian" | "malaysian" | "american"; title: string; flagImage?: string }[];
-}> = ({ heroImage: heroFallback = "/images/mf-showroom-warehouse.jpg", seoFaqs, sectionsConfig }) => {
+}> = ({ slug, seoFaqs }) => {
   const router = useRouter();
   const catalog = useCatalog();
+  const collection = findCollection(catalog, slug);
+  const title = collection?.title ?? "";
 
   const sections = useMemo(
     () =>
-      INTERNATIONAL_SECTIONS.map((sec) => {
-        const catOverride = catalog.categories.find((c) => c.slug === sec.key || c.href === sec.href);
-        const secOverride = sectionsConfig?.find((s) => s.key === sec.key);
-        return {
-          ...sec,
-          title: secOverride?.title || catOverride?.label || sec.title,
-          flagImage: secOverride?.flagImage || "",
-          products: getCollectionProducts(catalog.products, sec.key as CollectionKey),
-        };
-      }).filter((s) => s.products.length > 0),
-    [catalog.categories, catalog.products, sectionsConfig],
+      childCollections(catalog, findCollection(catalog, slug))
+        .map((child) => ({ child, products: collectionProducts(catalog, child) }))
+        .filter((s) => s.products.length > 0),
+    [catalog, slug],
   );
 
   return (
@@ -90,29 +83,31 @@ export const InternationalSectionsView: React.FC<{
           {/* Hero banner */}
           <section className="cl-hero">
             <div className="cl-hero-inner">
-              <Image src={heroFallback} alt="International Collection" fill priority sizes="100vw" style={{ objectFit: "cover" }} />
-              <h1 className="sr-only">International Collection</h1>
+              {collection?.heroImage && (
+                <Image src={collection.heroImage} alt={title} fill priority sizes="100vw" style={{ objectFit: "cover" }} />
+              )}
+              <h1 className="sr-only">{title}</h1>
             </div>
           </section>
 
-          {/* Edge-to-edge 1-second auto-scrolling sections: Italian, Malaysian, American */}
-          {sections.map((sec) => (
+          {/* Edge-to-edge 1-second auto-scrolling rows, one per collection */}
+          {sections.map(({ child, products }) => (
             <AudoProductStage
-              key={sec.key}
-              title={sec.title}
+              key={child.slug}
+              title={child.title}
               titlePrefix={
-                sec.flagImage ? (
+                child.icon ? (
                   <img
-                    src={sec.flagImage}
+                    src={child.icon}
                     alt=""
                     style={{ width: "36px", height: "22px", objectFit: "cover", borderRadius: "2px", flexShrink: 0 }}
                     aria-hidden="true"
                   />
-                ) : (
-                  <CountryFlag country={sec.key} />
-                )
+                ) : isCountry(child.slug) ? (
+                  <CountryFlag country={child.slug} />
+                ) : undefined
               }
-              products={sec.products}
+              products={products}
               autoPlay
               autoPlayIntervalMs={1000}
               currency={currency}
@@ -120,15 +115,15 @@ export const InternationalSectionsView: React.FC<{
               onToggleWishlist={toggleWishlist}
               onQuickView={(p) => router.push(`/product/${p.id}`)}
               onAddToCart={(prod, f) => addToEnquiry(prod, f)}
-              viewMoreHref={sec.href}
+              viewMoreHref={child.href}
               viewMoreLabel="View All"
             />
           ))}
 
           {seoFaqs && seoFaqs.length > 0 && (
-            <section className="cl-faq-section" aria-label="International Collection FAQs">
+            <section className="cl-faq-section" aria-label={`${title} FAQs`}>
               <div className="cl-faq-inner">
-                <h2 className="cl-faq-title">International Collection — Frequently Asked Questions</h2>
+                <h2 className="cl-faq-title">{title} — Frequently Asked Questions</h2>
                 <div className="cl-faq-list">
                   {seoFaqs.map((faq, i) => (
                     <details key={i} className="cl-faq-item">

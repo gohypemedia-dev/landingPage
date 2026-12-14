@@ -6,7 +6,7 @@ import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { deleteCategoryAction, deleteProductAction, importCatalogAction } from "@/app/admin/actions";
+import { deleteCategoryAction, deleteCollectionAction, deleteProductAction, importCatalogAction } from "@/app/admin/actions";
 
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 
@@ -30,6 +30,18 @@ export type CategoryRowView = {
   href: string;
   position: number;
   productCount: number;
+};
+
+export type CollectionRowView = {
+  slug: string;
+  title: string;
+  image: string;
+  href: string;
+  /** What the page shows, e.g. "12 product(s), chosen". */
+  summary: string;
+  /** Other places on the site that show it. */
+  usedOn: string[];
+  position: number;
 };
 
 /** Shown while the site still uses the catalog built into the code. */
@@ -220,6 +232,84 @@ export function CategoriesTable({ rows, roomLabels }: { rows: CategoryRowView[];
                         remove(
                           r.slug,
                           `Delete the category “${r.label}”?${r.productCount ? ` Its ${r.productCount} product(s) stay on the website, just no longer listed under it.` : ""}`,
+                        )
+                      }
+                    >
+                      Delete
+                    </button>
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+export function CollectionsTable({ rows }: { rows: CollectionRowView[] }) {
+  const { pending, error, remove } = useDelete(deleteCollectionAction);
+
+  return (
+    <>
+      {error && <p className="adm-alert adm-alert--error">{error}</p>}
+      <div className="adm-table-wrap">
+        <table className="adm-table">
+          <thead>
+            <tr>
+              <th aria-label="Photo" />
+              <th>Collection</th>
+              <th>Shows</th>
+              <th>Also appears on</th>
+              <th>Order</th>
+              <th aria-label="Actions" />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.slug}>
+                <td>
+                  <img src={r.image} alt="" className="adm-thumb" />
+                </td>
+                <td>
+                  <Link href={`/admin/collections/${r.slug}`}>
+                    <strong>{r.title}</strong>
+                  </Link>
+                  <br />
+                  <small className="adm-muted">{r.href}</small>
+                </td>
+                <td className="adm-wrap">{r.summary}</td>
+                <td className="adm-wrap">
+                  {r.usedOn.length ? (
+                    <span className="adm-row">
+                      {r.usedOn.map((u) => (
+                        <span key={u} className="adm-pill">
+                          {u}
+                        </span>
+                      ))}
+                    </span>
+                  ) : (
+                    <span className="adm-muted">Only its own page</span>
+                  )}
+                </td>
+                <td>{r.position}</td>
+                <td>
+                  <span className="adm-row">
+                    <a href={r.href} target="_blank" rel="noreferrer" className="adm-btn adm-btn--small adm-btn--ghost">
+                      View ↗
+                    </a>
+                    <Link href={`/admin/collections/${r.slug}`} className="adm-btn adm-btn--small">
+                      Edit
+                    </Link>
+                    <button
+                      type="button"
+                      className="adm-btn adm-btn--small adm-btn--danger"
+                      disabled={pending}
+                      onClick={() =>
+                        remove(
+                          r.slug,
+                          `Delete the collection “${r.title}”? Its page ${r.href} will stop working${r.usedOn.length ? ` and it will disappear from: ${r.usedOn.join(", ")}` : ""}. The products stay.`,
                         )
                       }
                     >

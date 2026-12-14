@@ -8,6 +8,7 @@ import { shopActions, useShopStore } from "@/lib/shopStore";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { AudoProductStage } from "@/components/AudoProductStage";
+import { HOMEPAGE_ROW_COLLECTIONS } from "@/data/collections";
 import { PopularCategories } from "@/components/PopularCategories";
 // import { LookbookHotspot } from "@/components/LookbookHotspot";
 import { Toast } from "@/components/Toast";
@@ -179,8 +180,8 @@ export function HomeClient() {
 
         {/* 2. Signature 3-Column AUDO Product Stages: New Designs, then Best Sellers */}
         <div id="collection" />
-        {rows.newDesigns.enabled && <AudoProductStage collection="new" title={rows.newDesigns.title} {...stageProps} />}
-        {rows.bestSellers.enabled && <AudoProductStage collection="bestsellers" title={rows.bestSellers.title} {...stageProps} />}
+        {rows.newDesigns.enabled && <AudoProductStage collection={HOMEPAGE_ROW_COLLECTIONS.newDesigns} title={rows.newDesigns.title} {...stageProps} />}
+        {rows.bestSellers.enabled && <AudoProductStage collection={HOMEPAGE_ROW_COLLECTIONS.bestSellers} title={rows.bestSellers.title} {...stageProps} />}
 
         {/* 4. Full-Bleed Atmosphere Showcases (01 Living, 02 Bedroom, 03 Dining with Floating 3D Cards) */}
         {content.atmosphere.enabled && (
@@ -202,7 +203,7 @@ export function HomeClient() {
 
         {/* Online Exclusive product stage */}
         {rows.onlineExclusive.enabled && (
-          <AudoProductStage collection="exclusive" title={rows.onlineExclusive.title} {...stageProps} />
+          <AudoProductStage collection={HOMEPAGE_ROW_COLLECTIONS.onlineExclusive} title={rows.onlineExclusive.title} {...stageProps} />
         )}
 
         {/* Shop By Look reels */}

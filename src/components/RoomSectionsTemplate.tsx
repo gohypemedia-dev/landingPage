@@ -14,42 +14,30 @@ interface RoomSectionFaq {
 }
 
 interface RoomSectionsTemplateProps {
-  roomSlug: string;
+  /** Menu group whose categories become the rows. */
+  room: string;
   roomLabel: string;
   heroImage: string;
-  excludeCategorySlugs?: string[];
-  excludeCategoryHrefs?: string[];
+  /** Leave out products also listed in these categories (e.g. outdoor pieces on Living). */
   excludeProductCategories?: string[];
   seoFaqs?: RoomSectionFaq[];
 }
 
 export const RoomSectionsTemplate: React.FC<RoomSectionsTemplateProps> = ({
-  roomSlug,
-  roomLabel,
-  heroImage: heroFallback,
-  excludeCategorySlugs = [],
-  excludeCategoryHrefs = [],
+  room,
+  roomLabel: displayName,
+  heroImage,
   excludeProductCategories = [],
   seoFaqs,
 }) => {
   const router = useRouter();
   const catalog = useCatalog();
 
-  const roomPageCategory = useMemo(
-    () => catalog.categories.find((c) => c.slug === roomSlug || c.href === `/${roomSlug}`),
-    [catalog.categories, roomSlug],
-  );
-
-  const heroImage = roomPageCategory?.image || heroFallback;
-  const displayName = roomPageCategory?.label || roomLabel;
-
   const sections = useMemo(() => {
-    const excludedSlugs = new Set([roomSlug, ...excludeCategorySlugs]);
-    const excludedHrefs = new Set([`/${roomSlug}`, ...excludeCategoryHrefs]);
     const excludedProdCats = new Set(excludeProductCategories);
 
     return catalog.categories
-      .filter((c) => c.room === roomSlug && !excludedSlugs.has(c.slug) && !excludedHrefs.has(c.href))
+      .filter((c) => c.room === room)
       .map((cat) => {
         const items = categoryProducts(catalog, cat.slug).filter(
           (p) => !p.categories?.some((slug) => excludedProdCats.has(slug)),
@@ -57,7 +45,7 @@ export const RoomSectionsTemplate: React.FC<RoomSectionsTemplateProps> = ({
         return { category: cat, products: items };
       })
       .filter((s) => s.products.length > 0);
-  }, [catalog, roomSlug, excludeCategorySlugs, excludeCategoryHrefs, excludeProductCategories]);
+  }, [catalog, room, excludeProductCategories]);
 
   return (
     <ShopShell>

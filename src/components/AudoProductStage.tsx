@@ -7,8 +7,9 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { CurrencyCode, Product, ProductFinish } from "@/types";
 import { formatPriceWithCurrency, getWhatsAppEnquiryUrl } from "@/data/products";
-import { CollectionKey, collectionHref, getCollectionProducts } from "@/data/collections";
 import { useCatalog } from "@/lib/catalog/context";
+import { collectionProducts, findCollection } from "@/lib/catalog/queries";
+import { collectionHref } from "@/lib/catalog/schema";
 
 interface AudoProductStageProps {
   currency: CurrencyCode;
@@ -16,7 +17,8 @@ interface AudoProductStageProps {
   onToggleWishlist: (p: Product) => void;
   onQuickView: (p: Product) => void;
   onAddToCart?: (p: Product, f: ProductFinish) => void;
-  collection?: CollectionType;
+  /** Slug of the collection to show (Admin → Collections), unless `products` is given. */
+  collection?: string;
   title: string;
   titlePrefix?: React.ReactNode;
   /** Show these products instead of a homepage collection (used on category & product pages) */
@@ -27,8 +29,6 @@ interface AudoProductStageProps {
   viewMoreLabel?: string;
   viewMoreClassName?: string;
 }
-
-type CollectionType = CollectionKey;
 
 // Interactive 3D Card within the stage (also reused on category & product pages)
 export const AudoCardItem: React.FC<{
@@ -376,7 +376,7 @@ export const AudoProductStage: React.FC<AudoProductStageProps> = ({
   onToggleWishlist,
   onQuickView,
   onAddToCart,
-  collection = "new",
+  collection,
   title,
   titlePrefix,
   products,
@@ -400,8 +400,8 @@ export const AudoProductStage: React.FC<AudoProductStageProps> = ({
 
   const tabProducts = React.useMemo(() => {
     if (products) return products;
-    return getCollectionProducts(catalog.products, collection);
-  }, [collection, products, catalog.products]);
+    return collection ? collectionProducts(catalog, findCollection(catalog, collection)) : [];
+  }, [collection, products, catalog]);
 
   const maxIndex = Math.max(0, tabProducts.length - VISIBLE);
   const clamped = Math.min(index, maxIndex);
@@ -448,6 +448,9 @@ export const AudoProductStage: React.FC<AudoProductStageProps> = ({
     didSwipe.current = true;
     setIndex(dx < 0 ? Math.min(maxIndex, clamped + 1) : Math.max(0, clamped - 1));
   };
+
+  // A homepage row whose collection was deleted (or is empty) is left out.
+  if (!products && tabProducts.length === 0) return null;
 
   return (
     <section
@@ -535,7 +538,7 @@ export const AudoProductStage: React.FC<AudoProductStageProps> = ({
             </Link>
           ) : (
             <Link
-              href={viewMoreHref ?? (products ? "/furniture" : collectionHref(collection))}
+              href={viewMoreHref ?? (products || !collection ? "/furniture" : collectionHref(collection))}
               style={{
                 fontFamily: "var(--font-sans)",
                 fontSize: "0.875rem",

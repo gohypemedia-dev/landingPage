@@ -272,4 +272,92 @@ export const newCategoryInput = (position: number): CategoryInput => ({
   position,
 });
 
-export type Catalog = { products: Product[]; categories: Category[] };
+// ── Collections ─────────────────────────────────────────────────────────────
+
+/** How a collection page is laid out, and so where its products come from. */
+export const COLLECTION_LAYOUTS = [
+  { value: "products", label: "A grid of products", hint: "e.g. Italian Collection, Best Sellers" },
+  { value: "collections", label: "Rows of other collections", hint: "e.g. International Collection → Italian, Malaysian, American" },
+  { value: "room", label: "Rows of the categories in a menu group", hint: "e.g. Living → Sofas, Recliners, Chairs…" },
+] as const;
+
+export const COLLECTION_SOURCES = [
+  { value: "manual", label: "Only the products I choose, in my order" },
+  { value: "newest", label: "Automatic: newest first (by year)" },
+  { value: "bestsellers", label: "Automatic: most reviewed first" },
+  { value: "lowest-price", label: "Automatic: lowest price first" },
+] as const;
+
+type CollectionLayout = (typeof COLLECTION_LAYOUTS)[number]["value"];
+type CollectionSource = (typeof COLLECTION_SOURCES)[number]["value"];
+
+/** Collections that keep the short web address they had before collections were editable. */
+export const COLLECTION_PATHS: Record<string, string> = {
+  international: "/international",
+  living: "/living",
+  bedroom: "/bedroom",
+};
+
+export const collectionHref = (slug: string) => COLLECTION_PATHS[slug] ?? `/collections/${slug}`;
+
+export const collectionSchema = z.object({
+  slug: slug("Web address", "The page's link: /collections/<web-address>. Leave empty to make one from the name. It can't be changed later."),
+  title: required("Name", "The page heading, and the row title when shown inside another collection", 120),
+  menuLabel: text("Short name", "Used in the top menu, e.g. Italian. Leave empty to use the name.", 60),
+  tagline: text("Menu caption", "Small line under the name in the top menu, e.g. Marble & European Luxury", 120),
+  heroImage: image("Banner photo", "Wide photo at the top of the page; also used in the menu", true),
+  icon: image("Row icon", "Optional small picture before the title when it's a row on another page, e.g. a flag"),
+  intro: longText("Introduction", "Text at the top of the page"),
+  layout: z.enum(COLLECTION_LAYOUTS.map((l) => l.value) as [CollectionLayout, ...CollectionLayout[]]).meta(
+    m({ label: "Page layout", options: COLLECTION_LAYOUTS.map((l) => ({ value: l.value, label: `${l.label} (${l.hint})` })) }),
+  ),
+  source: z.enum(COLLECTION_SOURCES.map((s) => s.value) as [CollectionSource, ...CollectionSource[]]).meta(
+    m({ label: "Which products", options: [...COLLECTION_SOURCES] }),
+  ),
+  productIds: z
+    .array(z.string())
+    .max(500)
+    .meta(m({ label: "Products", help: "With an automatic choice, these are shown first and the rest follow.", widget: "picker" })),
+  limit: z.number().int().min(0).max(500).meta(m({ label: "Show at most", help: "0 shows them all" })),
+  childSlugs: z
+    .array(z.string())
+    .max(50)
+    .meta(m({ label: "Collections shown as rows", help: "Each one becomes a sliding row with a “View All” link", widget: "picker" })),
+  room: z.enum(roomValues).meta(
+    m({ label: "Menu group", help: "Every category in this group becomes a row", options: ROOMS.map((r) => ({ value: r.key, label: r.label })) }),
+  ),
+  showCount: z.boolean().meta(m({ label: "Show the number of products on the page" })),
+  position: z.number().int().min(0).max(10_000).meta(m({ label: "Order", help: "Lower numbers come first in lists" })),
+});
+
+export type CollectionInput = z.infer<typeof collectionSchema>;
+
+export type Collection = CollectionInput & { href: string };
+
+export const toCollection = (input: CollectionInput): Collection => ({ ...input, href: collectionHref(input.slug) });
+
+export const toCollectionInput = (c: Collection): CollectionInput => {
+  const input: Partial<Collection> = { ...c };
+  delete input.href;
+  return input as CollectionInput;
+};
+
+export const newCollectionInput = (position: number): CollectionInput => ({
+  slug: "",
+  title: "",
+  menuLabel: "",
+  tagline: "",
+  heroImage: "",
+  icon: "",
+  intro: "",
+  layout: "products",
+  source: "manual",
+  productIds: [],
+  limit: 0,
+  childSlugs: [],
+  room: "living",
+  showCount: true,
+  position,
+});
+
+export type Catalog = { products: Product[]; categories: Category[]; collections: Collection[] };

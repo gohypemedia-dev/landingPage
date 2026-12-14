@@ -4,15 +4,17 @@ import { revalidatePath, revalidateTag, updateTag } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 
-import { categorySchema, productSchema, slugify } from "@/lib/catalog/schema";
+import { categorySchema, collectionSchema, productSchema, slugify } from "@/lib/catalog/schema";
 import {
   CATALOG_TAG,
   CatalogError,
   deleteCategory,
+  deleteCollection,
   deleteProduct,
   getCatalogForAdmin,
   importCatalog,
   saveCategory,
+  saveCollection,
   saveProduct,
 } from "@/lib/server/catalog";
 import { ADMIN_ENQUIRIES_TAG, ADMIN_MEDIA_TAG } from "@/lib/server/admin-stats";
@@ -51,7 +53,6 @@ function siteContentChanged() {
   revalidatePath("/", "page");
   revalidatePath("/furniture-showroom-kurnool", "page");
   revalidatePath("/international", "page");
-  revalidatePath("/offers", "page");
   revalidatePath("/admin", "layout");
 }
 
@@ -103,7 +104,7 @@ export async function resetSectionAction(key: unknown): Promise<ActionResult> {
 // ── Products & categories ───────────────────────────────────────────────────
 
 /** Fills an empty web address from the name, so admins don't have to invent slugs. */
-function withSlug(value: unknown, slugKey: "id" | "slug", nameKey: "name" | "label") {
+function withSlug(value: unknown, slugKey: "id" | "slug", nameKey: "name" | "label" | "title") {
   if (!value || typeof value !== "object") return value;
   const v = value as Record<string, unknown>;
   const current = typeof v[slugKey] === "string" ? v[slugKey].trim() : "";
@@ -131,14 +132,10 @@ function catalogChanged() {
   revalidatePath("/curtains-blinds-kurnool", "page");
   revalidatePath("/living", "page");
   revalidatePath("/bedroom", "page");
-  revalidatePath("/offers", "page");
   revalidatePath("/furniture", "page");
   revalidatePath("/international", "page");
   revalidatePath("/product/[id]", "page");
   revalidatePath("/collections/[slug]", "page");
-  revalidatePath("/collections/italian", "page");
-  revalidatePath("/collections/malaysian", "page");
-  revalidatePath("/collections/american", "page");
   revalidatePath("/category/[slug]", "page");
 }
 
@@ -189,6 +186,31 @@ export async function deleteCategoryAction(slug: unknown): Promise<ActionResult>
     return { ok: true };
   } catch (error) {
     return failure(error, "The category could not be deleted. Try again.");
+  }
+}
+
+export async function saveCollectionAction(originalSlug: unknown, value: unknown): Promise<ActionResult<{ slug: string }>> {
+  const parsed = collectionSchema.safeParse(withSlug(value, "slug", "title"));
+  if (!parsed.success) return { ok: false, message: issueMessage(parsed.error) };
+  try {
+    const user = await assertAdmin();
+    const slug = await saveCollection(originalKey(originalSlug), parsed.data, user.id);
+    catalogChanged();
+    return { ok: true, data: { slug } };
+  } catch (error) {
+    return failure(error, "The collection could not be saved. Try again.");
+  }
+}
+
+export async function deleteCollectionAction(slug: unknown): Promise<ActionResult> {
+  if (typeof slug !== "string" || !slug) return { ok: false, message: "Unknown collection." };
+  try {
+    const user = await assertAdmin();
+    await deleteCollection(slug, user.id);
+    catalogChanged();
+    return { ok: true };
+  } catch (error) {
+    return failure(error, "The collection could not be deleted. Try again.");
   }
 }
 
@@ -324,6 +346,9 @@ export async function deleteMediaAction(id: unknown, force = false): Promise<Act
       usedIn.push(
         ...catalog.products.filter((p) => JSON.stringify(p).includes(asset.url)).map((p) => `Product: ${p.name}`),
         ...catalog.categories.filter((c) => c.image === asset.url).map((c) => `Category: ${c.label}`),
+        ...catalog.collections
+          .filter((c) => c.heroImage === asset.url || c.icon === asset.url)
+          .map((c) => `Collection: ${c.title}`),
       );
       if (usedIn.length) return { ok: true, data: { usedIn } };
     }

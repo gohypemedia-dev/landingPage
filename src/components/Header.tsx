@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { CurrencyCode } from "@/types";
 import { ROOMS } from "@/data/categories";
 import { useCatalog } from "@/lib/catalog/context";
-import { categoryProducts } from "@/lib/catalog/queries";
+import { categoryProducts, childCollections, findCollection } from "@/lib/catalog/queries";
 import { SHOWROOM_INFO, formatPriceINR, getWhatsAppEnquiryUrl, getShowroomBookingWhatsAppUrl } from "@/data/products";
 import { BrandLogo } from "@/components/BrandLogo";
 
@@ -74,12 +74,9 @@ export const Header: React.FC<HeaderProps> = ({
 
   const designs = (n: number) => (n ? `${n} ${n === 1 ? "Design" : "Designs"}` : "Enquire");
 
-  // Categories and counts come from Admin → Products / Categories (exclude page-only banner categories from room dropdowns)
-  const PAGE_ONLY_SLUGS = new Set(["living", "bedroom", "international", "italian", "italian-collection", "malaysian", "malaysian-collection", "american", "american-collection"]);
-  const PAGE_ONLY_HREFS = new Set(["/living", "/bedroom", "/international", "/collections/italian", "/collections/malaysian", "/collections/american"]);
+  // Categories and counts come from Admin → Products / Categories
   const catalog = useCatalog();
   const shopCategories = catalog.categories
-    .filter((c) => !PAGE_ONLY_SLUGS.has(c.slug) && !PAGE_ONLY_HREFS.has(c.href))
     .map((c) => ({
       label: c.label,
       href: c.href,
@@ -97,56 +94,44 @@ export const Header: React.FC<HeaderProps> = ({
     });
   }
 
-  // International Collection dropdown lists Italian, Malaysian, and American collections
-  const internationalCat = (slug: string) => catalog.categories.find((c) => c.slug === slug);
-  const internationalItems = [
-    {
-      label: "Italian",
-      href: "/collections/italian",
-      image: internationalCat("italian")?.image || "/images/dining-sets-hq.jpg",
-      count: "Marble & European Luxury",
-    },
-    {
-      label: "Malaysian",
-      href: "/collections/malaysian",
-      image: internationalCat("malaysian")?.image || "/images/bedroom-banner-light.jpg",
-      count: "Solid Hardwood Craft",
-    },
-    {
-      label: "American",
-      href: "/collections/american",
-      image: internationalCat("american")?.image || "/images/recliners-kurnool-hero.jpg",
-      count: "Plush Recliners & Lounges",
-    },
-  ];
+  // International dropdown: the collections shown as rows on the International Collection (Admin → Collections)
+  const international = findCollection(catalog, "international");
+  const internationalItems = childCollections(catalog, international).map((c) => ({
+    label: c.menuLabel || c.title,
+    href: c.href,
+    image: c.heroImage,
+    count: c.tagline,
+  }));
+  // A menu group's landing page is the collection laid out as that group's rows (Living → /living)
+  const roomCollection = (room: string) => catalog.collections.find((c) => c.layout === "room" && c.room === room);
 
   // Category row: International Collection, one item per room (dropdown when a room has several categories), New Arrivals.
   // Hover opens on desktop; a click/tap also opens (touch screens). Clicking outside or Escape closes.
   const newestProductImage =
     [...catalog.products].sort((a, b) => b.year - a.year)[0]?.primaryImage ?? "/images/mf-fluted-luxury-lounge.jpg";
   const navMenus = [
-    {
-      key: "international",
-      label: "International",
-      items: internationalItems,
-      href: undefined as string | undefined,
-      landingHref: "/international" as string | undefined,
-      image: "/images/nav-earth-globe.jpg",
-    },
+    ...(international
+      ? [
+          {
+            key: "international",
+            label: international.menuLabel || international.title,
+            items: internationalItems,
+            href: internationalItems.length ? undefined : international.href,
+            landingHref: international.href as string | undefined,
+            image: "/images/nav-earth-globe.jpg",
+          },
+        ]
+      : []),
     ...ROOMS.map((r) => {
       const items = shopCategories.filter((c) => c.room === r.key);
-      const roomThumbnail =
-        r.key === "living"
-          ? "/images/living-banner-light.jpg"
-          : r.key === "bedroom"
-            ? "/images/bedroom-banner-light.jpg"
-            : items[0]?.image ?? newestProductImage;
+      const landing = roomCollection(r.key);
+      const roomThumbnail = landing?.heroImage ?? items[0]?.image ?? newestProductImage;
       return {
         key: r.key as string,
         label: r.label,
         items,
         href: items.length === 1 ? items[0].href : undefined,
-        landingHref: r.key === "living" ? "/living" : r.key === "bedroom" ? "/bedroom" : undefined,
+        landingHref: landing?.href,
         image: roomThumbnail,
       };
     }),

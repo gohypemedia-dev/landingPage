@@ -482,3 +482,19 @@ a.adm-stat:hover { border-color: var(--adm-border-strong); }
 .adm-star-btn.is-filled { color: #d49b27; }
 .adm-star-btn:focus-visible { outline: 2px solid var(--adm-accent, #c5a45d); outline-offset: 2px; }
 .adm-stars-value { margin-left: 0.5rem; font-size: 0.85rem; font-weight: 500; color: var(--adm-muted); }
+
+/* Ordered picker (collection products / rows) */
+.adm-picker-list { list-style: none; margin: 0.2rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; max-height: 26rem; overflow-y: auto; }
+.adm-picker-list li,
+.adm-picker-results button { display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0.5rem; border: 1px solid var(--adm-border); border-radius: 8px; background: #fff; }
+.adm-picker-index { width: 1.6rem; text-align: right; color: var(--adm-muted); font-size: 0.78rem; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.adm-picker-thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 5px; background: var(--adm-bg); display: block; flex-shrink: 0; }
+.adm-picker-label { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.adm-picker-label strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-picker-label small { color: var(--adm-muted); font-size: 0.75rem; }
+.adm-picker-search { position: relative; margin-top: 0.3rem; }
+.adm-picker-results { list-style: none; margin: 0.3rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.adm-picker-results li.adm-muted { padding: 0.4rem 0.2rem; font-size: 0.85rem; }
+.adm-picker-results button { width: 100%; font: inherit; text-align: left; cursor: pointer; }
+.adm-picker-results button:hover { border-color: var(--adm-border-strong); background: var(--adm-bg); }
+.adm-picker-add { color: var(--adm-navy); font-weight: 600; font-size: 0.85rem; flex-shrink: 0; }

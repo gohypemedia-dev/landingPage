@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { RoomSectionsTemplate } from "@/components/RoomSectionsTemplate";
+import { CollectionView } from "@/components/CollectionView";
 
 export const metadata: Metadata = {
   title: "Bedroom Furniture in Kurnool | Beds, Cots, Wardrobes & Dressing Tables — Mallikarjuna Furniture World",
@@ -7,12 +7,7 @@ export const metadata: Metadata = {
     "Explore the complete Bedroom furniture collection in Kurnool: solid teakwood beds & hydraulic cots, sliding & cane wardrobes, and designer dressing tables.",
 };
 
+// Edited in Admin → Collections → Bedroom
 export default function BedroomPage() {
-  return (
-    <RoomSectionsTemplate
-      roomSlug="bedroom"
-      roomLabel="Bedroom"
-      heroImage="/images/bedroom-banner-light.jpg"
-    />
-  );
+  return <CollectionView slug="bedroom" />;
 }

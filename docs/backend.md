@@ -5,7 +5,7 @@ Next.js server code in this repo, no separate service:
 - **PostgreSQL (Neon)** via Prisma 7: `prisma/schema.prisma`
 - **Admin login** with Better Auth (email + password, public sign-up disabled)
 - **Media** in Cloudflare R2, uploaded straight from the browser with short-lived presigned URLs
-- **Admin panel** at `/admin`: homepage sections, products, categories, media library, enquiries
+- **Admin panel** at `/admin`: homepage sections, products, categories, collections, media library, enquiries
 
 ## Setup
 
@@ -50,7 +50,7 @@ Without `DATABASE_URL` the public site still works and shows the built-in conten
 - Client components read products with `useCatalog()` (`src/lib/catalog/context.tsx`); server pages call `getCatalog()`. Helpers in `src/lib/catalog/queries.ts`.
 - **Built-in catalog**: `src/data/products.ts` and `src/data/categories.ts` are only the starting point now. While both tables are empty (or the database is unreachable) the site shows them; the first save in the admin (or "Copy into database") copies them into the tables so nothing disappears. After that, edit products in the admin, not in those files.
 - A product's **categories** are chosen on the product ("Show in categories"); a category page lists the products that tick it. The product **type** only drives "related products" and the breadcrumb. The Kurnool landing pages (`/sofas-kurnool` …) list the products in the category with the same slug.
-- Collections (`/collections/*`, homepage rows) still pick products by rule and by the id lists in `src/data/collections.ts`.
+- **Collections** (Admin → Collections, table `collections`, `collectionSchema`) are curated pages: `/international`, `/living`, `/bedroom` and `/collections/<slug>`. Each has a layout: a grid of products (chosen and ordered by hand, or automatic: newest / most reviewed / lowest price, with chosen ones pinned first), rows of other collections (International → Italian, Malaysian, American; also drives the header's International menu), or rows of every category in a menu group (Living, Bedroom). The homepage product rows show the `new-designs`, `best-sellers` and `online-exclusive` collections. Until the first collection is saved the built-in ones in `src/data/collections.ts` are shown (with the photos/names of the old page-only categories carried over); the first save copies them into the table.
 
 ## Files
 

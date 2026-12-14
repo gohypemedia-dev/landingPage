@@ -3,9 +3,15 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
 import type { Prisma } from "@/generated/prisma/client";
+import { builtInCollections, LEGACY_PAGE_CATEGORIES } from "@/data/collections";
 import { DEFAULT_CATALOG } from "@/lib/catalog/defaults";
 import {
   categorySchema,
+  collectionSchema,
+  toCollection,
+  toCollectionInput,
+  type Collection,
+  type CollectionInput,
   productSchema,
   toCategory,
   toCategoryInput,
@@ -26,17 +32,42 @@ export class CatalogError extends Error {}
 type Db = Prisma.TransactionClient | ReturnType<typeof getPrisma>;
 type ProductRow = { id: string; data: unknown };
 type CategoryRow = { slug: string; position: number; data: unknown };
+type CollectionRow = { slug: string; position: number; data: unknown };
+type Legacy = NonNullable<Parameters<typeof builtInCollections>[1]>;
 
 /** What goes in the `data` column: everything except the fields stored in their own columns. */
 const without = <T extends object>(value: T, keys: (keyof T)[]) =>
   Object.fromEntries(Object.entries(value).filter(([k]) => !keys.includes(k as keyof T))) as Prisma.InputJsonValue;
 const productData = (input: ProductInput) => without(input, ["id"]);
 const categoryData = (input: CategoryInput) => without(input, ["slug", "position"]);
+const collectionData = (input: CollectionInput) => without(input, ["slug", "position"]);
+const isDeleted = (data: unknown) => Boolean((data as { _deleted?: boolean } | null)?._deleted);
+
+/** An old page-only category (Living, Italian…) that is now a collection. */
+const isLegacyPageCategory = (row: CategoryRow) =>
+  LEGACY_PAGE_CATEGORIES[row.slug] !== undefined && (row.data as { href?: string } | null)?.href === LEGACY_PAGE_CATEGORIES[row.slug];
+
+/**
+ * Saved collections, or until the first one is saved, the built-in ones (with the
+ * photos and names that were set on the old page-only categories carried over).
+ */
+function buildCollections(rows: CollectionRow[] | null, products: Catalog["products"], legacy: Legacy): Collection[] {
+  if (!rows || rows.length === 0) return builtInCollections(products, legacy).map(toCollection);
+  const out: Collection[] = [];
+  for (const row of rows) {
+    if (isDeleted(row.data)) continue;
+    const parsed = collectionSchema.safeParse({ ...(row.data as object), slug: row.slug, position: row.position });
+    if (parsed.success) out.push(toCollection(parsed.data));
+    else console.warn(`[catalog] collection "${row.slug}" is invalid and was skipped`, parsed.error.issues[0]);
+  }
+  return out;
+}
 
 /** Rows → storefront catalog. Rows that no longer match their schema are skipped (and logged). */
-function rowsToCatalog(products: ProductRow[], categories: CategoryRow[]): Catalog {
-  const out: Catalog = { products: [], categories: [] };
+function rowsToCatalog(products: ProductRow[], categories: CategoryRow[], collections: CollectionRow[] | null, legacy: Legacy): Catalog {
+  const out: Catalog = { products: [], categories: [], collections: [] };
   for (const row of categories) {
+    if (isLegacyPageCategory(row)) continue;
     const parsed = categorySchema.safeParse({ ...(row.data as object), slug: row.slug, position: row.position });
     if (parsed.success) out.categories.push(toCategory(parsed.data));
     else console.warn(`[catalog] category "${row.slug}" is invalid and was skipped`, parsed.error.issues[0]);
@@ -52,8 +83,8 @@ function rowsToCatalog(products: ProductRow[], categories: CategoryRow[]): Catal
     else console.warn(`[catalog] product "${row.id}" is invalid and was skipped`, parsed.error.issues[0]);
   }
 
-  // Ensure newly added built-in page categories appear even on already-imported DBs.
-  for (const slug of ["home-theatres", "living", "bedroom", "international", "italian", "malaysian", "american"]) {
+  // Ensure newly added built-in categories appear even on already-imported DBs.
+  for (const slug of ["home-theatres"]) {
     if (!out.categories.some((c) => c.slug === slug)) {
       const builtIn = DEFAULT_CATALOG.categories.find((c) => c.slug === slug);
       if (builtIn) out.categories.push(builtIn);
@@ -71,15 +102,46 @@ function rowsToCatalog(products: ProductRow[], categories: CategoryRow[]): Catal
       out.products.push(builtInProduct);
     }
   }
+  out.collections = buildCollections(collections, out.products, legacy);
   return out;
 }
 
-async function loadRows(db: Db) {
-  const [products, categories] = await Promise.all([
+/** What the old page-only categories and the old "International page" editor held, to seed the built-in collections. */
+function legacyValues(categories: CategoryRow[], internationalPage: unknown): Legacy {
+  const sections = (internationalPage as { sections?: unknown } | null)?.sections;
+  return {
+    categories: Object.fromEntries(categories.filter(isLegacyPageCategory).map((r) => [r.slug, r.data as Legacy["categories"][string]])),
+    internationalSections: Array.isArray(sections) ? sections : [],
+  };
+}
+
+async function loadRows(db: Db, { inTransaction = false } = {}) {
+  const collectionsQuery = db.collection.findMany({ orderBy: [{ position: "asc" }, { slug: "asc" }] });
+  const [products, categories, collections, intl] = await Promise.all([
     db.product.findMany({ orderBy: [{ position: "asc" }, { createdAt: "asc" }] }),
     db.category.findMany({ orderBy: [{ position: "asc" }, { slug: "asc" }] }),
+    // Outside a save, a missing collections table (migration not yet applied) shows the built-in collections.
+    inTransaction
+      ? collectionsQuery
+      : collectionsQuery.catch((error: unknown) => {
+          console.error("[catalog] collections could not be read; showing the built-in ones (run npm run db:deploy)", error);
+          return null;
+        }),
+    db.siteContent.findUnique({ where: { key: "internationalPage" }, select: { value: true } }),
   ]);
-  return { products, categories, imported: products.length > 0 || categories.length > 0 };
+  return {
+    products,
+    categories,
+    collections,
+    legacy: legacyValues(categories, intl?.value ?? null),
+    imported: products.length > 0 || categories.length > 0,
+  };
+}
+
+/** The catalog from loaded rows: the built-in products and categories until they are imported. */
+function toCatalog(rows: Awaited<ReturnType<typeof loadRows>>): Catalog {
+  if (rows.imported) return rowsToCatalog(rows.products, rows.categories, rows.collections, rows.legacy);
+  return { ...DEFAULT_CATALOG, collections: buildCollections(rows.collections, DEFAULT_CATALOG.products, rows.legacy) };
 }
 
 /**
@@ -97,9 +159,11 @@ export async function getCatalog(): Promise<Catalog> {
   }
 
   try {
-    const { products, categories, imported } = await loadRows(getPrisma());
-    cacheLife("max");
-    return imported ? rowsToCatalog(products, categories) : DEFAULT_CATALOG;
+    const rows = await loadRows(getPrisma());
+    // Built-in collections shown because their table couldn't be read: retry soon rather than keep them.
+    if (rows.collections === null) cacheLife("minutes");
+    else cacheLife("max");
+    return toCatalog(rows);
   } catch (error) {
     console.error("[catalog] database read failed; serving the built-in catalog", error);
     cacheLife("minutes");
@@ -111,15 +175,25 @@ export async function getCatalog(): Promise<Catalog> {
 export async function getCatalogForAdmin() {
   "use cache";
   cacheTag(CATALOG_TAG);
-  cacheLife("max");
 
-  const { products, categories, imported } = await loadRows(getPrisma());
-  if (!imported) return { catalog: DEFAULT_CATALOG, imported, updatedAt: {} as Record<string, string> };
-  const updatedAt = Object.fromEntries([
-    ...products.map((p) => [`product:${p.id}`, p.updatedAt.toISOString()]),
-    ...categories.map((c) => [`category:${c.slug}`, c.updatedAt.toISOString()]),
+  const rows = await loadRows(getPrisma());
+  if (rows.collections === null) cacheLife("minutes");
+  else cacheLife("max");
+  const { products, categories, collections, imported } = rows;
+  const updatedAt: Record<string, string> = Object.fromEntries([
+    ...(imported ? products.map((p) => [`product:${p.id}`, p.updatedAt.toISOString()]) : []),
+    ...(imported ? categories.map((c) => [`category:${c.slug}`, c.updatedAt.toISOString()]) : []),
+    ...(collections ?? []).map((c) => [`collection:${c.slug}`, c.updatedAt.toISOString()]),
   ]);
-  return { catalog: rowsToCatalog(products, categories), imported, updatedAt };
+  return {
+    catalog: toCatalog(rows),
+    imported,
+    /** False until the first collection is saved (the built-in collections are shown). */
+    collectionsSaved: Boolean(collections?.length),
+    /** False when the collections table doesn't exist yet (npm run db:deploy not run). */
+    collectionsReady: collections !== null,
+    updatedAt,
+  };
 }
 
 /**
@@ -148,8 +222,24 @@ async function ensureImported(tx: Prisma.TransactionClient, userId: string) {
 const transaction = <T>(fn: (tx: Prisma.TransactionClient) => Promise<T>) =>
   getPrisma().$transaction(fn, { maxWait: 10_000, timeout: 20_000 });
 
+/**
+ * The first collection saved copies the built-in collections (as the site shows them
+ * now) into the database, so editing one never makes the others disappear.
+ */
+async function ensureCollectionsImported(tx: Prisma.TransactionClient, userId: string) {
+  await ensureImported(tx, userId);
+  if ((await tx.collection.count()) > 0) return;
+  const { collections } = toCatalog(await loadRows(tx, { inTransaction: true }));
+  await tx.collection.createMany({
+    data: collections.map((c) => {
+      const input = toCollectionInput(c);
+      return { slug: input.slug, position: input.position, data: collectionData(input), updatedById: userId };
+    }),
+  });
+}
+
 export async function importCatalog(userId: string) {
-  await transaction((tx) => ensureImported(tx, userId));
+  await transaction((tx) => ensureCollectionsImported(tx, userId));
 }
 
 /** Creates a product (originalId null) or updates one. Returns the product's id. */
@@ -274,6 +364,75 @@ export async function deleteCategory(slug: string, userId: string) {
         await tx.product.update({
           where: { id: p.id },
           data: { data: { ...data, categories: data.categories.filter((s) => s !== slug) } as Prisma.InputJsonValue },
+        });
+      }
+    }
+  });
+}
+
+/** Creates a collection (originalSlug null) or updates one. Returns its slug. */
+export async function saveCollection(originalSlug: string | null, input: CollectionInput, userId: string) {
+  return transaction(async (tx) => {
+    await ensureCollectionsImported(tx, userId);
+    const slug = originalSlug ?? input.slug;
+
+    // Keep only products and collections that exist (and never the collection itself).
+    const [productRows, collectionRows] = await Promise.all([
+      tx.product.findMany({ select: { id: true, data: true } }),
+      tx.collection.findMany({ select: { slug: true, data: true } }),
+    ]);
+    const productIds = new Set([
+      ...productRows.filter((p) => !isDeleted(p.data)).map((p) => p.id),
+      ...DEFAULT_CATALOG.products.filter((p) => !productRows.some((r) => r.id === p.id)).map((p) => p.id),
+    ]);
+    const collectionSlugs = new Set(collectionRows.filter((c) => !isDeleted(c.data)).map((c) => c.slug));
+    const value: CollectionInput = {
+      ...input,
+      slug,
+      productIds: [...new Set(input.productIds)].filter((id) => productIds.has(id)),
+      childSlugs: [...new Set(input.childSlugs)].filter((s) => s !== slug && collectionSlugs.has(s)),
+    };
+
+    const existing = collectionRows.find((c) => c.slug === slug);
+    if (originalSlug === null) {
+      if (existing && !isDeleted(existing.data)) {
+        throw new CatalogError(`A collection with the web address “${slug}” already exists. Choose another.`);
+      }
+      await tx.collection.upsert({
+        where: { slug },
+        create: { slug, position: value.position, data: collectionData(value), updatedById: userId },
+        update: { position: value.position, data: collectionData(value), updatedById: userId },
+      });
+      return slug;
+    }
+
+    if (!existing || isDeleted(existing.data)) throw new CatalogError("This collection no longer exists. It may have been deleted.");
+    await tx.collection.update({
+      where: { slug },
+      data: { position: value.position, data: collectionData(value), updatedById: userId },
+    });
+    return slug;
+  });
+}
+
+/** Deletes a collection and removes it from the collections that showed it as a row. */
+export async function deleteCollection(slug: string, userId: string) {
+  await transaction(async (tx) => {
+    await ensureCollectionsImported(tx, userId);
+    // Deleting the very last collection leaves a marker row instead: an empty table would bring back the built-in ones.
+    const others = (await tx.collection.findMany({ where: { slug: { not: slug } }, select: { data: true } })).filter(
+      (c) => !isDeleted(c.data),
+    );
+    if (others.length > 0) await tx.collection.deleteMany({ where: { slug } });
+    else await tx.collection.updateMany({ where: { slug }, data: { data: { _deleted: true }, updatedById: userId } });
+
+    const rows = await tx.collection.findMany({ select: { slug: true, data: true } });
+    for (const row of rows) {
+      const data = row.data as { childSlugs?: unknown };
+      if (Array.isArray(data.childSlugs) && data.childSlugs.includes(slug)) {
+        await tx.collection.update({
+          where: { slug: row.slug },
+          data: { data: { ...data, childSlugs: data.childSlugs.filter((s) => s !== slug) } as Prisma.InputJsonValue },
         });
       }
     }

@@ -20,7 +20,8 @@ export default async function CategoriesPage() {
           <h1>Categories</h1>
           <p className="adm-muted">
             The shop categories in the website’s menu, each with its own page. Choose which products appear in a category on
-            the product itself. The round “Popular Categories” on the homepage are edited under Homepage sections.
+            the product itself. Curated pages such as International, Living or Best Sellers are under Collections. The round
+            “Popular Categories” on the homepage are edited under Homepage sections.
           </p>
         </div>
         <Link href="/admin/categories/new" className="adm-btn adm-btn--primary">

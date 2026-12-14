@@ -5,7 +5,14 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 import { getDatabaseEnv } from "@/lib/server/env";
 
-const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+/**
+ * One client per generated PrismaClient class, kept on globalThis so it is reused by
+ * every request (production) and across hot reloads (development). In development the
+ * app can load this module more than once (separate server bundles, `prisma generate`),
+ * each with its own class: each copy gets its own client, so no copy ever closes a
+ * connection pool another copy is still using.
+ */
+const globalForPrisma = globalThis as unknown as { prismaClients?: WeakMap<object, PrismaClient> };
 
 function createPrismaClient() {
   const { DATABASE_URL } = getDatabaseEnv();
@@ -18,16 +25,11 @@ function createPrismaClient() {
 }
 
 export function getPrisma() {
-  let prisma: PrismaClient | undefined = globalForPrisma.prisma;
-  // Reuse one client across hot reloads in development, unless the client was
-  // regenerated (`prisma generate` after a schema change): the cached instance then
-  // comes from the old class and lacks the new models, so replace it.
-  if (prisma && !(prisma instanceof PrismaClient)) {
-    const stale: { $disconnect: () => Promise<void> } = prisma;
-    void stale.$disconnect().catch(() => {});
-    prisma = undefined;
+  const clients = (globalForPrisma.prismaClients ??= new WeakMap());
+  let prisma = clients.get(PrismaClient);
+  if (!prisma) {
+    prisma = createPrismaClient();
+    clients.set(PrismaClient, prisma);
   }
-  prisma ??= createPrismaClient();
-  if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
   return prisma;
 }

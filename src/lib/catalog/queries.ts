@@ -1,4 +1,4 @@
-import type { Catalog, Category } from "@/lib/catalog/schema";
+import type { Catalog, Category, Collection } from "@/lib/catalog/schema";
 import type { Product } from "@/types";
 
 /** Products listed under a category, in catalog order. */
@@ -9,3 +9,35 @@ export const categoryProducts = (catalog: Catalog, slug: string): Product[] =>
 export const ownPageCategories = (catalog: Catalog): Category[] => catalog.categories.filter((c) => c.hasOwnPage);
 
 export const findProduct = (catalog: Catalog, id: string) => catalog.products.find((p) => p.id === id);
+
+export const findCollection = (catalog: Catalog, slug: string) => catalog.collections.find((c) => c.slug === slug);
+
+const price = (p: Product) => p.priceINR ?? p.priceUSD;
+const SORTS: Record<Exclude<Collection["source"], "manual">, (a: Product, b: Product) => number> = {
+  newest: (a, b) => b.year - a.year,
+  bestsellers: (a, b) => b.reviewCount - a.reviewCount,
+  "lowest-price": (a, b) => price(a) - price(b),
+};
+
+/**
+ * The products a "grid of products" collection shows: the chosen ones in order, or for an
+ * automatic collection the chosen ones first and then every other product, sorted.
+ */
+export function collectionProducts(catalog: Catalog, collection: Collection | undefined): Product[] {
+  if (!collection) return [];
+  const chosen = collection.productIds
+    .map((id) => findProduct(catalog, id))
+    .filter((p): p is Product => !!p);
+  let list = chosen;
+  if (collection.source !== "manual") {
+    const ids = new Set(collection.productIds);
+    list = [...chosen, ...catalog.products.filter((p) => !ids.has(p.id)).sort(SORTS[collection.source])];
+  }
+  return collection.limit > 0 ? list.slice(0, collection.limit) : list;
+}
+
+/** The collections a "rows of other collections" collection shows, in order. */
+export const childCollections = (catalog: Catalog, collection: Collection | undefined): Collection[] =>
+  (collection?.childSlugs ?? [])
+    .map((slug) => findCollection(catalog, slug))
+    .filter((c): c is Collection => !!c && c.slug !== collection?.slug);

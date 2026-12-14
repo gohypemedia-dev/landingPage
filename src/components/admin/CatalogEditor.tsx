@@ -7,17 +7,27 @@ import { z } from "zod";
 
 import {
   deleteCategoryAction,
+  deleteCollectionAction,
   deleteProductAction,
   saveCategoryAction,
+  saveCollectionAction,
   saveProductAction,
-  saveSectionAction,
   type ActionResult,
 } from "@/app/admin/actions";
-import { MediaPicker } from "@/components/admin/MediaPicker";
 import { SchemaForm } from "@/components/admin/SchemaForm";
-import type { SiteContent } from "@/lib/site-content/schema";
-import { categorySchema, productSchema, type CategoryInput, type ProductInput } from "@/lib/catalog/schema";
+import {
+  categorySchema,
+  collectionHref,
+  collectionSchema,
+  productSchema,
+  type CategoryInput,
+  type CollectionInput,
+  type ProductInput,
+} from "@/lib/catalog/schema";
+import type { FieldMeta } from "@/lib/site-content/schema";
 import type { Product } from "@/types";
+
+type Option = NonNullable<FieldMeta["options"]>[number];
 
 type Props =
   | {
@@ -39,12 +49,23 @@ type Props =
       updatedAt?: string;
       /** Where "View on site" opens (defaults to the record's own page). */
       viewHref?: string;
-      internationalPage?: SiteContent["internationalPage"];
+    }
+  | {
+      kind: "collection";
+      originalKey: string | null;
+      initial: CollectionInput;
+      productOptions: Option[];
+      collectionOptions: Option[];
+      /** Places on the site that show this collection (warned about before deleting). */
+      usedOn?: string[];
+      updatedAt?: string;
+      viewHref?: string;
     };
 
 const TEXT = {
   product: { list: "/admin/products", back: "← Products", noun: "product", view: (k: string) => `/product/${k}` },
   category: { list: "/admin/categories", back: "← Categories", noun: "category", view: (k: string) => `/category/${k}` },
+  collection: { list: "/admin/collections", back: "← Collections", noun: "collection", view: collectionHref },
 } as const;
 
 /**
@@ -52,7 +73,14 @@ const TEXT = {
  * price, photo, categories, stock) aren't buried among the rarely-touched ones.
  * Every schema field must appear in exactly one section.
  */
-type Section = { title: string; hint: string; keys: string[]; open?: boolean };
+type Section = {
+  title: string;
+  hint: string;
+  keys: string[];
+  open?: boolean;
+  /** Only shown for collections with this page layout. */
+  layout?: CollectionInput["layout"];
+};
 
 const SECTIONS: Record<Props["kind"], Section[]> = {
   product: [
@@ -83,6 +111,40 @@ const SECTIONS: Record<Props["kind"], Section[]> = {
     { title: "Basic details", hint: "Name, photo and menu group", keys: ["slug", "label", "image", "room"], open: true },
     { title: "Page & menu settings", hint: "Introduction text and order", keys: ["description", "position"] },
   ],
+  collection: [
+    {
+      title: "Basic details",
+      hint: "Name, banner, introduction and how the page is laid out",
+      keys: ["slug", "title", "heroImage", "intro", "layout"],
+      open: true,
+    },
+    {
+      title: "Products",
+      hint: "Which products this collection shows, and in what order",
+      keys: ["source", "productIds", "limit", "showCount"],
+      open: true,
+      layout: "products",
+    },
+    {
+      title: "Rows",
+      hint: "The collections shown on this page, one sliding row each",
+      keys: ["childSlugs"],
+      open: true,
+      layout: "collections",
+    },
+    {
+      title: "Rows",
+      hint: "Every category in the chosen menu group becomes a row (add categories under Categories)",
+      keys: ["room"],
+      open: true,
+      layout: "room",
+    },
+    {
+      title: "Menu & row display",
+      hint: "Short name and caption in the top menu, row icon and order",
+      keys: ["menuLabel", "tagline", "icon", "position"],
+    },
+  ],
 };
 
 let justSavedKey: string | null = null;
@@ -96,19 +158,13 @@ export function CatalogEditor(props: Props) {
 
   const [value, setValue] = useState<unknown>(initial);
   const [saved, setSaved] = useState<unknown>(initial);
-  const intlInitial = kind === "category" ? props.internationalPage : undefined;
-  const [intlSections, setIntlSections] = useState(intlInitial?.sections ?? []);
-  const [savedIntlSections, setSavedIntlSections] = useState(intlInitial?.sections ?? []);
-  const [pickingFlagIdx, setPickingFlagIdx] = useState<number | null>(null);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(() =>
     originalKey && justSavedKey === originalKey
       ? { kind: "ok", text: "Saved. The website now shows this version." }
       : null,
   );
   const [pending, startTransition] = useTransition();
-  const dirty =
-    JSON.stringify(value) !== JSON.stringify(saved) ||
-    JSON.stringify(intlSections) !== JSON.stringify(savedIntlSections);
+  const dirty = JSON.stringify(value) !== JSON.stringify(saved);
 
   useEffect(() => {
     setValue(initial);
@@ -125,50 +181,58 @@ export function CatalogEditor(props: Props) {
   }, [kind, originalKey]);
 
   const categoryOptions = kind === "product" ? props.categoryOptions : null;
+  const productOptions = kind === "collection" ? props.productOptions : null;
+  const collectionOptions = kind === "collection" ? props.collectionOptions : null;
   const schema = useMemo(() => {
     if (kind === "category") return isNew ? categorySchema : categorySchema.omit({ slug: true });
+    if (kind === "collection") {
+      const withOptions = collectionSchema.extend({
+        productIds: collectionSchema.shape.productIds.meta({ ...collectionSchema.shape.productIds.meta(), options: productOptions ?? [] }),
+        childSlugs: collectionSchema.shape.childSlugs.meta({
+          ...collectionSchema.shape.childSlugs.meta(),
+          // A collection can't be a row on its own page.
+          options: (collectionOptions ?? []).filter((o) => o.value !== originalKey),
+        }),
+      });
+      return isNew ? withOptions : withOptions.omit({ slug: true });
+    }
     const meta = productSchema.shape.categories.meta() ?? {};
     const withOptions = productSchema.extend({
       categories: z.array(z.string()).max(50).meta({ ...meta, options: categoryOptions ?? [] }),
     });
     // The web address is the product's link, so it is only set when creating.
     return isNew ? withOptions : withOptions.omit({ id: true });
-  }, [kind, isNew, categoryOptions]);
+  }, [kind, isNew, categoryOptions, productOptions, collectionOptions, originalKey]);
 
   // One sub-schema per section; each SchemaForm edits the same value, only its own fields.
+  const layout = kind === "collection" ? (value as CollectionInput).layout : undefined;
   const sections = useMemo(() => {
     const shape = (schema as unknown as z.ZodObject<z.ZodRawShape>).shape;
     return SECTIONS[kind]
+      .filter((s) => !s.layout || s.layout === layout)
       .map((s) => {
         const keys = s.keys.filter((k) => k in shape);
         const mask = Object.fromEntries(keys.map((k) => [k, true as const]));
         return { ...s, schema: (schema as unknown as z.ZodObject<z.ZodRawShape>).pick(mask) };
       })
       .filter((s) => Object.keys(s.schema.shape).length > 0);
-  }, [kind, schema]);
+  }, [kind, schema, layout]);
 
   const current = value as Record<string, unknown>;
-  const name = String((kind === "product" ? current.name : current.label) || "");
+  const name = String((kind === "product" ? current.name : kind === "collection" ? current.title : current.label) || "");
   const title = isNew ? `New ${text.noun}` : name || originalKey;
 
   const save = () =>
     startTransition(async () => {
       const result: ActionResult<{ id?: string; slug?: string }> =
-        kind === "product" ? await saveProductAction(originalKey, value) : await saveCategoryAction(originalKey, value);
+        kind === "product"
+          ? await saveProductAction(originalKey, value)
+          : kind === "collection"
+            ? await saveCollectionAction(originalKey, value)
+            : await saveCategoryAction(originalKey, value);
       if (!result.ok) {
         setMessage({ kind: "error", text: result.message });
         return;
-      }
-      if (kind === "category" && originalKey === "international" && props.internationalPage) {
-        const secRes = await saveSectionAction("internationalPage", {
-          ...props.internationalPage,
-          sections: intlSections,
-        });
-        if (!secRes.ok) {
-          setMessage({ kind: "error", text: secRes.message });
-          return;
-        }
-        setSavedIntlSections(intlSections);
       }
       if (isNew) {
         const key = result.data?.id ?? result.data?.slug ?? null;
@@ -186,10 +250,17 @@ export function CatalogEditor(props: Props) {
     const warning =
       kind === "category" && props.productCount > 0
         ? ` It will be removed from the ${props.productCount} product(s) listed in it; the products stay.`
-        : "";
+        : kind === "collection"
+          ? ` Its page will stop working${props.usedOn?.length ? ` and it will disappear from: ${props.usedOn.join(", ")}` : ""}. The products stay.`
+          : "";
     if (!confirm(`Delete “${name || originalKey}”? This can't be undone.${warning}`)) return;
     startTransition(async () => {
-      const result = kind === "product" ? await deleteProductAction(originalKey) : await deleteCategoryAction(originalKey);
+      const result =
+        kind === "product"
+          ? await deleteProductAction(originalKey)
+          : kind === "collection"
+            ? await deleteCollectionAction(originalKey)
+            : await deleteCategoryAction(originalKey);
       if (result.ok) router.push(text.list);
       else setMessage({ kind: "error", text: result.message });
     });
@@ -250,84 +321,6 @@ export function CatalogEditor(props: Props) {
           </div>
         </details>
       ))}
-
-      {kind === "category" && originalKey === "international" && intlSections.length > 0 && (
-        <details className="adm-fold" open>
-          <summary>
-            <span>
-              <strong>International sections (Title &amp; Flag)</strong>
-              <small>Edit the section titles and flag images shown on /international</small>
-            </span>
-          </summary>
-          <div className="adm-fold-body" style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-            {intlSections.map((sec, idx) => (
-              <div key={sec.key} style={{ padding: "0.85rem", border: "1px solid var(--adm-border)", borderRadius: "8px", display: "grid", gap: "0.75rem" }}>
-                <div className="adm-field">
-                  <label htmlFor={`intl-title-${sec.key}`}>
-                    {sec.key.charAt(0).toUpperCase() + sec.key.slice(1)} Section Title
-                  </label>
-                  <input
-                    id={`intl-title-${sec.key}`}
-                    type="text"
-                    value={sec.title}
-                    onChange={(e) =>
-                      setIntlSections((prev) => prev.map((s, i) => (i === idx ? { ...s, title: e.target.value } : s)))
-                    }
-                  />
-                </div>
-                <div className="adm-field">
-                  <label htmlFor={`intl-flag-${sec.key}`}>
-                    {sec.key.charAt(0).toUpperCase() + sec.key.slice(1)} Flag Image (optional)
-                  </label>
-                  <div className="adm-media-field">
-                    <div className="adm-media-thumb">
-                      {sec.flagImage ? <img src={sec.flagImage} alt="" /> : <span>Default</span>}
-                    </div>
-                    <div className="adm-media-controls">
-                      <input
-                        id={`intl-flag-${sec.key}`}
-                        type="text"
-                        value={sec.flagImage ?? ""}
-                        placeholder="Leave empty for default flag"
-                        onChange={(e) =>
-                          setIntlSections((prev) => prev.map((s, i) => (i === idx ? { ...s, flagImage: e.target.value } : s)))
-                        }
-                      />
-                      <span className="adm-row">
-                        <button type="button" className="adm-btn adm-btn--small" onClick={() => setPickingFlagIdx(idx)}>
-                          Choose image
-                        </button>
-                        {sec.flagImage && (
-                          <button
-                            type="button"
-                            className="adm-btn adm-btn--small adm-btn--ghost"
-                            onClick={() =>
-                              setIntlSections((prev) => prev.map((s, i) => (i === idx ? { ...s, flagImage: "" } : s)))
-                            }
-                          >
-                            Clear
-                          </button>
-                        )}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-          {pickingFlagIdx !== null && (
-            <MediaPicker
-              kind="IMAGE"
-              onClose={() => setPickingFlagIdx(null)}
-              onSelect={(url) => {
-                const targetIdx = pickingFlagIdx;
-                setIntlSections((prev) => prev.map((s, i) => (i === targetIdx ? { ...s, flagImage: url } : s)));
-                setPickingFlagIdx(null);
-              }}
-            />
-          )}
-        </details>
-      )}
 
       {kind === "category" && props.products && props.products.length > 0 && (
         <details className="adm-fold" open>

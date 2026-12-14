@@ -184,6 +184,20 @@ function Field({ schema, value, path, label, onChange }: FieldProps) {
     );
   }
 
+  if (type === "array" && meta.widget === "picker") {
+    const selected = Array.isArray(value) ? (value as string[]) : [];
+    return (
+      <PickerField
+        id={id}
+        title={title}
+        help={meta.help}
+        options={meta.options ?? []}
+        selected={selected}
+        onChange={(next) => onChange(path, next)}
+      />
+    );
+  }
+
   if (type === "array" && meta.widget === "checklist") {
     const selected = Array.isArray(value) ? (value as string[]) : [];
     const options = meta.options ?? [];
@@ -294,6 +308,134 @@ function Field({ schema, value, path, label, onChange }: FieldProps) {
         <input id={id} type="text" autoComplete="off" value={str} onChange={(e) => onChange(path, e.target.value)} />
       )}
       {meta.help && <small>{meta.help}</small>}
+    </div>
+  );
+}
+
+type PickerOption = NonNullable<FieldMeta["options"]>[number];
+
+/** An ordered selection from a long list: search to add, arrows to reorder, × to remove. */
+function PickerField({
+  id,
+  title,
+  help,
+  options,
+  selected,
+  onChange,
+}: {
+  id: string;
+  title: string;
+  help?: string;
+  options: PickerOption[];
+  selected: string[];
+  onChange: (next: string[]) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const byValue = new Map(options.map((o) => [o.value, o]));
+  const q = query.trim().toLowerCase();
+  const matches = q
+    ? options
+        .filter((o) => !selected.includes(o.value) && `${o.label} ${o.hint ?? ""} ${o.value}`.toLowerCase().includes(q))
+        .slice(0, 12)
+    : [];
+  const move = (from: number, to: number) => {
+    if (to < 0 || to >= selected.length) return;
+    const next = [...selected];
+    const [item] = next.splice(from, 1);
+    next.splice(to, 0, item);
+    onChange(next);
+  };
+
+  return (
+    <div className="adm-field adm-picker">
+      <label htmlFor={id}>
+        {title} <span className="adm-muted">({selected.length})</span>
+      </label>
+      {help && <small>{help}</small>}
+
+      {selected.length > 0 && (
+        <ol className="adm-picker-list">
+          {selected.map((v, i) => {
+            const o = byValue.get(v);
+            return (
+              <li key={v}>
+                <span className="adm-picker-index">{i + 1}</span>
+                {o?.image ? <img src={o.image} alt="" className="adm-picker-thumb" /> : <span className="adm-picker-thumb" />}
+                <span className="adm-picker-label">
+                  <strong>{o?.label ?? v}</strong>
+                  {o ? o.hint && <small>{o.hint}</small> : <small>Not found: it will be removed when you save</small>}
+                </span>
+                <span className="adm-row">
+                  <button type="button" className="adm-btn adm-btn--small adm-btn--ghost" aria-label="Move up" disabled={i === 0} onClick={() => move(i, i - 1)}>
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    className="adm-btn adm-btn--small adm-btn--ghost"
+                    aria-label="Move down"
+                    disabled={i === selected.length - 1}
+                    onClick={() => move(i, i + 1)}
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    className="adm-btn adm-btn--small adm-btn--ghost"
+                    aria-label={`Remove ${o?.label ?? v}`}
+                    onClick={() => onChange(selected.filter((x) => x !== v))}
+                  >
+                    ×
+                  </button>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
+      <div className="adm-picker-search">
+        <input
+          id={id}
+          type="text"
+          autoComplete="off"
+          placeholder={`Search to add… (${options.length - selected.length} available)`}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && matches[0]) {
+              e.preventDefault();
+              onChange([...selected, matches[0].value]);
+              setQuery("");
+            }
+          }}
+        />
+        {q && (
+          <ul className="adm-picker-results">
+            {matches.length === 0 ? (
+              <li className="adm-muted">Nothing matches “{query}”.</li>
+            ) : (
+              matches.map((o) => (
+                <li key={o.value}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onChange([...selected, o.value]);
+                      setQuery("");
+                    }}
+                  >
+                    {o.image ? <img src={o.image} alt="" className="adm-picker-thumb" /> : <span className="adm-picker-thumb" />}
+                    <span className="adm-picker-label">
+                      <strong>{o.label}</strong>
+                      {o.hint && <small>{o.hint}</small>}
+                    </span>
+                    <span className="adm-picker-add">+ Add</span>
+                  </button>
+                </li>
+              ))
+            )}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

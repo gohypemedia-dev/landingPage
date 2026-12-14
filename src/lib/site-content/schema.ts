@@ -15,11 +15,12 @@ export type FieldMeta = {
   label?: string;
   help?: string;
   /** Input to render for a string: plain text by default. */
-  widget?: "textarea" | "image" | "video" | "color" | "checklist" | "datetime" | "stars";
+  /** "picker": an ordered list of choices from `options` (search to add, arrows to reorder). */
+  widget?: "textarea" | "image" | "video" | "color" | "checklist" | "datetime" | "stars" | "picker";
   /** For arrays of objects: the field whose value titles each item. */
   itemLabel?: string;
   /** Choices for a select (enum) or a checklist (array of strings), with display labels. */
-  options?: { value: string; label: string }[];
+  options?: { value: string; label: string; image?: string; hint?: string }[];
 };
 
 const text = (label: string, help?: string) => z.string().trim().max(500).meta({ label, help });
@@ -484,15 +485,15 @@ export type SiteContent = { [K in SiteContentKey]: z.infer<(typeof siteContentSc
 
 /**
  * Every editable section. Homepage sections are listed in the order they appear
- * on the homepage. `offer` sections are managed under Admin → Offers & sales, and
- * `siteWide` ones (shown on every page) get their own admin menu item.
+ * on the homepage. `siteWide` ones (shown on every page) get their own admin menu item.
+ * Saved content for keys not listed here (internationalPage, offersPage: pages that
+ * were removed or moved to Admin → Collections) is kept but no longer edited.
  */
 export const SITE_CONTENT_SECTIONS: {
   key: SiteContentKey;
   title: string;
   description: string;
   siteWide?: boolean;
-  offer?: boolean;
 }[] = [
   { key: "hero", title: "Hero", description: "Top video, title and button" },
   { key: "promoSlides", title: "Promo slides", description: "Two-photo banners in the homepage top carousel" },
@@ -519,28 +520,14 @@ export const SITE_CONTENT_SECTIONS: {
     description: "Our Story, Founder & CEO photos, story card and Core Pillars on /furniture-showroom-kurnool",
     siteWide: true,
   },
-  {
-    key: "internationalPage",
-    title: "International page",
-    description: "Banner image and title on the /international page",
-    siteWide: true,
-  },
-  {
-    key: "offersPage",
-    title: "Offers page (/offers)",
-    description: "Category deal cards, promotion cards, and consultation banner on /offers",
-    offer: true,
-  },
 ];
 
-export const HOMEPAGE_SECTIONS = SITE_CONTENT_SECTIONS.filter((s) => !s.siteWide && !s.offer);
-export const OFFER_SECTIONS = SITE_CONTENT_SECTIONS.filter((s) => s.offer);
+export const HOMEPAGE_SECTIONS = SITE_CONTENT_SECTIONS.filter((s) => !s.siteWide);
 
 /** Where a section's editor belongs in the admin menu. */
 export function sectionHome(key: string): { href: string; label: string } {
   const s = SITE_CONTENT_SECTIONS.find((x) => x.key === key);
   if (s?.siteWide) return { href: `/admin/content/${key}`, label: s.title };
-  if (s?.offer) return { href: "/admin/offers", label: "Offers & sales" };
   return { href: "/admin", label: "Homepage sections" };
 }
 

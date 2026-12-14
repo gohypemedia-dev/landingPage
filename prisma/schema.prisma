@@ -136,6 +136,21 @@ model Category {
   @@map("categories")
 }
 
+/// Collections edited in Admin → Collections: curated pages such as the
+/// International Collection, Living, Italian or Best Sellers. `data` is validated
+/// by collectionSchema. While the table is empty the site shows the built-in ones.
+model Collection {
+  slug        String   @id
+  position    Int      @default(0)
+  data        Json
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([position])
+  @@map("collections")
+}
+
 /// Uploaded images and videos (Cloudflare R2, or public/uploads in local dev).
 model MediaAsset {
   id          String    @id @default(cuid())
