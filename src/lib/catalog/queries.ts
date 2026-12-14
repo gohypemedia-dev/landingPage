@@ -19,12 +19,28 @@ const SORTS: Record<Exclude<Collection["source"], "manual">, (a: Product, b: Pro
   "lowest-price": (a, b) => price(a) - price(b),
 };
 
+/** Products in a menu group's categories, as on a "rows of categories" page (Living, Bedroom). */
+export function roomProducts(catalog: Catalog, room: string): Product[] {
+  const slugs = new Set(catalog.categories.filter((c) => c.room === room).map((c) => c.slug));
+  return catalog.products.filter(
+    (p) => p.categories?.some((s) => slugs.has(s)) && (room === "outdoor" || !p.categories?.includes("outdoor")),
+  );
+}
+
 /**
- * The products a "grid of products" collection shows: the chosen ones in order, or for an
- * automatic collection the chosen ones first and then every other product, sorted.
+ * The products a collection shows, e.g. as a row on another collection's page. A grid
+ * shows the chosen ones in order, or for an automatic collection the chosen ones first and
+ * then every other product, sorted. "Rows of categories" collections give their categories'
+ * products, and "rows of collections" ones their rows' products.
  */
-export function collectionProducts(catalog: Catalog, collection: Collection | undefined): Product[] {
-  if (!collection) return [];
+export function collectionProducts(catalog: Catalog, collection: Collection | undefined, seen = new Set<string>()): Product[] {
+  if (!collection || seen.has(collection.slug)) return [];
+  seen.add(collection.slug);
+  if (collection.layout === "room") return roomProducts(catalog, collection.room);
+  if (collection.layout === "collections") {
+    const all = childCollections(catalog, collection).flatMap((c) => collectionProducts(catalog, c, seen));
+    return all.filter((p, i) => all.findIndex((q) => q.id === p.id) === i);
+  }
   const chosen = collection.productIds
     .map((id) => findProduct(catalog, id))
     .filter((p): p is Product => !!p);

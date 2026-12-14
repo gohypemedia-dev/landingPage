@@ -20,7 +20,7 @@ export type FieldMeta = {
   /** For arrays of objects: the field whose value titles each item. */
   itemLabel?: string;
   /** Choices for a select (enum) or a checklist (array of strings), with display labels. */
-  options?: { value: string; label: string; image?: string; hint?: string }[];
+  options?: { value: string; label: string; image?: string; hint?: string; href?: string }[];
 };
 
 const text = (label: string, help?: string) => z.string().trim().max(500).meta({ label, help });

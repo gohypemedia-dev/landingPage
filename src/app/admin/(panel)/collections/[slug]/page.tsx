@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { CatalogEditor } from "@/components/admin/CatalogEditor";
 import { collectionUsage } from "@/lib/catalog/collection-usage";
+import { collectionProducts } from "@/lib/catalog/queries";
 import { newCollectionInput, toCollectionInput } from "@/lib/catalog/schema";
 import { getCatalogForAdmin } from "@/lib/server/catalog";
 import { requireAdmin } from "@/lib/server/session";
@@ -26,7 +27,14 @@ export default async function CollectionEditorPage({ params }: Props) {
       .filter(Boolean)
       .join(" · "),
   }));
-  const collectionOptions = catalog.collections.map((c) => ({ value: c.slug, label: c.title, image: c.heroImage, hint: c.href }));
+  const collectionOptions = catalog.collections.map((c) => ({
+    value: c.slug,
+    label: c.title,
+    // The row's flag if it has one, so the list looks like the page
+    image: c.icon || c.heroImage,
+    hint: `${c.href} · ${collectionProducts(catalog, c).length} product(s)`,
+    href: `/admin/collections/${c.slug}`,
+  }));
 
   if (slug === "new") {
     const last = Math.max(0, ...catalog.collections.map((c) => c.position));

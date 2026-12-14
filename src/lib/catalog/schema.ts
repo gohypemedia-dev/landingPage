@@ -302,11 +302,14 @@ export const collectionHref = (slug: string) => COLLECTION_PATHS[slug] ?? `/coll
 
 export const collectionSchema = z.object({
   slug: slug("Web address", "The page's link: /collections/<web-address>. Leave empty to make one from the name. It can't be changed later."),
-  title: required("Name", "The page heading, and the row title when shown inside another collection", 120),
+  title: required("Name", "The page heading, and the row title when this collection is a row on another page (e.g. on International)", 120),
   menuLabel: text("Short name", "Used in the top menu, e.g. Italian. Leave empty to use the name.", 60),
   tagline: text("Menu caption", "Small line under the name in the top menu, e.g. Marble & European Luxury", 120),
   heroImage: image("Banner photo", "Wide photo at the top of the page; also used in the menu", true),
-  icon: image("Row icon", "Optional small picture before the title when it's a row on another page, e.g. a flag"),
+  icon: image(
+    "Flag / row icon",
+    "Small picture before the name when this collection is a row on another page (e.g. on International). Italian and American draw their flag when left empty.",
+  ),
   intro: longText("Introduction", "Text at the top of the page"),
   layout: z.enum(COLLECTION_LAYOUTS.map((l) => l.value) as [CollectionLayout, ...CollectionLayout[]]).meta(
     m({ label: "Page layout", options: COLLECTION_LAYOUTS.map((l) => ({ value: l.value, label: `${l.label} (${l.hint})` })) }),
@@ -322,7 +325,13 @@ export const collectionSchema = z.object({
   childSlugs: z
     .array(z.string())
     .max(50)
-    .meta(m({ label: "Collections shown as rows", help: "Each one becomes a sliding row with a “View All” link", widget: "picker" })),
+    .meta(
+      m({
+        label: "Collections shown as rows",
+        help: "Each one becomes a sliding row with a “View All” link. A row's title and flag are that collection's own Name and Flag / row icon: use “Edit” to change them. Rows without products are hidden.",
+        widget: "picker",
+      }),
+    ),
   room: z.enum(roomValues).meta(
     m({ label: "Menu group", help: "Every category in this group becomes a row", options: ROOMS.map((r) => ({ value: r.key, label: r.label })) }),
   ),

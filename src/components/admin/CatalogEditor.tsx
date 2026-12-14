@@ -140,9 +140,10 @@ const SECTIONS: Record<Props["kind"], Section[]> = {
       layout: "room",
     },
     {
-      title: "Menu & row display",
-      hint: "Short name and caption in the top menu, row icon and order",
-      keys: ["menuLabel", "tagline", "icon", "position"],
+      title: "Flag, menu & order",
+      hint: "Flag / row icon (when it's a row on International or another page), top-menu name and caption, order",
+      keys: ["icon", "menuLabel", "tagline", "position"],
+      open: true,
     },
   ],
 };

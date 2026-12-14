@@ -366,6 +366,11 @@ function PickerField({
                   {o ? o.hint && <small>{o.hint}</small> : <small>Not found: it will be removed when you save</small>}
                 </span>
                 <span className="adm-row">
+                  {o?.href && (
+                    <a href={o.href} target="_blank" rel="noreferrer" className="adm-btn adm-btn--small" title="Opens in a new tab">
+                      Edit ↗
+                    </a>
+                  )}
                   <button type="button" className="adm-btn adm-btn--small adm-btn--ghost" aria-label="Move up" disabled={i === 0} onClick={() => move(i, i - 1)}>
                     ↑
                   </button>
