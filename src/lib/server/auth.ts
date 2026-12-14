@@ -15,6 +15,8 @@ function createAuth() {
     secret: env.BETTER_AUTH_SECRET,
     trustedOrigins: [
       env.BETTER_AUTH_URL,
+      ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
+      "https://*.vercel.app",
       // Any local port in development (e.g. `npm run dev -- -p 3001`).
       ...(process.env.NODE_ENV === "development" ? ["http://localhost:*", "http://127.0.0.1:*"] : []),
     ],

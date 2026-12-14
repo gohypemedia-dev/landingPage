@@ -80,25 +80,31 @@ export const getCollectionProducts = (products: Product[], key: CollectionKey): 
   const rest = products.filter((p) => !STAGE_IDS.includes(p.id));
   if (key === "international") return INTERNATIONAL_IDS.map((id) => products.find((p) => p.id === id)).filter((p): p is Product => !!p);
   if (key === "italian") {
-    return products.filter(
+    const tagged = products.filter((p) => p.categories?.includes("italian")).reverse();
+    const matched = products.filter(
       (p) =>
-        p.categories?.includes("italian") ||
+        !p.categories?.includes("italian") &&
         /italian|onyx|carrara|emperador|crema|verona|palazzo|nero|marble|eave|echasse|venetian/i.test(`${p.name} ${p.subtitle} ${p.materials}`),
     );
+    return [...tagged, ...matched];
   }
   if (key === "malaysian") {
-    return products.filter(
+    const tagged = products.filter((p) => p.categories?.includes("malaysian")).reverse();
+    const matched = products.filter(
       (p) =>
-        p.categories?.includes("malaysian") ||
+        !p.categories?.includes("malaysian") &&
         /malaysian|walnut|teak|fluted|trestle|pillar|cane|nordic|kyoto|savannah|sierra/i.test(`${p.name} ${p.subtitle} ${p.materials}`),
     );
+    return [...tagged, ...matched];
   }
   if (key === "american") {
-    return products.filter(
+    const tagged = products.filter((p) => p.categories?.includes("american")).reverse();
+    const matched = products.filter(
       (p) =>
-        p.categories?.includes("american") ||
+        !p.categories?.includes("american") &&
         /american|recliner|cinema|theatre|sectional|cloud|plush|lounger|zero-gravity|okin/i.test(`${p.name} ${p.subtitle} ${p.materials}`),
     );
+    return [...tagged, ...matched];
   }
   if (key === "bestsellers") return [...products].sort((a, b) => b.reviewCount - a.reviewCount);
   if (key === "exclusive") return [...products].sort((a, b) => (a.priceINR ?? a.priceUSD) - (b.priceINR ?? b.priceUSD)).slice(0, 8);
