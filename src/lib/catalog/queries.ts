@@ -44,10 +44,14 @@ export function collectionProducts(catalog: Catalog, collection: Collection | un
   const chosen = collection.productIds
     .map((id) => findProduct(catalog, id))
     .filter((p): p is Product => !!p);
-  let list = chosen;
+  const chosenIds = new Set(chosen.map((p) => p.id));
+  const byCategory = catalog.products.filter(
+    (p) => !chosenIds.has(p.id) && (p.categories ?? []).includes(collection.slug),
+  );
+  let list = [...byCategory, ...chosen];
   if (collection.source !== "manual") {
-    const ids = new Set(collection.productIds);
-    list = [...chosen, ...catalog.products.filter((p) => !ids.has(p.id)).sort(SORTS[collection.source])];
+    const ids = new Set(list.map((p) => p.id));
+    list = [...list, ...catalog.products.filter((p) => !ids.has(p.id)).sort(SORTS[collection.source])];
   }
   return collection.limit > 0 ? list.slice(0, collection.limit) : list;
 }

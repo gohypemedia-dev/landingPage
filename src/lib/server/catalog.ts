@@ -185,9 +185,13 @@ export async function getCatalogForAdmin() {
     ...(imported ? categories.map((c) => [`category:${c.slug}`, c.updatedAt.toISOString()]) : []),
     ...(collections ?? []).map((c) => [`collection:${c.slug}`, c.updatedAt.toISOString()]),
   ]);
+  const productCreatedAt: Record<string, number> = Object.fromEntries(
+    imported ? products.map((p) => [p.id, p.createdAt.getTime()]) : [],
+  );
   return {
     catalog: toCatalog(rows),
     imported,
+    productCreatedAt,
     /** False until the first collection is saved (the built-in collections are shown). */
     collectionsSaved: Boolean(collections?.length),
     /** False when the collections table doesn't exist yet (npm run db:deploy not run). */
@@ -269,8 +273,8 @@ export async function saveProduct(originalId: string | null, input: ProductInput
       if (existing && !wasDeleted) {
         throw new CatalogError(`A product with the web address “${value.id}” already exists. Choose another.`);
       }
-      const last = await tx.product.aggregate({ _max: { position: true } });
-      const nextPos = (last._max.position ?? 0) + 10;
+      const first = await tx.product.aggregate({ _min: { position: true } });
+      const nextPos = (first._min.position ?? 0) - 10;
       if (existing && wasDeleted) {
         await tx.product.update({
           where: { id: value.id },

@@ -236,9 +236,7 @@ export function CatalogEditor(props: Props) {
         return;
       }
       if (isNew) {
-        const key = result.data?.id ?? result.data?.slug ?? null;
-        justSavedKey = key;
-        router.replace(`${text.list}/${key}`);
+        router.replace(text.list);
         router.refresh();
         return;
       }

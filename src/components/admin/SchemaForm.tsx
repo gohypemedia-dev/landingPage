@@ -49,6 +49,17 @@ function NumberInput({
         onChange(n);
       }}
       onBlur={() => draft.trim() !== "" && setDraft(String(value))}
+      onWheel={(e) => {
+        if (document.activeElement !== e.currentTarget) return;
+        e.preventDefault();
+        const step = 1;
+        const next = e.deltaY < 0 ? value + step : value - step;
+        const min = props.min !== undefined ? Number(props.min) : -Infinity;
+        const max = props.max !== undefined ? Number(props.max) : Infinity;
+        const clamped = Math.min(max, Math.max(min, next));
+        setDraft(String(clamped));
+        onChange(clamped);
+      }}
     />
   );
 }

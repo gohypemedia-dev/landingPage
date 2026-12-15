@@ -9,8 +9,16 @@ export const metadata: Metadata = { title: "Products" };
 
 export default async function ProductsPage() {
   // Checked here, not only in the layout: layouts do not re-run on navigation, so each page guards its own data.
-  const [, { catalog, imported }] = await Promise.all([requireAdmin(), getCatalogForAdmin()]);
-  const categoryLabels = Object.fromEntries(catalog.categories.map((c) => [c.slug, c.label]));
+  const [, { catalog, imported, productCreatedAt }] = await Promise.all([requireAdmin(), getCatalogForAdmin()]);
+  const internationalLabels = Object.fromEntries(
+    catalog.collections
+      .filter((c) => c.slug === "italian" || c.slug === "malaysian" || c.slug === "american")
+      .map((c) => [c.slug, c.title]),
+  );
+  const categoryLabels = {
+    ...Object.fromEntries(catalog.categories.map((c) => [c.slug, c.label])),
+    ...internationalLabels,
+  };
 
   return (
     <>
@@ -28,7 +36,9 @@ export default async function ProductsPage() {
 
       <ProductsTable
         categoryLabels={categoryLabels}
-        rows={catalog.products.map((p) => ({
+        rows={[...catalog.products]
+          .sort((a, b) => (productCreatedAt[b.id] ?? 0) - (productCreatedAt[a.id] ?? 0))
+          .map((p) => ({
           id: p.id,
           name: p.name,
           image: p.primaryImage,

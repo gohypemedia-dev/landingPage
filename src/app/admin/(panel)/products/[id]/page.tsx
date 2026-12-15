@@ -15,7 +15,13 @@ export const metadata: Metadata = { title: "Product" };
 export default async function ProductEditorPage({ params }: Props) {
   // Checked here, not only in the layout: layouts do not re-run on navigation, so each page guards its own data.
   const [, { id }, { catalog, updatedAt }] = await Promise.all([requireAdmin(), params, getCatalogForAdmin()]);
-  const categoryOptions = catalog.categories.map((c) => ({ value: c.slug, label: c.label }));
+  const internationalOptions = catalog.collections
+    .filter((c) => c.slug === "italian" || c.slug === "malaysian" || c.slug === "american")
+    .map((c) => ({ value: c.slug, label: c.title }));
+  const categoryOptions = [
+    ...catalog.categories.map((c) => ({ value: c.slug, label: c.label })),
+    ...internationalOptions,
+  ];
 
   if (id === "new") {
     return <CatalogEditor key="new" kind="product" originalKey={null} initial={newProductInput()} categoryOptions={categoryOptions} />;
