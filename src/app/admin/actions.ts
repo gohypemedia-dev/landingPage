@@ -142,6 +142,9 @@ function catalogChanged() {
 export async function saveProductAction(originalId: unknown, value: unknown): Promise<ActionResult<{ id: string }>> {
   const parsed = productSchema.safeParse(withSlug(value, "id", "name"));
   if (!parsed.success) return { ok: false, message: issueMessage(parsed.error) };
+  if (parsed.data.compareAtPriceINR > 0 && parsed.data.compareAtPriceINR <= parsed.data.priceINR) {
+    return { ok: false, message: "Compare-at price / MRP must be higher than the price (or 0 for no discount)." };
+  }
   try {
     const user = await assertAdmin();
     const id = await saveProduct(originalKey(originalId), parsed.data, user.id);

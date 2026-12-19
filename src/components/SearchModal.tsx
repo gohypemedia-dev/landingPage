@@ -5,6 +5,7 @@ import Image from "next/image";
 import { CurrencyCode, Product } from "@/types";
 import { formatPriceWithCurrency } from "@/data/products";
 import { useCatalog } from "@/lib/catalog/context";
+import { PriceDiscount } from "@/components/PriceDiscount";
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -211,6 +212,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 </div>
                 <div style={{ fontWeight: 700, fontSize: "0.875rem", color: "var(--color-navy)" }}>
                   {p.priceOnEnquiry ? "Enquire" : formatPriceWithCurrency(p.priceUSD, currency, p.priceINR)}
+                  <PriceDiscount product={p} currency={currency} />
                 </div>
               </div>
             ))}

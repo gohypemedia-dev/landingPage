@@ -8,6 +8,7 @@ import { CurrencyCode, Product, ProductFinish } from "@/types";
 import { formatPriceWithCurrency } from "@/data/products";
 import { useCatalog } from "@/lib/catalog/context";
 import { useSiteContent } from "@/lib/site-content/context";
+import { PriceDiscount } from "@/components/PriceDiscount";
 
 interface AtmosphereShowcaseProps {
   currency: CurrencyCode;
@@ -186,6 +187,7 @@ const BannerProductCard: React.FC<{
         {product.priceOnEnquiry
           ? "Price on enquiry"
           : formatPriceWithCurrency(product.priceUSD, currency, product.priceINR)}
+        <PriceDiscount product={product} currency={currency} />
       </div>
     </div>
   </div>
@@ -302,15 +304,38 @@ const AtmosphereBanner: React.FC<{
   );
 };
 
-// Ids first (in order), then anything else to fill the column; a product whose
-// photo is the banner photo itself is skipped so it never repeats on the page.
-const pick = (products: Product[], ids: string[], bannerImage: string, count = 6): Product[] => {
+type CatalogCategory = ReturnType<typeof useCatalog>["categories"][number];
+
+// Banner title word → room, for saved banners that have neither a category nor a matching link.
+const TITLE_ROOMS: Record<string, string> = { living: "living", bedroom: "bedroom", dining: "dining", office: "study", study: "study" };
+
+/**
+ * The shop categories a banner's products come from: the category set on the banner,
+ * else the category its button links to, else every category in the room named by its title.
+ */
+const bannerCategories = (b: { category?: string; href: string; title: string }, categories: CatalogCategory[]): string[] => {
+  const explicit = b.category?.trim();
+  if (explicit && categories.some((c) => c.slug === explicit)) return [explicit];
+  const path = b.href.split(/[?#]/)[0].replace(/\/$/, "");
+  const linked = categories.find((c) => c.href === path);
+  if (linked) return [linked.slug];
+  const room = TITLE_ROOMS[b.title.toLowerCase().replace(/[^a-z]/g, "")];
+  return room ? categories.filter((c) => c.room === room).map((c) => c.slug) : [];
+};
+
+// Products from the banner's category: the chosen ids first (only if they are in the
+// category), then the rest of the category. A product whose photo is the banner photo
+// itself is skipped so it never repeats on the page.
+const pick = (products: Product[], slugs: string[], ids: string[], bannerImage: string, count = 6): Product[] => {
+  const inCategory = slugs.length ? products.filter((p) => p.categories?.some((c) => slugs.includes(c))) : products;
+  const pool = inCategory.length ? inCategory : products;
   const out: Product[] = [];
   const add = (p?: Product) => {
-    if (p && p.primaryImage !== bannerImage && !out.some((x) => x.id === p.id)) out.push(p);
+    if (p && out.length < count && p.primaryImage !== bannerImage && !out.some((x) => x.id === p.id)) out.push(p);
   };
-  ids.forEach((id) => add(products.find((p) => p.id === id)));
-  products.forEach((p) => out.length < count && add(p));
+  ids.forEach((id) => add(pool.find((p) => p.id === id)));
+  pool.filter((p) => p.inStock).forEach((p) => add(p));
+  pool.forEach((p) => add(p));
   return out;
 };
 
@@ -318,7 +343,7 @@ export const AtmosphereShowcase: React.FC<AtmosphereShowcaseProps> = ({ currency
   // Banners are edited in Admin → Homepage sections → Room banners.
   // Sides alternate (title left, then right) so the layout keeps its rhythm.
   const { atmosphere } = useSiteContent();
-  const { products: allProducts } = useCatalog();
+  const { products: allProducts, categories } = useCatalog();
   const banners: BannerData[] = atmosphere.banners.map((b, i) => ({
     id: `banner-${i}`,
     index: String(i + 1).padStart(2, "0"),
@@ -337,7 +362,7 @@ export const AtmosphereShowcase: React.FC<AtmosphereShowcaseProps> = ({ currency
         : b.objectPosition || "center",
     bg: b.background || "#6B5B4A",
     side: i % 2 === 0 ? "left" : "right",
-    products: pick(allProducts, b.productIds, b.image.src),
+    products: pick(allProducts, bannerCategories(b, categories), b.productIds, b.image.src),
   }));
 
   // The optional children (Inspiration carousel) sit after the second banner.

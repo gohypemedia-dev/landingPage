@@ -189,7 +189,16 @@ export const atmosphereSchema = z.object({
       image: imageWithAlt("Background photo"),
       objectPosition: text("Photo focus", "Which part of the photo stays in frame, e.g. center 55%"),
       background: z.string().trim().max(20).meta({ label: "Background colour", widget: "color", help: "Shown while the photo loads" }),
-      productIds: list(text("Product id"), "Products in the moving column", 12),
+      category: z
+        .string()
+        .trim()
+        .max(80)
+        .default("")
+        .meta({
+          label: "Product category",
+          help: "The moving column shows products from this shop category (its web address, e.g. sofas, beds, dining, study-office). Leave empty to use the category of the button link.",
+        }),
+      productIds: list(text("Product id"), "Shown first, if they are in the category above (optional)", 12),
     }),
     "Banners",
     8,

@@ -10,6 +10,7 @@ import { formatPriceWithCurrency, getWhatsAppEnquiryUrl } from "@/data/products"
 import { useCatalog } from "@/lib/catalog/context";
 import { collectionProducts, findCollection } from "@/lib/catalog/queries";
 import { collectionHref } from "@/lib/catalog/schema";
+import { DiscountBadge, PriceDiscount } from "@/components/PriceDiscount";
 
 interface AudoProductStageProps {
   currency: CurrencyCode;
@@ -132,6 +133,7 @@ export const AudoCardItem: React.FC<{
               backgroundColor: "#F7F5F0",
             }}
           >
+            <DiscountBadge product={product} />
             {/* Main Image (single) or Horizontal Side-Scroll Gallery (when product has extra images) */}
             {hasMultipleImages ? (
               <>
@@ -331,6 +333,7 @@ export const AudoCardItem: React.FC<{
               }}
             >
               {formattedPrice}
+              <PriceDiscount product={product} currency={currency} />
             </div>
 
             {/* Actions: WhatsApp on the left, add to inquiry list on the right */}

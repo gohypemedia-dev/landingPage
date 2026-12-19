@@ -32,6 +32,8 @@ export interface Product {
   categories?: string[];
   priceUSD: number;
   priceINR?: number;
+  /** Original price (MRP), shown crossed out when higher than priceINR. 0 or missing = no discount. */
+  compareAtPriceINR?: number;
   priceOnEnquiry?: boolean;
   designer: string;
   year: number;

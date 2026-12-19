@@ -10,6 +10,7 @@ import { useCatalog } from "@/lib/catalog/context";
 import { TRUST_BADGES } from "@/components/DealBanner";
 import { SAMPLE_REVIEWS } from "@/data/sampleReviews";
 import { ProductRow, emiPerMonth } from "@/components/shop/ProductTile";
+import { PriceDiscount } from "@/components/PriceDiscount";
 
 const CATEGORY_PAGES: Record<string, { label: string; href: string }> = {
   sofas: { label: "Sofas", href: "/sofas-kurnool" },
@@ -270,6 +271,7 @@ const ProductDetailBody: React.FC<{
           <div className="pd-price" suppressHydrationWarning>
             {product.priceOnEnquiry && <small>Starting from</small>}
             <strong>{price}</strong>
+            <PriceDiscount product={product} currency={currency} variant="detail" />
             <span>Inclusive of all taxes</span>
           </div>
           {currency === "INR" && (

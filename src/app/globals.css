@@ -2569,7 +2569,7 @@ h4,
 
 .story-img {
   position: relative;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   border-radius: 4px;
   background: var(--color-canvas-alt);
@@ -2623,6 +2623,73 @@ h4,
 
 .story-link:hover {
   color: var(--color-burgundy-hover);
+}
+
+/* Desktop: cards stacked one below another, image left and text right */
+@media (min-width: 901px) {
+  .story-grid {
+    grid-template-columns: 1fr;
+    gap: 4rem;
+    max-width: 1180px;
+  }
+
+  .story-card {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 3.5rem;
+    align-items: start;
+  }
+
+  .story-card > .story-img {
+    aspect-ratio: 4 / 3;
+  }
+
+  .story-card > .story-heading {
+    font-size: 1.375rem;
+  }
+
+  .story-card > .story-title {
+    font-size: 1.25rem;
+  }
+
+  .story-card > .story-text {
+    max-width: 40rem;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .story-card > .story-link {
+    font-size: 0.8125rem;
+  }
+
+  .story-card > .story-img {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+  }
+
+  .story-card > :not(.story-img) {
+    grid-column: 2;
+  }
+
+  .story-card > .story-heading {
+    margin-top: 1rem;
+  }
+
+  .story-card > .story-link {
+    justify-self: start;
+  }
+
+  /* Alternate sides for a zig-zag stack */
+  .story-grid > div:nth-child(even) .story-card {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  }
+  .story-grid > div:nth-child(even) .story-card > .story-img {
+    grid-column: 2;
+  }
+  .story-grid > div:nth-child(even) .story-card > :not(.story-img) {
+    grid-column: 1;
+  }
 }
 
 @media (max-width: 900px) {
@@ -12147,4 +12214,90 @@ body {
 .room-view-more-btn:active::before,
 .room-view-more-btn:focus-visible::before {
   transform: translateX(0);
+}
+/* ==========================================================================
+   Compare-at price (MRP) & discount — set in Admin → Products
+   ========================================================================== */
+.price-discount {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: inherit;
+  gap: 0.2rem 0.45rem;
+  margin-left: 0.45rem;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: 0;
+  vertical-align: baseline;
+}
+
+.price-discount__mrp {
+  color: var(--color-text-muted, #8a8a8a);
+  font-size: 0.85em;
+  font-weight: 500;
+  text-decoration-thickness: 1px;
+}
+
+.price-discount__off {
+  color: #1f7a3f;
+  font-size: 0.85em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.price-discount--detail {
+  display: flex;
+  width: 100%;
+  margin: 0.35rem 0 0;
+  font-size: 1rem;
+}
+
+.price-discount--detail .price-discount__mrp {
+  font-size: 1rem;
+}
+
+.price-discount--detail .price-discount__off {
+  padding: 0.1rem 0.45rem;
+  border-radius: 3px;
+  background: #e7f4ec;
+  font-size: 0.8125rem;
+}
+
+.price-discount__save {
+  color: #1f7a3f;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* The product page price row already spaces its children */
+.pd-price .price-discount--detail {
+  order: 0;
+}
+.pd-price .price-discount span {
+  font-size: inherit;
+}
+.pd-price .price-discount .price-discount__off {
+  font-size: 0.8125rem;
+  color: #1f7a3f;
+}
+.pd-price .price-discount .price-discount__save {
+  font-size: 0.8125rem;
+  color: #1f7a3f;
+}
+
+.discount-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  padding: 0.25rem 0.5rem;
+  border-radius: 3px;
+  background: var(--color-burgundy, #9e151b);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  pointer-events: none;
 }

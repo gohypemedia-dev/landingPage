@@ -74,6 +74,18 @@ export const productSchema = z.object({
     .max(50)
     .meta(m({ label: "Show in categories", help: "The shop categories and menu items this product is listed under", widget: "checklist" })),
   priceINR: z.number().int("Use a whole number").min(0).max(100_000_000).meta(m({ label: "Price (₹)" })),
+  compareAtPriceINR: z
+    .number()
+    .int("Use a whole number")
+    .min(0)
+    .max(100_000_000)
+    .default(0)
+    .meta(
+      m({
+        label: "Compare-at price / MRP (₹)",
+        help: "The original price, shown crossed out next to the price with the discount %. Must be higher than the price. Leave 0 for no discount.",
+      }),
+    ),
   priceOnEnquiry: z.boolean().meta(m({ label: "Hide the price (show “Price on enquiry”)" })),
   inStock: z.boolean().meta(m({ label: "In stock" })),
   featured: z.boolean().meta(m({ label: "Featured (suggested on other product pages)" })),
@@ -158,6 +170,7 @@ export function toProductInput(p: Product): ProductInput {
     category: p.category,
     categories: p.categories ?? [],
     priceINR: p.priceINR ?? Math.round(p.priceUSD / USD_PER_INR),
+    compareAtPriceINR: p.compareAtPriceINR ?? 0,
     priceOnEnquiry: p.priceOnEnquiry ?? false,
     inStock: p.inStock,
     featured: p.featured ?? false,
@@ -191,6 +204,7 @@ export const newProductInput = (): ProductInput => ({
   category: "furniture",
   categories: [],
   priceINR: 0,
+  compareAtPriceINR: 0,
   priceOnEnquiry: false,
   inStock: true,
   featured: false,

@@ -87,7 +87,7 @@ const SECTIONS: Record<Props["kind"], Section[]> = {
     {
       title: "Basic details",
       hint: "Name, price, main photo and where it’s listed",
-      keys: ["id", "name", "subtitle", "priceINR", "priceOnEnquiry", "primaryImage", "categories", "inStock"],
+      keys: ["id", "name", "subtitle", "priceINR", "compareAtPriceINR", "priceOnEnquiry", "primaryImage", "categories", "inStock"],
       open: true,
     },
     { title: "More photos", hint: "Second photo and gallery", keys: ["hoverImage", "galleryImages"] },

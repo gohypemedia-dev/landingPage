@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { findCollection } from "@/lib/catalog/queries";
 
 import { collectionMetadata, CollectionView } from "@/components/CollectionView";
 import { COLLECTION_PATHS } from "@/lib/catalog/schema";
@@ -29,5 +30,7 @@ async function CollectionContent({ params }: { params: Promise<{ slug: string }>
   const { slug } = await params;
   // International, Living and Bedroom keep their short addresses.
   if (COLLECTION_PATHS[slug]) redirect(COLLECTION_PATHS[slug]);
+  // Old link (footer / story card) to a collection that may not exist in the saved catalog.
+  if (slug === "international-collection" && !findCollection(await getCatalog(), slug)) redirect("/international");
   return <CollectionView slug={slug} />;
 }

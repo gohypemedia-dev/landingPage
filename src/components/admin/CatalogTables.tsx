@@ -17,6 +17,7 @@ export type ProductRowView = {
   type: string;
   categories: string[];
   priceINR: number;
+  compareAtPriceINR: number;
   priceOnEnquiry: boolean;
   inStock: boolean;
   featured: boolean;
@@ -153,7 +154,26 @@ export function ProductsTable({ rows, categoryLabels }: { rows: ProductRowView[]
                   <td className="adm-wrap">
                     {r.categories.length ? r.categories.map((c) => categoryLabels[c] ?? c).join(", ") : <span className="adm-muted">None</span>}
                   </td>
-                  <td>{r.priceOnEnquiry ? <span className="adm-muted">On enquiry</span> : inr.format(r.priceINR)}</td>
+                  <td>
+                    {r.priceOnEnquiry ? (
+                      <span className="adm-muted">On enquiry</span>
+                    ) : (
+                      <>
+                        {inr.format(r.priceINR)}
+                        {r.compareAtPriceINR > r.priceINR && r.priceINR > 0 && (
+                          <>
+                            <br />
+                            <small className="adm-muted">
+                              <s>{inr.format(r.compareAtPriceINR)}</s>{" "}
+                              <span className="adm-pill adm-pill--ok">
+                                {Math.round(((r.compareAtPriceINR - r.priceINR) / r.compareAtPriceINR) * 100)}% off
+                              </span>
+                            </small>
+                          </>
+                        )}
+                      </>
+                    )}
+                  </td>
                   <td>
                     <span className="adm-row">
                       {r.inStock ? <span className="adm-pill adm-pill--ok">In stock</span> : <span className="adm-pill adm-pill--muted">Out of stock</span>}

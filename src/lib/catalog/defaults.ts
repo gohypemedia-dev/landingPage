@@ -10,11 +10,19 @@ import type { Product } from "@/types";
  * into the database (Admin → Products → Import), and whenever the database is
  * unreachable. The import copies exactly these records.
  */
-const DEFAULT_PRODUCTS: Product[] = PRODUCTS.map((p) => ({
-  ...p,
-  priceINR: p.priceINR ?? Math.round(p.priceUSD * 83.5),
-  categories: SHOP_CATEGORIES.filter((c) => c.match(p)).map((c) => c.slug),
-}));
+/** Default compare-at price (MRP): 40% above the price, rounded to ₹100. Editable per product in the admin. */
+const defaultCompareAt = (priceINR: number, onEnquiry?: boolean) =>
+  priceINR > 0 && !onEnquiry ? Math.round((priceINR * 1.4) / 100) * 100 : 0;
+
+const DEFAULT_PRODUCTS: Product[] = PRODUCTS.map((p) => {
+  const priceINR = p.priceINR ?? Math.round(p.priceUSD * 83.5);
+  return {
+    ...p,
+    priceINR,
+    compareAtPriceINR: p.compareAtPriceINR ?? defaultCompareAt(priceINR, p.priceOnEnquiry),
+    categories: SHOP_CATEGORIES.filter((c) => c.match(p)).map((c) => c.slug),
+  };
+});
 
 export const DEFAULT_CATALOG: Catalog = {
   products: DEFAULT_PRODUCTS,

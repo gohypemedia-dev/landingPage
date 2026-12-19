@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { CurrencyCode, Product, ProductFinish } from "@/types";
 import { formatPriceWithCurrency, getProductPDPWhatsAppUrl, SHOWROOM_INFO } from "@/data/products";
+import { PriceDiscount } from "@/components/PriceDiscount";
 
 interface QuickViewModalProps {
   product: Product | null;
@@ -352,6 +353,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
             >
               {formattedPrice}
             </div>
+            <PriceDiscount product={product} currency={currency} variant="detail" />
 
             <span
               style={{

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { CurrencyCode, Product, ProductFinish } from "@/types";
 import { formatPriceWithCurrency } from "@/data/products";
+import { PriceDiscount } from "@/components/PriceDiscount";
 
 interface ProductCard3DProps {
   product: Product;
@@ -90,6 +91,7 @@ export const ProductCard3D: React.FC<ProductCard3DProps> = ({
         </h3>
         <div className="minimal-product-card__price" suppressHydrationWarning>
           {formattedPrice}
+          <PriceDiscount product={product} currency={currency} />
         </div>
       </div>
     </article>

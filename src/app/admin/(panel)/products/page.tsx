@@ -45,6 +45,7 @@ export default async function ProductsPage() {
           type: p.category,
           categories: p.categories ?? [],
           priceINR: p.priceINR ?? 0,
+          compareAtPriceINR: p.compareAtPriceINR ?? 0,
           priceOnEnquiry: p.priceOnEnquiry ?? false,
           inStock: p.inStock,
           featured: p.featured ?? false,

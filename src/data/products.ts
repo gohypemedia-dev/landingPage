@@ -66,6 +66,29 @@ export const formatPriceWithCurrency = (priceUSD: number, currency: CurrencyCode
   return `${curr.symbol}${formatNumberDeterministic(converted)}`;
 };
 
+/**
+ * The crossed-out original price and discount for a product, or null when there is
+ * no discount (no compare-at price, it isn't higher than the price, or the price is hidden).
+ */
+export const getProductDiscount = (product: {
+  priceUSD: number;
+  priceINR?: number;
+  compareAtPriceINR?: number;
+  priceOnEnquiry?: boolean;
+}): { compareAtINR: number; percentOff: number; savingsINR: number } | null => {
+  if (product.priceOnEnquiry) return null;
+  const price = product.priceINR || Math.round(product.priceUSD * 83.5);
+  const compare = product.compareAtPriceINR ?? 0;
+  if (!price || compare <= price) return null;
+  const percentOff = Math.round(((compare - price) / compare) * 100);
+  if (percentOff < 1) return null;
+  return { compareAtINR: compare, percentOff, savingsINR: compare - price };
+};
+
+/** A compare-at price formatted in the chosen currency. */
+export const formatCompareAtPrice = (compareAtINR: number, currency: CurrencyCode): string =>
+  formatPriceWithCurrency(Math.round(compareAtINR / 83.5), currency, compareAtINR);
+
 export const getWhatsAppEnquiryUrl = (
   productName: string,
   config?: string,

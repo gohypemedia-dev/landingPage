@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { CurrencyCode, Product, ProductFinish } from "@/types";
 import { formatPriceINR, formatPriceWithCurrency, getWhatsAppEnquiryUrl } from "@/data/products";
+import { PriceDiscount } from "@/components/PriceDiscount";
 
 interface ProductCardProps {
   product: Product;
@@ -250,6 +251,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             }}
           >
             {formattedPrice}
+            <PriceDiscount product={product} currency={currency} />
           </div>
 
           <div

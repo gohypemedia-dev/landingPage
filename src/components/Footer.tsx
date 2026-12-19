@@ -17,7 +17,7 @@ const shopLinks = [
 
 const collectionLinks = [
   { label: "New Arrivals", href: "/furniture" },
-  { label: "International Collection", href: "/collections/international-collection" },
+  { label: "International Collection", href: "/international" },
   { label: "Best Sellers", href: "/collections/best-sellers" },
   { label: "Online Exclusive", href: "/collections/online-exclusive" },
   { label: "Our Showroom", href: "/furniture-showroom-kurnool" },

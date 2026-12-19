@@ -131,7 +131,8 @@ export const Header: React.FC<HeaderProps> = ({
         label: r.label,
         items,
         href: items.length === 1 ? items[0].href : undefined,
-        landingHref: landing?.href,
+        // No room page (e.g. Mattresses): the label keeps opening the group's first category, the dropdown lists the rest
+        landingHref: landing?.href ?? (items.length > 1 ? items[0].href : undefined),
         image: roomThumbnail,
       };
     }),
