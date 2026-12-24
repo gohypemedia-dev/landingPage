@@ -52,6 +52,7 @@ function siteContentChanged() {
   revalidatePath("/", "layout");
   revalidatePath("/", "page");
   revalidatePath("/furniture-showroom-kurnool", "page");
+  revalidatePath("/furniture", "page");
   revalidatePath("/international", "page");
   revalidatePath("/admin", "layout");
 }
@@ -167,12 +168,22 @@ export async function deleteProductAction(id: unknown): Promise<ActionResult> {
   }
 }
 
-export async function saveCategoryAction(originalSlug: unknown, value: unknown): Promise<ActionResult<{ slug: string }>> {
+export async function saveCategoryAction(
+  originalSlug: unknown,
+  value: unknown,
+  productIds?: unknown,
+): Promise<ActionResult<{ slug: string }>> {
   const parsed = categorySchema.safeParse(withSlug(value, "slug", "label"));
   if (!parsed.success) return { ok: false, message: issueMessage(parsed.error) };
+  let parsedProductIds: string[] | undefined;
+  if (productIds !== undefined) {
+    const p = z.array(z.string()).max(500).safeParse(productIds);
+    if (!p.success) return { ok: false, message: issueMessage(p.error) };
+    parsedProductIds = p.data;
+  }
   try {
     const user = await assertAdmin();
-    const slug = await saveCategory(originalKey(originalSlug), parsed.data, user.id);
+    const slug = await saveCategory(originalKey(originalSlug), parsed.data, user.id, parsedProductIds);
     catalogChanged();
     return { ok: true, data: { slug } };
   } catch (error) {
@@ -192,12 +203,22 @@ export async function deleteCategoryAction(slug: unknown): Promise<ActionResult>
   }
 }
 
-export async function saveCollectionAction(originalSlug: unknown, value: unknown): Promise<ActionResult<{ slug: string }>> {
+export async function saveCollectionAction(
+  originalSlug: unknown,
+  value: unknown,
+  parentSlugs?: unknown,
+): Promise<ActionResult<{ slug: string }>> {
   const parsed = collectionSchema.safeParse(withSlug(value, "slug", "title"));
   if (!parsed.success) return { ok: false, message: issueMessage(parsed.error) };
+  let parsedParents: string[] | undefined;
+  if (parentSlugs !== undefined) {
+    const p = z.array(z.string()).max(50).safeParse(parentSlugs);
+    if (!p.success) return { ok: false, message: issueMessage(p.error) };
+    parsedParents = p.data;
+  }
   try {
     const user = await assertAdmin();
-    const slug = await saveCollection(originalKey(originalSlug), parsed.data, user.id);
+    const slug = await saveCollection(originalKey(originalSlug), parsed.data, user.id, parsedParents);
     catalogChanged();
     return { ok: true, data: { slug } };
   } catch (error) {

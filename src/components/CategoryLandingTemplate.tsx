@@ -241,7 +241,7 @@ export const CategoryLandingTemplate: React.FC<CategoryLandingProps> = ({
               </div>
 
               {showCategoryFilter && !showCategoryCircles && (categoryFilterItems ?? catalog.categories).length > 0 && (
-                <div className="cl-chips" role="group" aria-label="Filter by category" style={{ marginBottom: "1rem" }}>
+                <div className="cl-chips cl-category-chips" role="group" aria-label="Filter by category">
                   <button
                     type="button"
                     className={selectedCategory === "all" ? "is-active" : undefined}

@@ -19,9 +19,8 @@ export default async function CollectionsPage() {
         <div>
           <h1>Collections</h1>
           <p className="adm-muted">
-            Curated pages such as the International Collection, Living, Italian or Best Sellers. Unlike a category, you
-            choose a collection’s products here, in your own order, or let them be picked automatically. A collection can
-            also show other collections as rows (like International → Italian, Malaysian, American).
+            To add a new country or showcase (like UK Collection), click <strong>+ Add collection</strong>, pick its products,
+            tick <strong>International Collection</strong> under <em>Where does this show?</em>, and click <strong>Save</strong>.
           </p>
         </div>
         <Link href="/admin/collections/new" className="adm-btn adm-btn--primary">

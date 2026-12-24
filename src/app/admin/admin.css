@@ -493,7 +493,7 @@ a.adm-stat:hover { border-color: var(--adm-border-strong); }
 .adm-picker-label strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .adm-picker-label small { color: var(--adm-muted); font-size: 0.75rem; }
 .adm-picker-search { position: relative; margin-top: 0.3rem; }
-.adm-picker-results { list-style: none; margin: 0.3rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.adm-picker-results { list-style: none; margin: 0.3rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; max-height: 22rem; overflow-y: auto; }
 .adm-picker-results li.adm-muted { padding: 0.4rem 0.2rem; font-size: 0.85rem; }
 .adm-picker-results button { width: 100%; font: inherit; text-align: left; cursor: pointer; }
 .adm-picker-results button:hover { border-color: var(--adm-border-strong); background: var(--adm-bg); }

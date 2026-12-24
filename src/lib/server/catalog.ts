@@ -326,9 +326,15 @@ export async function deleteProduct(id: string, userId: string) {
 }
 
 /** Creates a category (originalSlug null) or updates one. Returns its slug. */
-export async function saveCategory(originalSlug: string | null, input: CategoryInput, userId: string) {
+export async function saveCategory(
+  originalSlug: string | null,
+  input: CategoryInput,
+  userId: string,
+  productIds?: string[],
+) {
   return transaction(async (tx) => {
     await ensureImported(tx, userId);
+    const slug = originalSlug ?? input.slug;
 
     if (originalSlug === null) {
       if (await tx.category.findUnique({ where: { slug: input.slug }, select: { slug: true } })) {
@@ -337,21 +343,56 @@ export async function saveCategory(originalSlug: string | null, input: CategoryI
       await tx.category.create({
         data: { slug: input.slug, position: input.position, data: categoryData(input), updatedById: userId },
       });
-      return input.slug;
+    } else {
+      const updated = await tx.category.updateMany({
+        where: { slug: originalSlug },
+        data: { position: input.position, data: categoryData(input), updatedById: userId },
+      });
+      if (updated.count === 0) {
+        const builtInCat = DEFAULT_CATALOG.categories.find((c) => c.slug === originalSlug);
+        if (!builtInCat) throw new CatalogError("This category no longer exists. It may have been deleted.");
+        await tx.category.create({
+          data: { slug: originalSlug, position: input.position, data: categoryData(input), updatedById: userId },
+        });
+      }
     }
 
-    const updated = await tx.category.updateMany({
-      where: { slug: originalSlug },
-      data: { position: input.position, data: categoryData(input), updatedById: userId },
-    });
-    if (updated.count === 0) {
-      const builtInCat = DEFAULT_CATALOG.categories.find((c) => c.slug === originalSlug);
-      if (!builtInCat) throw new CatalogError("This category no longer exists. It may have been deleted.");
-      await tx.category.create({
-        data: { slug: originalSlug, position: input.position, data: categoryData(input), updatedById: userId },
-      });
+    // Sync which products belong to this category right from the Category form.
+    if (productIds !== undefined) {
+      const wanted = new Set(productIds);
+      const dbProducts = await tx.product.findMany({ select: { id: true, data: true } });
+      const dbIds = new Set(dbProducts.map((p) => p.id));
+
+      for (const row of dbProducts) {
+        if (isDeleted(row.data)) continue;
+        const data = row.data as { categories?: unknown };
+        const current = Array.isArray(data.categories) ? (data.categories as string[]) : [];
+        const hasSlug = current.includes(slug);
+        const shouldHave = wanted.has(row.id);
+        if (hasSlug === shouldHave) continue;
+        const next = shouldHave ? [...current, slug] : current.filter((s) => s !== slug);
+        await tx.product.update({
+          where: { id: row.id },
+          data: { data: { ...data, categories: next } as Prisma.InputJsonValue, updatedById: userId },
+        });
+      }
+
+      // Also handle built-in products that aren't in the DB table yet.
+      for (const builtIn of DEFAULT_CATALOG.products) {
+        if (dbIds.has(builtIn.id)) continue;
+        const current = builtIn.categories ?? [];
+        const hasSlug = current.includes(slug);
+        const shouldHave = wanted.has(builtIn.id);
+        if (hasSlug === shouldHave) continue;
+        const next = shouldHave ? [...current, slug] : current.filter((s) => s !== slug);
+        const inputProd = { ...toProductInput(builtIn), categories: next };
+        await tx.product.create({
+          data: { id: builtIn.id, position: 0, data: productData(inputProd), updatedById: userId },
+        });
+      }
     }
-    return originalSlug;
+
+    return slug;
   });
 }
 
@@ -375,7 +416,12 @@ export async function deleteCategory(slug: string, userId: string) {
 }
 
 /** Creates a collection (originalSlug null) or updates one. Returns its slug. */
-export async function saveCollection(originalSlug: string | null, input: CollectionInput, userId: string) {
+export async function saveCollection(
+  originalSlug: string | null,
+  input: CollectionInput,
+  userId: string,
+  parentSlugs?: string[],
+) {
   return transaction(async (tx) => {
     await ensureCollectionsImported(tx, userId);
     const slug = originalSlug ?? input.slug;
@@ -383,7 +429,7 @@ export async function saveCollection(originalSlug: string | null, input: Collect
     // Keep only products and collections that exist (and never the collection itself).
     const [productRows, collectionRows] = await Promise.all([
       tx.product.findMany({ select: { id: true, data: true } }),
-      tx.collection.findMany({ select: { slug: true, data: true } }),
+      tx.collection.findMany({ select: { slug: true, position: true, data: true } }),
     ]);
     const productIds = new Set([
       ...productRows.filter((p) => !isDeleted(p.data)).map((p) => p.id),
@@ -407,14 +453,38 @@ export async function saveCollection(originalSlug: string | null, input: Collect
         create: { slug, position: value.position, data: collectionData(value), updatedById: userId },
         update: { position: value.position, data: collectionData(value), updatedById: userId },
       });
-      return slug;
+    } else {
+      if (!existing || isDeleted(existing.data)) throw new CatalogError("This collection no longer exists. It may have been deleted.");
+      await tx.collection.update({
+        where: { slug },
+        data: { position: value.position, data: collectionData(value), updatedById: userId },
+      });
     }
 
-    if (!existing || isDeleted(existing.data)) throw new CatalogError("This collection no longer exists. It may have been deleted.");
-    await tx.collection.update({
-      where: { slug },
-      data: { position: value.position, data: collectionData(value), updatedById: userId },
-    });
+    // Keep parent "rows of other collections" pages (e.g. International) in sync in one save.
+    if (parentSlugs !== undefined) {
+      const wanted = new Set(parentSlugs.filter((s) => s !== slug));
+      for (const row of collectionRows) {
+        if (row.slug === slug || isDeleted(row.data)) continue;
+        const data = row.data as Partial<CollectionInput> | null;
+        if (data?.layout !== "collections") continue;
+        const currentChildren = Array.isArray(data.childSlugs) ? data.childSlugs : [];
+        const hasSlug = currentChildren.includes(slug);
+        const shouldHave = wanted.has(row.slug);
+        if (hasSlug === shouldHave) continue;
+        const nextChildren = shouldHave
+          ? [...currentChildren, slug]
+          : currentChildren.filter((s) => s !== slug);
+        await tx.collection.update({
+          where: { slug: row.slug },
+          data: {
+            data: { ...data, childSlugs: nextChildren } as Prisma.InputJsonValue,
+            updatedById: userId,
+          },
+        });
+      }
+    }
+
     return slug;
   });
 }

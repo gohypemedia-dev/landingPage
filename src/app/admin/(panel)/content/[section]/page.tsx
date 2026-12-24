@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { AboutEditor } from "@/components/admin/AboutEditor";
+import { NewArrivalsEditor } from "@/components/admin/NewArrivalsEditor";
 import { SectionEditor } from "@/components/admin/SectionEditor";
+import { categoryProducts, childCollections, collectionProducts, findCollection } from "@/lib/catalog/queries";
+import { getCatalog } from "@/lib/server/catalog";
 import { getSiteContentForAdmin } from "@/lib/server/site-content";
 import { isSiteContentKey, sectionHome, SITE_CONTENT_SECTIONS } from "@/lib/site-content/schema";
 import { requireAdmin } from "@/lib/server/session";
@@ -29,6 +32,58 @@ export default async function SectionPage({ params }: Props) {
 
   if (section === "showroomPage") {
     return <AboutEditor initial={content.showroomPage} status={status.showroomPage ?? null} />;
+  }
+
+  if (section === "newArrivalsPage") {
+    const catalog = await getCatalog();
+    const products = catalog.products.map((p) => ({
+      id: p.id,
+      name: p.name,
+      subtitle: p.subtitle,
+      image: p.primaryImage,
+      priceINR: p.priceOnEnquiry ? 0 : (p.priceINR ?? Math.round(p.priceUSD * 83.5)),
+      categories: p.categories ?? [],
+    }));
+    const categories = catalog.categories.map((c) => ({
+      slug: c.slug,
+      label: c.label,
+    }));
+    const defaultIdsBySection = {
+      international: collectionProducts(catalog, findCollection(catalog, "international")).map((p) => p.id),
+      living: collectionProducts(catalog, findCollection(catalog, "living")).map((p) => p.id),
+      bedroom: collectionProducts(catalog, findCollection(catalog, "bedroom")).map((p) => p.id),
+    };
+    const groupsBySection = {
+      international: childCollections(catalog, findCollection(catalog, "international")).map((col) => ({
+        slug: col.slug,
+        label: col.title,
+        productIds: collectionProducts(catalog, col).map((p) => p.id),
+      })),
+      living: catalog.categories
+        .filter((c) => c.room === "living")
+        .map((c) => ({
+          slug: c.slug,
+          label: c.label,
+          productIds: categoryProducts(catalog, c.slug).map((p) => p.id),
+        })),
+      bedroom: catalog.categories
+        .filter((c) => c.room === "bedroom")
+        .map((c) => ({
+          slug: c.slug,
+          label: c.label,
+          productIds: categoryProducts(catalog, c.slug).map((p) => p.id),
+        })),
+    };
+    return (
+      <NewArrivalsEditor
+        initial={content.newArrivalsPage}
+        status={status.newArrivalsPage ?? null}
+        products={products}
+        categories={categories}
+        defaultIdsBySection={defaultIdsBySection}
+        groupsBySection={groupsBySection}
+      />
+    );
   }
 
   return (

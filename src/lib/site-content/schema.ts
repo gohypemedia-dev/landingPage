@@ -452,6 +452,25 @@ export const offersPageSchema = z.object({
 
 // ── Registry ────────────────────────────────────────────────────────────────
 
+const newArrivalsSectionSchema = z.object({
+  enabled: z.boolean().default(true).meta({ label: "Show this section" }),
+  title: text("Section title"),
+  viewMoreHref: link("View All link"),
+  productIds: z
+    .array(z.string().trim().min(1).max(120))
+    .max(10)
+    .default([])
+    .meta({ label: "Selected products (max 10)" }),
+});
+
+export const newArrivalsPageSchema = z.object({
+  title: text("Page title"),
+  heroImage: imageUrl("Banner image"),
+  international: newArrivalsSectionSchema,
+  living: newArrivalsSectionSchema,
+  bedroom: newArrivalsSectionSchema,
+});
+
 export const siteContentSchemas = {
   hero: heroSchema,
   promoSlides: promoSlidesSchema,
@@ -468,6 +487,7 @@ export const siteContentSchemas = {
   storyCards: storyCardsSchema,
   inquiryPopup: inquiryPopupSchema,
   showroomPage: showroomPageSchema,
+  newArrivalsPage: newArrivalsPageSchema,
   internationalPage: z.object({
     title: text("Page title"),
     heroImage: imageUrl("Banner image"),
@@ -527,6 +547,12 @@ export const SITE_CONTENT_SECTIONS: {
     key: "showroomPage",
     title: "About",
     description: "Our Story, Founder & CEO photos, story card and Core Pillars on /furniture-showroom-kurnool",
+    siteWide: true,
+  },
+  {
+    key: "newArrivalsPage",
+    title: "New Arrivals",
+    description: "Curated International, Living and Bedroom sections (up to 10 products each) on /furniture",
     siteWide: true,
   },
 ];

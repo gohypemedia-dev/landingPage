@@ -36,6 +36,10 @@ export default async function CollectionEditorPage({ params }: Props) {
     href: `/admin/collections/${c.slug}`,
   }));
 
+  const parentOptions = catalog.collections
+    .filter((c) => c.layout === "collections" && c.slug !== slug)
+    .map((c) => ({ slug: c.slug, title: c.title, href: c.href }));
+
   if (slug === "new") {
     const last = Math.max(0, ...catalog.collections.map((c) => c.position));
     return (
@@ -46,12 +50,18 @@ export default async function CollectionEditorPage({ params }: Props) {
         initial={newCollectionInput(last + 10)}
         productOptions={productOptions}
         collectionOptions={collectionOptions}
+        parentOptions={parentOptions}
+        initialParentSlugs={[]}
       />
     );
   }
 
   const collection = catalog.collections.find((c) => c.slug === slug);
   if (!collection) notFound();
+
+  const initialParentSlugs = parentOptions
+    .filter((p) => catalog.collections.find((c) => c.slug === p.slug)?.childSlugs.includes(slug))
+    .map((p) => p.slug);
 
   return (
     <CatalogEditor
@@ -61,6 +71,8 @@ export default async function CollectionEditorPage({ params }: Props) {
       initial={toCollectionInput(collection)}
       productOptions={productOptions}
       collectionOptions={collectionOptions}
+      parentOptions={parentOptions}
+      initialParentSlugs={initialParentSlugs}
       usedOn={collectionUsage(catalog, collection)}
       updatedAt={updatedAt[`collection:${slug}`]}
       viewHref={collection.href}

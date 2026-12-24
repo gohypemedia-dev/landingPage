@@ -371,7 +371,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     heroTitle: "OUR STORY",
     founder: {
       image: {
-        src: "/images/about-our-story.jpg",
+        src: "/images/about-founder.jpg",
         alt: "Nagella Rajagopal - Managing Director, Mallikarjuna Furniture World",
       },
       name: "Nagella Rajagopal",
@@ -379,7 +379,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     },
     ceo: {
       image: {
-        src: "/images/about-founder.jpg",
+        src: "/images/about-our-story.jpg",
         alt: "Nagella Mallikarjuna - CEO, Mallikarjuna Furniture World",
       },
       name: "Nagella Mallikarjuna",
@@ -426,6 +426,29 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       title: "EXCLUSIVITY",
       desc: "Bespoke dimensions, imported Italian marbles, and over 500+ curated fabrics tailored to your floor plan.",
       image: { src: "/images/dining-space.jpg", alt: "Exclusive marble and bespoke fabrics" },
+    },
+  },
+
+  newArrivalsPage: {
+    title: "New Arrivals",
+    heroImage: "/images/showroom-kurnool-main.jpg",
+    international: {
+      enabled: true,
+      title: "International",
+      viewMoreHref: "/international",
+      productIds: [],
+    },
+    living: {
+      enabled: true,
+      title: "Living",
+      viewMoreHref: "/living",
+      productIds: [],
+    },
+    bedroom: {
+      enabled: true,
+      title: "Bedroom",
+      viewMoreHref: "/bedroom",
+      productIds: [],
     },
   },
 

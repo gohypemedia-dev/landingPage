@@ -40,8 +40,13 @@ export const SmoothScroll: React.FC = () => {
   }, []);
 
   // Re-measure scroll height when navigating between pages (e.g. to /furniture-showroom-kurnool)
+  // and jump to the top when opening a product details page.
   useEffect(() => {
     const id = requestAnimationFrame(() => {
+      if (pathname?.startsWith("/product/") && !window.location.hash) {
+        lenisRef.current?.scrollTo(0, { immediate: true });
+        window.scrollTo(0, 0);
+      }
       lenisRef.current?.resize();
     });
     return () => cancelAnimationFrame(id);

@@ -238,7 +238,11 @@ export const categorySchema = z.object({
   slug: slug("Web address", "Used in the link /category/<web-address>. Leave empty to make one from the name. It can't be changed later."),
   label: required("Name", undefined, 80),
   room: z.enum(roomValues).meta(
-    m({ label: "Menu group", help: "Where it appears in the website's top menu", options: ROOMS.map((r) => ({ value: r.key, label: r.label })) }),
+    m({
+      label: "Top menu dropdown (Menu group)",
+      help: "Which top-menu item this category appears under (for example, Sofas goes under Living). Any menu item with 2 or more categories automatically shows a dropdown.",
+      options: ROOMS.map((r) => ({ value: r.key, label: r.label })),
+    }),
   ),
   image: image("Photo", "Shown in the menu", true),
   href: z

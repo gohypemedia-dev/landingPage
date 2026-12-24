@@ -197,11 +197,6 @@ export const ShowroomPageClient: React.FC = () => {
                   transition={{ duration: 0.85, ease: SMOOTH_EASE }}
                 >
                   <p className="cc-lead-statement">
-                    {showroomPage.monogram && (
-                      <span className="cc-monogram-badge" aria-hidden="true">
-                        {showroomPage.monogram}
-                      </span>
-                    )}
                     <strong>{showroomPage.leadBold}</strong> {showroomPage.leadText}
                   </p>
 

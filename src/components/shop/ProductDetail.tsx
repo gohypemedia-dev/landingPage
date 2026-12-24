@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { CurrencyCode, Product } from "@/types";
@@ -98,6 +98,12 @@ const ProductDetailBody: React.FC<{
   const [qty, setQty] = useState(1);
   const [tab, setTab] = useState<Tab>("Description");
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!window.location.hash) {
+      window.scrollTo(0, 0);
+    }
+  }, [product.id]);
 
   const category = CATEGORY_PAGES[product.category];
   const categoryLabel = CATEGORIES_LIST.find((c) => c.id === product.category)?.title ?? category?.label;

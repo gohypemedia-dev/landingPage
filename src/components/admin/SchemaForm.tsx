@@ -332,13 +332,13 @@ function PickerField({
   onChange: (next: string[]) => void;
 }) {
   const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
   const byValue = new Map(options.map((o) => [o.value, o]));
   const q = query.trim().toLowerCase();
+  const available = options.filter((o) => !selected.includes(o.value));
   const matches = q
-    ? options
-        .filter((o) => !selected.includes(o.value) && `${o.label} ${o.hint ?? ""} ${o.value}`.toLowerCase().includes(q))
-        .slice(0, 12)
-    : [];
+    ? available.filter((o) => `${o.label} ${o.hint ?? ""} ${o.value}`.toLowerCase().includes(q)).slice(0, 30)
+    : available.slice(0, 50);
   const move = (from: number, to: number) => {
     if (to < 0 || to >= selected.length) return;
     const next = [...selected];
@@ -399,31 +399,46 @@ function PickerField({
         </ol>
       )}
 
-      <div className="adm-picker-search">
+      <div
+        className="adm-picker-search"
+        onFocus={() => setOpen(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+        }}
+      >
         <input
           id={id}
           type="text"
           autoComplete="off"
-          placeholder={`Search to add… (${options.length - selected.length} available)`}
+          placeholder={`Click or search to add… (${available.length} available)`}
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onClick={() => setOpen(true)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+          }}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && matches[0]) {
+            if (e.key === "Escape") {
+              setOpen(false);
+            } else if (e.key === "Enter" && matches[0]) {
               e.preventDefault();
               onChange([...selected, matches[0].value]);
               setQuery("");
             }
           }}
         />
-        {q && (
+        {(open || q) && (
           <ul className="adm-picker-results">
             {matches.length === 0 ? (
-              <li className="adm-muted">Nothing matches “{query}”.</li>
+              <li className="adm-muted">
+                {q ? `Nothing matches “${query}”.` : "All items have already been added."}
+              </li>
             ) : (
               matches.map((o) => (
                 <li key={o.value}>
                   <button
                     type="button"
+                    onMouseDown={(e) => e.preventDefault()}
                     onClick={() => {
                       onChange([...selected, o.value]);
                       setQuery("");
@@ -438,6 +453,11 @@ function PickerField({
                   </button>
                 </li>
               ))
+            )}
+            {!q && available.length > matches.length && (
+              <li className="adm-muted">
+                Showing {matches.length} of {available.length} — type to filter the rest.
+              </li>
             )}
           </ul>
         )}
