@@ -46,6 +46,28 @@ const SIMILAR_CATEGORY_IMAGES: Partial<Record<Product["category"], string>> = {
   furniture: "/new images/WhatsApp Image 2026-11-25 at 16.58.32.jpeg",
 };
 
+// Deterministic hash + shuffle so each product gets a different, varied set of recommendations
+// without causing SSR/client hydration mismatches.
+function hashString(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function seededShuffle<T>(items: T[], seedStr: string): T[] {
+  const arr = [...items];
+  let seed = hashString(seedStr);
+  for (let i = arr.length - 1; i > 0; i--) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const j = seed % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 const TABS = ["Description", "Product Features", "More Information", "Ratings & Reviews"] as const;
 type Tab = (typeof TABS)[number];
 
@@ -78,7 +100,7 @@ const ProductDetailBody: React.FC<{
   toggleWishlist: (p: Product) => void;
   addToEnquiry: (p: Product, f: Product["finishes"][number], qty?: number) => void;
 }> = ({ product, extraImages, featureImages, currency, wishlistIds, toggleWishlist, addToEnquiry }) => {
-  const { products: PRODUCTS } = useCatalog();
+  const { products: PRODUCTS, categories: CATALOG_CATEGORIES } = useCatalog();
   const gallery = useMemo(
     () =>
       Array.from(
@@ -105,8 +127,14 @@ const ProductDetailBody: React.FC<{
     }
   }, [product.id]);
 
-  const category = CATEGORY_PAGES[product.category];
-  const categoryLabel = CATEGORIES_LIST.find((c) => c.id === product.category)?.title ?? category?.label;
+  const primaryCatSlug = product.categories?.find((s) => CATALOG_CATEGORIES.some((c) => c.slug === s));
+  const exactCategory = primaryCatSlug ? CATALOG_CATEGORIES.find((c) => c.slug === primaryCatSlug) : undefined;
+  const fallbackCategory = CATEGORY_PAGES[product.category];
+  const category = exactCategory ? { label: exactCategory.label, href: exactCategory.href } : fallbackCategory;
+  const categoryLabel =
+    exactCategory?.label ??
+    CATEGORIES_LIST.find((c) => c.id === product.category)?.title ??
+    fallbackCategory?.label;
   const price = formatPriceWithCurrency(product.priceUSD, currency, product.priceINR);
   const isWishlisted = wishlistIds.includes(product.id);
   const reviews = [
@@ -115,9 +143,27 @@ const ProductDetailBody: React.FC<{
     ...(SAMPLE_REVIEWS[product.id] ?? []),
   ];
 
-  const related = PRODUCTS.filter((p) => p.id !== product.id && p.category === product.category);
+  // Match the product's exact shop category first (e.g. Beds & Cots ≠ Wardrobes ≠ Mattresses),
+  // falling back to shared secondary categories, then coarse product.category only if uncategorized.
+  const related = useMemo(() => {
+    const others = PRODUCTS.filter((p) => p.id !== product.id);
+    if (primaryCatSlug) {
+      const exactPrimary = others.filter((p) => p.categories?.includes(primaryCatSlug));
+      const sharedOther = others.filter(
+        (p) =>
+          !p.categories?.includes(primaryCatSlug) &&
+          (product.categories ?? []).some((s) => p.categories?.includes(s)),
+      );
+      const matched = [...exactPrimary, ...sharedOther];
+      if (matched.length > 0) return matched;
+    } else if ((product.categories ?? []).length > 0) {
+      const shared = others.filter((p) => (product.categories ?? []).some((s) => p.categories?.includes(s)));
+      if (shared.length > 0) return shared;
+    }
+    return others.filter((p) => p.category === product.category);
+  }, [PRODUCTS, product.id, product.category, product.categories, primaryCatSlug]);
   const moreToExplore = useMemo(() => {
-    const base = related.length >= 2 ? related : PRODUCTS.filter((p) => p.id !== product.id && p.featured);
+    const base = related.length > 0 ? related : PRODUCTS.filter((p) => p.id !== product.id && p.featured);
     return base.map((p) => {
       if (p.primaryImage) return p;
       const similarImage = SIMILAR_PRODUCT_IMAGES[p.id] ?? SIMILAR_CATEGORY_IMAGES[p.category];
@@ -130,6 +176,48 @@ const ProductDetailBody: React.FC<{
       };
     });
   }, [PRODUCTS, product.id, related]);
+
+  // Cross-category & cross-collection recommendations: varied per product, prioritized by
+  // real photography, stock, and rating, with max 1 item per category on the first pass.
+  const recommended = useMemo(() => {
+    const excluded = new Set([product.id, ...moreToExplore.map((p) => p.id)]);
+    const currentCats = new Set([product.category, ...(product.categories ?? [])]);
+
+    const pool = PRODUCTS.filter((p) => !excluded.has(p.id) && Boolean(p.primaryImage) && p.inStock);
+    const shuffled = seededShuffle(pool, `rec:${product.id}`);
+
+    // Prefer well-rated / featured pieces while preserving per-product variety
+    const otherCatFirst = [
+      ...shuffled.filter((p) => !currentCats.has(p.category) && (p.featured || p.rating >= 4.7)),
+      ...shuffled.filter((p) => !currentCats.has(p.category) && !(p.featured || p.rating >= 4.7)),
+      ...shuffled.filter((p) => currentCats.has(p.category)),
+    ];
+
+    const TARGET = 8;
+    const picked: Product[] = [];
+    const seenPrimaryCat = new Set<string>();
+    const pickedIds = new Set<string>();
+
+    // Pass 1: one product per unique category for true variety
+    for (const p of otherCatFirst) {
+      if (picked.length >= TARGET) break;
+      const key = p.categories?.[0] ?? p.category;
+      if (seenPrimaryCat.has(key)) continue;
+      seenPrimaryCat.add(key);
+      picked.push(p);
+      pickedIds.add(p.id);
+    }
+
+    // Pass 2: fill remaining slots if needed
+    for (const p of otherCatFirst) {
+      if (picked.length >= TARGET) break;
+      if (pickedIds.has(p.id)) continue;
+      picked.push(p);
+      pickedIds.add(p.id);
+    }
+
+    return picked;
+  }, [PRODUCTS, product.id, product.category, product.categories, moreToExplore]);
 
   const whatsappUrl = getWhatsAppEnquiryUrl(
     `${product.name} × ${qty}`,
@@ -349,11 +437,49 @@ const ProductDetailBody: React.FC<{
               Send Inquiry
             </a>
           </div>
+
+          {(product.description || product.details.length > 0 || specs.some(([k, v]) => ["Dimensions", "Materials", "Warranty", "Availability"].includes(k) && v)) && (
+            <div className="pd-quick-summary">
+              {product.description && <p className="pd-quick-desc">{product.description}</p>}
+
+              {product.details.length > 0 && (
+                <ul className="pd-quick-highlights">
+                  {product.details.slice(0, 3).map((d) => (
+                    <li key={d}>{d}</li>
+                  ))}
+                </ul>
+              )}
+
+              {specs.some(([k, v]) => ["Dimensions", "Materials", "Warranty", "Availability"].includes(k) && v) && (
+                <dl className="pd-quick-specs">
+                  {specs
+                    .filter(([k, v]) => ["Dimensions", "Materials", "Warranty", "Availability"].includes(k) && v)
+                    .map(([k, v]) => (
+                      <div key={k}>
+                        <dt>{k}</dt>
+                        <dd>{v}</dd>
+                      </div>
+                    ))}
+                </dl>
+              )}
+
+              <button
+                type="button"
+                className="pd-quick-more"
+                onClick={() => {
+                  setTab("Description");
+                  document.getElementById("pd-details")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+              >
+                View full details <span aria-hidden="true">↓</span>
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
       {/* Tabs */}
-      <section className="pd-tabs shop-pad">
+      <section id="pd-details" className="pd-tabs shop-pad">
         <div className="pd-tabs-card">
         <div className="pd-tablist" role="tablist">
           {TABS.map((t) => (
@@ -463,13 +589,24 @@ const ProductDetailBody: React.FC<{
       </section>
 
       <ProductRow
-        title={related.length >= 2 ? `More ${categoryLabel ?? "Designs"}` : "You May Also Like"}
+        title={related.length > 0 ? `More ${categoryLabel ?? "Similar Designs"}` : "You May Also Like"}
         products={moreToExplore}
         currency={currency}
         wishlistIds={wishlistIds}
         onToggleWishlist={toggleWishlist}
         onAddToCart={(prod, f) => addToEnquiry(prod, f)}
       />
+
+      {recommended.length > 0 && (
+        <ProductRow
+          title="Recommended for You"
+          products={recommended}
+          currency={currency}
+          wishlistIds={wishlistIds}
+          onToggleWishlist={toggleWishlist}
+          onAddToCart={(prod, f) => addToEnquiry(prod, f)}
+        />
+      )}
     </>
   );
 };

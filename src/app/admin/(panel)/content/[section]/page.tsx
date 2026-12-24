@@ -3,9 +3,9 @@ import { notFound, redirect } from "next/navigation";
 
 import { AboutEditor } from "@/components/admin/AboutEditor";
 import { NewArrivalsEditor } from "@/components/admin/NewArrivalsEditor";
-import { SectionEditor } from "@/components/admin/SectionEditor";
+import { SectionEditor, type QuickPresetOption } from "@/components/admin/SectionEditor";
 import { categoryProducts, childCollections, collectionProducts, findCollection } from "@/lib/catalog/queries";
-import { getCatalog } from "@/lib/server/catalog";
+import { getCatalog, getCatalogForAdmin } from "@/lib/server/catalog";
 import { getSiteContentForAdmin } from "@/lib/server/site-content";
 import { isSiteContentKey, sectionHome, SITE_CONTENT_SECTIONS } from "@/lib/site-content/schema";
 import { requireAdmin } from "@/lib/server/session";
@@ -86,6 +86,25 @@ export default async function SectionPage({ params }: Props) {
     );
   }
 
+  let quickPresets: QuickPresetOption[] | undefined;
+  if (section === "popularCategories") {
+    const { catalog } = await getCatalogForAdmin();
+    quickPresets = [
+      ...catalog.categories.map((c) => ({
+        label: c.label,
+        href: c.href,
+        image: c.image,
+        kind: "Category" as const,
+      })),
+      ...catalog.collections.map((c) => ({
+        label: c.menuLabel || c.title,
+        href: c.href,
+        image: c.heroImage,
+        kind: "Collection" as const,
+      })),
+    ];
+  }
+
   return (
     <SectionEditor
       // Remount when switching sections so the form state resets.
@@ -97,6 +116,7 @@ export default async function SectionPage({ params }: Props) {
       status={status[section] ?? null}
       siteWide={meta.siteWide}
       back={meta.siteWide ? null : sectionHome(section)}
+      quickPresets={quickPresets}
     />
   );
 }

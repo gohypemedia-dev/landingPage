@@ -171,14 +171,9 @@ export async function getCatalog(): Promise<Catalog> {
   }
 }
 
-/** Cached read for the admin (invalidated by updateTag when saved/deleted/imported). */
+/** Always reads live database state for the admin so changes never look stale. */
 export async function getCatalogForAdmin() {
-  "use cache";
-  cacheTag(CATALOG_TAG);
-
   const rows = await loadRows(getPrisma());
-  if (rows.collections === null) cacheLife("minutes");
-  else cacheLife("max");
   const { products, categories, collections, imported } = rows;
   const updatedAt: Record<string, string> = Object.fromEntries([
     ...(imported ? products.map((p) => [`product:${p.id}`, p.updatedAt.toISOString()]) : []),
@@ -247,7 +242,12 @@ export async function importCatalog(userId: string) {
 }
 
 /** Creates a product (originalId null) or updates one. Returns the product's id. */
-export async function saveProduct(originalId: string | null, input: ProductInput, userId: string) {
+export async function saveProduct(
+  originalId: string | null,
+  input: ProductInput,
+  userId: string,
+  homepageSlugs?: string[],
+) {
   return transaction(async (tx) => {
     await ensureImported(tx, userId);
 
@@ -266,6 +266,7 @@ export async function saveProduct(originalId: string | null, input: ProductInput
       }
     }
     const value: ProductInput = { ...input, categories: input.categories.filter((s) => known.has(s)) };
+    const savedId = originalId ?? value.id;
 
     if (originalId === null) {
       const existing = await tx.product.findUnique({ where: { id: value.id }, select: { id: true, data: true } });
@@ -285,27 +286,50 @@ export async function saveProduct(originalId: string | null, input: ProductInput
           data: { id: value.id, position: nextPos, data: productData(value), updatedById: userId },
         });
       }
-      return value.id;
+    } else {
+      const updated = await tx.product.updateMany({
+        where: { id: originalId },
+        data: { data: productData({ ...value, id: originalId }), updatedById: userId },
+      });
+      if (updated.count === 0) {
+        const builtInProduct = DEFAULT_CATALOG.products.find((p) => p.id === originalId);
+        if (!builtInProduct) throw new CatalogError("This product no longer exists. It may have been deleted.");
+        const last = await tx.product.aggregate({ _max: { position: true } });
+        await tx.product.create({
+          data: {
+            id: originalId,
+            position: (last._max.position ?? 0) + 10,
+            data: productData({ ...value, id: originalId }),
+            updatedById: userId,
+          },
+        });
+      }
     }
 
-    const updated = await tx.product.updateMany({
-      where: { id: originalId },
-      data: { data: productData({ ...value, id: originalId }), updatedById: userId },
-    });
-    if (updated.count === 0) {
-      const builtInProduct = DEFAULT_CATALOG.products.find((p) => p.id === originalId);
-      if (!builtInProduct) throw new CatalogError("This product no longer exists. It may have been deleted.");
-      const last = await tx.product.aggregate({ _max: { position: true } });
-      await tx.product.create({
-        data: {
-          id: originalId,
-          position: (last._max.position ?? 0) + 10,
-          data: productData({ ...value, id: originalId }),
-          updatedById: userId,
-        },
+    // Sync homepage section tags (New Designs, Best Sellers, Online Exclusive) in one save.
+    if (homepageSlugs !== undefined) {
+      await ensureCollectionsImported(tx, userId);
+      const wanted = new Set(homepageSlugs);
+      const rows = await tx.collection.findMany({
+        where: { slug: { in: ["new-designs", "best-sellers", "online-exclusive"] } },
+        select: { slug: true, data: true },
       });
+      for (const row of rows) {
+        if (isDeleted(row.data)) continue;
+        const data = row.data as Partial<CollectionInput>;
+        const current = Array.isArray(data.productIds) ? data.productIds : [];
+        const hasId = current.includes(savedId);
+        const shouldHave = wanted.has(row.slug);
+        if (hasId === shouldHave) continue;
+        const next = shouldHave ? [...current, savedId] : current.filter((x) => x !== savedId);
+        await tx.collection.update({
+          where: { slug: row.slug },
+          data: { data: { ...data, productIds: next } as Prisma.InputJsonValue, updatedById: userId },
+        });
+      }
     }
-    return originalId;
+
+    return savedId;
   });
 }
 
@@ -486,6 +510,57 @@ export async function saveCollection(
     }
 
     return slug;
+  });
+}
+
+/** Adds or removes a single product from a collection's manual product list. */
+export async function toggleCollectionProduct(
+  slug: string,
+  productId: string,
+  enabled: boolean,
+  userId: string,
+) {
+  return transaction(async (tx) => {
+    await ensureCollectionsImported(tx, userId);
+    const row = await tx.collection.findUnique({ where: { slug }, select: { slug: true, data: true } });
+    if (!row || isDeleted(row.data)) throw new CatalogError(`Collection “${slug}” was not found.`);
+    const data = row.data as Partial<CollectionInput>;
+    const current = Array.isArray(data.productIds) ? data.productIds : [];
+    const next = enabled
+      ? current.includes(productId)
+        ? current
+        : [...current, productId]
+      : current.filter((id) => id !== productId);
+    await tx.collection.update({
+      where: { slug },
+      data: {
+        data: { ...data, productIds: next } as Prisma.InputJsonValue,
+        updatedById: userId,
+      },
+    });
+    return next;
+  });
+}
+
+/** Switches a collection to manual selection with the given products in order. */
+export async function setCollectionManualMode(slug: string, productIds: string[], userId: string) {
+  return transaction(async (tx) => {
+    await ensureCollectionsImported(tx, userId);
+    const row = await tx.collection.findUnique({ where: { slug }, select: { slug: true, data: true } });
+    if (!row || isDeleted(row.data)) throw new CatalogError(`Collection “${slug}” was not found.`);
+    const data = row.data as Partial<CollectionInput>;
+    await tx.collection.update({
+      where: { slug },
+      data: {
+        data: {
+          ...data,
+          source: "manual",
+          limit: 0,
+          productIds: [...new Set(productIds)],
+        } as Prisma.InputJsonValue,
+        updatedById: userId,
+      },
+    });
   });
 }
 

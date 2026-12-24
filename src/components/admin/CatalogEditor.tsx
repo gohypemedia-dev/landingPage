@@ -37,6 +37,8 @@ type Props =
       originalKey: string | null;
       initial: ProductInput;
       categoryOptions: { value: string; label: string }[];
+      homepageOptions?: { slug: string; label: string }[];
+      initialHomepageSlugs?: string[];
       updatedAt?: string;
       /** Where "View on site" opens (defaults to the record's own page). */
       viewHref?: string;
@@ -177,6 +179,9 @@ export function CatalogEditor(props: Props) {
   const startCategoryProducts = kind === "category" ? (props.initialProductIds ?? []) : [];
   const [categoryProductIds, setCategoryProductIds] = useState<string[]>(startCategoryProducts);
   const [savedCategoryProductIds, setSavedCategoryProductIds] = useState<string[]>(startCategoryProducts);
+  const startHomepage = kind === "product" ? (props.initialHomepageSlugs ?? []) : [];
+  const [homepageSlugs, setHomepageSlugs] = useState<string[]>(startHomepage);
+  const [savedHomepageSlugs, setSavedHomepageSlugs] = useState<string[]>(startHomepage);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(() =>
     originalKey && justSavedKey === originalKey
       ? { kind: "ok", text: "Saved. The website now shows this version." }
@@ -189,7 +194,10 @@ export function CatalogEditor(props: Props) {
   const categoryProductsDirty =
     kind === "category" &&
     JSON.stringify([...categoryProductIds].sort()) !== JSON.stringify([...savedCategoryProductIds].sort());
-  const dirty = JSON.stringify(value) !== JSON.stringify(saved) || parentsDirty || categoryProductsDirty;
+  const homepageDirty =
+    kind === "product" &&
+    JSON.stringify([...homepageSlugs].sort()) !== JSON.stringify([...savedHomepageSlugs].sort());
+  const dirty = JSON.stringify(value) !== JSON.stringify(saved) || parentsDirty || categoryProductsDirty || homepageDirty;
 
   useEffect(() => {
     setValue(initial);
@@ -200,6 +208,9 @@ export function CatalogEditor(props: Props) {
     const nextCategoryProducts = kind === "category" ? (props.initialProductIds ?? []) : [];
     setCategoryProductIds(nextCategoryProducts);
     setSavedCategoryProductIds(nextCategoryProducts);
+    const nextHomepage = kind === "product" ? (props.initialHomepageSlugs ?? []) : [];
+    setHomepageSlugs(nextHomepage);
+    setSavedHomepageSlugs(nextHomepage);
     if (originalKey && justSavedKey === originalKey) {
       setMessage({ kind: "ok", text: "Saved. The website now shows this version." });
       const timer = setTimeout(() => {
@@ -210,6 +221,37 @@ export function CatalogEditor(props: Props) {
     setMessage(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind, originalKey]);
+
+  const homepageKey = kind === "product" ? JSON.stringify([...(props.initialHomepageSlugs ?? [])].sort()) : "";
+  const parentsKey = kind === "collection" ? JSON.stringify([...(props.initialParentSlugs ?? [])].sort()) : "";
+  const categoryProductsKey = kind === "category" ? JSON.stringify([...(props.initialProductIds ?? [])].sort()) : "";
+
+  useEffect(() => {
+    if (kind === "product" && !homepageDirty) {
+      const next = props.initialHomepageSlugs ?? [];
+      setHomepageSlugs(next);
+      setSavedHomepageSlugs(next);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [homepageKey]);
+
+  useEffect(() => {
+    if (kind === "collection" && !parentsDirty) {
+      const next = props.initialParentSlugs ?? [];
+      setParentSlugs(next);
+      setSavedParents(next);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [parentsKey]);
+
+  useEffect(() => {
+    if (kind === "category" && !categoryProductsDirty) {
+      const next = props.initialProductIds ?? [];
+      setCategoryProductIds(next);
+      setSavedCategoryProductIds(next);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [categoryProductsKey]);
 
   const categoryOptions = kind === "product" ? props.categoryOptions : null;
   const productOptions = kind === "collection" ? props.productOptions : null;
@@ -272,7 +314,7 @@ export function CatalogEditor(props: Props) {
     startTransition(async () => {
       const result: ActionResult<{ id?: string; slug?: string }> =
         kind === "product"
-          ? await saveProductAction(originalKey, value)
+          ? await saveProductAction(originalKey, value, props.homepageOptions ? homepageSlugs : undefined)
           : kind === "collection"
             ? await saveCollectionAction(originalKey, value, props.parentOptions ? parentSlugs : undefined)
             : await saveCategoryAction(originalKey, value, props.productOptions ? categoryProductIds : undefined);
@@ -288,6 +330,7 @@ export function CatalogEditor(props: Props) {
       setSaved(value);
       setSavedParents(parentSlugs);
       setSavedCategoryProductIds(categoryProductIds);
+      setSavedHomepageSlugs(homepageSlugs);
       setMessage({ kind: "ok", text: "Saved. The website now shows this version." });
       router.refresh();
     });
@@ -347,6 +390,7 @@ export function CatalogEditor(props: Props) {
               setValue(saved);
               setParentSlugs(savedParents);
               setCategoryProductIds(savedCategoryProductIds);
+              setHomepageSlugs(savedHomepageSlugs);
             }}
           >
             Discard
@@ -418,6 +462,50 @@ export function CatalogEditor(props: Props) {
                 Add at least <strong>1 product</strong> below so this appears as a row on the website (empty collections stay hidden on the page, even though they show in the dropdown).
               </p>
             )}
+        </div>
+      )}
+
+      {kind === "product" && (props.homepageOptions?.length ?? 0) > 0 && (
+        <div className="adm-card" style={{ display: "grid", gap: "0.65rem", marginBottom: "1rem" }}>
+          <div>
+            <strong>Show on homepage sections</strong>
+            <p className="adm-muted" style={{ fontSize: "0.82rem", marginTop: "0.15rem" }}>
+              Tick which homepage rows this product appears in, then click <strong>Save &amp; publish</strong>.
+            </p>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+            {props.homepageOptions!.map((opt) => {
+              const checked = homepageSlugs.includes(opt.slug);
+              return (
+                <label
+                  key={opt.slug}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                    padding: "0.45rem 0.85rem",
+                    borderRadius: "999px",
+                    border: checked ? "1px solid var(--adm-navy)" : "1px solid var(--adm-border-strong)",
+                    background: checked ? "var(--adm-ok-bg)" : "#fff",
+                    fontWeight: 600,
+                    fontSize: "0.85rem",
+                    cursor: "pointer",
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={(e) =>
+                      setHomepageSlugs((prev) =>
+                        e.target.checked ? [...new Set([...prev, opt.slug])] : prev.filter((s) => s !== opt.slug),
+                      )
+                    }
+                  />
+                  {opt.label}
+                </label>
+              );
+            })}
+          </div>
         </div>
       )}
 

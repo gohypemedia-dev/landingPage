@@ -6721,6 +6721,82 @@ body {
   margin-top: 1.5rem;
 }
 
+.pd-quick-summary {
+  width: 100%;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #ECEAE5;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.pd-quick-desc {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pd-quick-highlights {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--color-charcoal);
+}
+
+.pd-quick-specs {
+  margin: 0;
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.8rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid #ECEAE5;
+  background: #FAF8F4;
+}
+
+.pd-quick-specs > div {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.pd-quick-specs dt {
+  font-weight: 600;
+  color: var(--color-navy);
+}
+
+.pd-quick-specs dd {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.pd-quick-more {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-navy);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pd-quick-more:hover {
+  color: var(--color-burgundy);
+}
+
 .pd-qty {
   display: flex;
   align-items: center;
@@ -6765,31 +6841,31 @@ body {
 }
 
 .pd-btn--outline {
-  border: 1.5px solid rgba(16, 43, 70, 0.22);
-  background: #F4F0E7;
-  color: var(--color-navy, #102B46);
+  border: 1.5px solid var(--color-burgundy);
+  background: var(--color-burgundy);
+  color: #FFFFFF;
 }
 
 .pd-btn--outline:hover,
 .pd-btn--outline:active,
 .pd-btn--outline:focus-visible {
-  background: #F4F0E7;
-  border-color: var(--color-logo-red);
-  color: var(--color-logo-red);
+  background: var(--color-burgundy-hover);
+  border-color: var(--color-burgundy-hover);
+  color: #FFFFFF;
 }
 
 .pd-btn--solid {
-  border: 1.5px solid rgba(16, 43, 70, 0.22);
-  background: #F4F0E7;
-  color: var(--color-navy, #102B46);
+  border: 1.5px solid var(--color-whatsapp);
+  background: var(--color-whatsapp);
+  color: #FFFFFF;
 }
 
 .pd-btn--solid:hover,
 .pd-btn--solid:active,
 .pd-btn--solid:focus-visible {
-  background: #F4F0E7;
-  border-color: var(--color-logo-red);
-  color: var(--color-logo-red);
+  background: var(--color-whatsapp-hover);
+  border-color: var(--color-whatsapp-hover);
+  color: #FFFFFF;
 }
 
 .pd-share {
@@ -12265,4 +12341,91 @@ body {
   letter-spacing: 0.04em;
   line-height: 1;
   pointer-events: none;
+}
+
+/* ==========================================================================
+   Product detail trust strip: brand-red rounded card with warm gold icons/text
+   Consistent layout and labels across desktop and mobile
+   ========================================================================== */
+.pd-trust {
+  --trust-ink: #8E1319;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: start;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 1.2rem 1rem;
+  border: 1px solid rgba(243, 207, 160, 0.22);
+  border-radius: 14px;
+  background: linear-gradient(135deg, #9E151B 0%, #7E1015 100%);
+  box-shadow: 0 10px 26px rgba(126, 16, 21, 0.22);
+}
+
+.pd-trust li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  padding: 0 0.2rem;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: 0.01em;
+  color: #F4D2A2;
+}
+
+.pd-trust li + li {
+  border-left: 0;
+}
+
+.pd-trust li::before {
+  content: none;
+}
+
+.pd-trust li svg {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  color: #F4D2A2;
+}
+
+.pd-trust .deal-trust-full {
+  display: inline;
+}
+
+.pd-trust .deal-trust-short {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .pd-trust {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.25rem;
+    margin-top: 0.75rem;
+    padding: 0.9rem 0.4rem;
+    border-radius: 12px;
+  }
+
+  .pd-trust li {
+    gap: 0.38rem;
+    padding: 0 0.1rem;
+    font-size: 0.56rem;
+    line-height: 1.22;
+    letter-spacing: 0;
+  }
+
+  .pd-trust li svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .pd-trust .deal-trust-full {
+    display: inline;
+  }
+
+  .pd-trust .deal-trust-short {
+    display: none;
+  }
 }

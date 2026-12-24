@@ -25,7 +25,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 // Shared with the product page trust strip
 export const TRUST_BADGES = [
   {
-    label: "100% Secure Payment",
+    label: "Secure Payment",
     short: "Secure Payment",
     icon: (
       <>
@@ -35,7 +35,7 @@ export const TRUST_BADGES = [
     ),
   },
   {
-    label: "Thousands of Happy Homes",
+    label: "Happy Homes",
     short: "Happy Homes",
     icon: (
       <>
@@ -49,7 +49,7 @@ export const TRUST_BADGES = [
     ),
   },
   {
-    label: "International Furniture",
+    label: "International",
     short: "International",
     icon: (
       <>
@@ -60,7 +60,7 @@ export const TRUST_BADGES = [
     ),
   },
   {
-    label: "Unbeatable Price",
+    label: "Best Price",
     short: "Best Price",
     icon: (
       <>

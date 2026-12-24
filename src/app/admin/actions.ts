@@ -16,6 +16,8 @@ import {
   saveCategory,
   saveCollection,
   saveProduct,
+  setCollectionManualMode,
+  toggleCollectionProduct,
 } from "@/lib/server/catalog";
 import { ADMIN_ENQUIRIES_TAG, ADMIN_MEDIA_TAG } from "@/lib/server/admin-stats";
 import { getPrisma } from "@/lib/server/db";
@@ -140,15 +142,25 @@ function catalogChanged() {
   revalidatePath("/category/[slug]", "page");
 }
 
-export async function saveProductAction(originalId: unknown, value: unknown): Promise<ActionResult<{ id: string }>> {
+export async function saveProductAction(
+  originalId: unknown,
+  value: unknown,
+  homepageSlugs?: unknown,
+): Promise<ActionResult<{ id: string }>> {
   const parsed = productSchema.safeParse(withSlug(value, "id", "name"));
   if (!parsed.success) return { ok: false, message: issueMessage(parsed.error) };
   if (parsed.data.compareAtPriceINR > 0 && parsed.data.compareAtPriceINR <= parsed.data.priceINR) {
     return { ok: false, message: "Compare-at price / MRP must be higher than the price (or 0 for no discount)." };
   }
+  let parsedHomepage: string[] | undefined;
+  if (homepageSlugs !== undefined) {
+    const p = z.array(z.string()).max(10).safeParse(homepageSlugs);
+    if (!p.success) return { ok: false, message: issueMessage(p.error) };
+    parsedHomepage = p.data.filter((s) => HOMEPAGE_ROW_SLUGS.has(s));
+  }
   try {
     const user = await assertAdmin();
-    const id = await saveProduct(originalKey(originalId), parsed.data, user.id);
+    const id = await saveProduct(originalKey(originalId), parsed.data, user.id, parsedHomepage);
     catalogChanged();
     return { ok: true, data: { id } };
   } catch (error) {
@@ -235,6 +247,48 @@ export async function deleteCollectionAction(slug: unknown): Promise<ActionResul
     return { ok: true };
   } catch (error) {
     return failure(error, "The collection could not be deleted. Try again.");
+  }
+}
+
+const HOMEPAGE_ROW_SLUGS = new Set(["new-designs", "best-sellers", "online-exclusive"]);
+
+export async function toggleHomepageSectionAction(
+  sectionSlug: unknown,
+  productId: unknown,
+  enabled: unknown,
+): Promise<ActionResult<{ productIds: string[] }>> {
+  if (typeof sectionSlug !== "string" || !HOMEPAGE_ROW_SLUGS.has(sectionSlug)) {
+    return { ok: false, message: "Unknown homepage section." };
+  }
+  if (typeof productId !== "string" || !productId || typeof enabled !== "boolean") {
+    return { ok: false, message: "Invalid product toggle." };
+  }
+  try {
+    const user = await assertAdmin();
+    const productIds = await toggleCollectionProduct(sectionSlug, productId, enabled, user.id);
+    catalogChanged();
+    return { ok: true, data: { productIds } };
+  } catch (error) {
+    return failure(error, "Could not update homepage section. Try again.");
+  }
+}
+
+export async function setHomepageSectionManualAction(
+  sectionSlug: unknown,
+  productIds: unknown,
+): Promise<ActionResult> {
+  if (typeof sectionSlug !== "string" || !HOMEPAGE_ROW_SLUGS.has(sectionSlug)) {
+    return { ok: false, message: "Unknown homepage section." };
+  }
+  const parsed = z.array(z.string()).max(500).safeParse(productIds);
+  if (!parsed.success) return { ok: false, message: issueMessage(parsed.error) };
+  try {
+    const user = await assertAdmin();
+    await setCollectionManualMode(sectionSlug, parsed.data, user.id);
+    catalogChanged();
+    return { ok: true };
+  } catch (error) {
+    return failure(error, "Could not switch section to manual mode. Try again.");
   }
 }
 
