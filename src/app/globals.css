@@ -5090,10 +5090,12 @@ body {
 }
 
 .bsb-copy h2 {
+  display: inline-block;
   margin: 0;
+  padding: 0.08em 0.15em 0.22em;
   font-size: clamp(1.6rem, 2.4vw, 2.6rem);
   font-weight: 500;
-  line-height: 1.05;
+  line-height: 1.18;
   background: linear-gradient(180deg, #F3DDA4 0%, var(--color-gold) 55%, #A9853C 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -5208,7 +5210,7 @@ body {
   overflow: hidden;
   background:
     radial-gradient(circle at 12% 20%, rgba(179, 148, 92, 0.18) 0 1.5px, transparent 2px) 0 0 / 38px 38px,
-    radial-gradient(ellipse at 30% 40%, #1b4268 0%, var(--color-navy) 55%, #0a1d31 100%);
+    radial-gradient(ellipse at 30% 40%, #B82229 0%, var(--color-burgundy) 55%, #660B0F 100%);
 }
 
 .fob-brand {
@@ -5231,11 +5233,13 @@ body {
 }
 
 .fob-brand h2 {
+  display: inline-block;
   margin: 0.4rem 0 0;
+  padding: 0.08em 0.35em 0.16em 0.2em;
   font-size: clamp(3rem, 5vw, 4.75rem);
   font-style: italic;
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.18;
   background: linear-gradient(180deg, #F8E4AE 0%, var(--color-gold) 60%, #A9853C 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -5302,7 +5306,7 @@ body {
 }
 
 .fob-offer+.fob-offer {
-  border-left: 1px solid rgba(16, 45, 64, 0.15);
+  border-left: 1px solid rgba(158, 21, 27, 0.18);
 }
 
 .fob-offer-text {
@@ -5321,7 +5325,7 @@ body {
   width: 70px;
   height: 70px;
   border-radius: 50%;
-  background: var(--color-navy);
+  background: var(--color-burgundy);
   border: 3px solid var(--color-gold);
   color: var(--color-gold);
   line-height: 1;
@@ -5348,7 +5352,7 @@ body {
   font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
-  color: var(--color-navy);
+  color: #4A080B;
 }
 
 .fob-worth {
@@ -5357,7 +5361,7 @@ body {
   font-size: 1.6rem;
   font-weight: 800;
   line-height: 1.1;
-  color: var(--color-navy);
+  color: var(--color-burgundy);
 }
 
 .fob-worth small {
@@ -5464,8 +5468,8 @@ body {
 }
 
 .pcar-dots button {
-  background: rgba(16, 45, 64, 0.25);
-  box-shadow: 0 0 0 1px rgba(247, 243, 234, 0.4);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 0 0 1px rgba(102, 11, 15, 0.35), 0 1px 4px rgba(0, 0, 0, 0.2);
 }
 
 /* ===== Add-On Sale Banner ===== */
@@ -5497,7 +5501,7 @@ body {
   font-weight: 800;
   letter-spacing: -0.02em;
   text-transform: uppercase;
-  color: var(--color-navy);
+  color: var(--color-burgundy);
 }
 
 .aos-brand h2 em {
@@ -5525,7 +5529,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  padding: 1.25rem 1rem;
+  padding: 1.25rem 1rem 2.4rem;
   text-decoration: none;
   color: inherit;
   transition: background var(--transition-normal);
@@ -5547,19 +5551,19 @@ body {
   font-family: var(--font-serif);
   font-size: 1.5rem;
   font-weight: 600;
-  color: var(--color-navy);
+  color: var(--color-burgundy);
 }
 
 .aos-shop b {
   padding: 0.15rem 0.6rem;
-  background: var(--color-navy);
+  background: var(--color-burgundy);
   border-radius: 4px;
   font-family: var(--font-sans);
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-gold);
+  color: #FFFFFF;
 }
 
 .aos-hero {
@@ -5605,7 +5609,7 @@ body {
 
 .aos-addon-text small {
   padding: 0.05rem 0.45rem;
-  background: var(--color-navy);
+  background: var(--color-burgundy);
   border-radius: 999px;
   font-size: 0.58rem;
   font-weight: 700;
@@ -12373,7 +12377,7 @@ body {
   font-weight: 600;
   line-height: 1.28;
   letter-spacing: 0.01em;
-  color: #F4D2A2;
+  color: #FFFFFF;
 }
 
 .pd-trust li + li {
@@ -12426,6 +12430,33 @@ body {
   }
 
   .pd-trust .deal-trust-short {
+    display: none;
+  }
+}
+
+/* Homepage trust strip: match the same brand-red & warm gold theme as .pd-trust */
+.deal-trust {
+  --trust-ink: #8E1319;
+  background: linear-gradient(135deg, #9E151B 0%, #7E1015 100%);
+  border-top: 1px solid rgba(243, 207, 160, 0.18);
+  border-bottom: 1px solid rgba(243, 207, 160, 0.18);
+}
+
+.deal-trust-icon {
+  color: #F4D2A2;
+}
+
+.deal-trust-label {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .deal-trust .deal-trust-full {
+    display: inline;
+  }
+
+  .deal-trust .deal-trust-short {
     display: none;
   }
 }
