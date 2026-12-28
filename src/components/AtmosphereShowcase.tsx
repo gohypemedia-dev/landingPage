@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useInView, useScroll, useTransform } from "framer-motion";
+import { motion, useInView, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { CurrencyCode, Product, ProductFinish } from "@/types";
 import { formatPriceWithCurrency } from "@/data/products";
 import { useCatalog } from "@/lib/catalog/context";
@@ -212,36 +212,52 @@ const SplitTitle: React.FC<{ text: string; show: boolean }> = ({ text, show }) =
 );
 
 // A banner scrolls with the page like any other section. Inside it the photo
-// drifts slowly (parallax), the title reveals letter by letter, and the product
-// column keeps moving by itself until you grab it.
+// drifts slowly (parallax on desktop), the title reveals letter by letter, and
+// the product column keeps moving by itself until you grab it.
+// On mobile, sticky cards glide smoothly over each other while the covered card
+// gently scales back and dims for silky 60fps depth.
 const AtmosphereBanner: React.FC<{
   data: BannerData;
   currency: CurrencyCode;
   onQuickView: (p: Product) => void;
-}> = ({ data, currency, onQuickView }) => {
+  index: number;
+  total: number;
+  stackProgress: MotionValue<number>;
+}> = ({ data, currency, onQuickView, index, total, stackProgress }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const isMobile = useMediaQuery("(max-width: 900px)");
   const inView = useInView(frameRef, { margin: "160px 0px 160px 0px" });
   const [revealed, setRevealed] = useState(false);
 
-  // Reveal as the banner settles into view; reset only after it has left.
+  // Reveal once when the banner first enters view, then keep it visible permanently.
   useEffect(() => {
     const el = frameRef.current;
-    if (!el) return;
+    if (!el || revealed) return;
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.intersectionRatio >= 0.6) setRevealed(true);
-        else if (entry.intersectionRatio < 0.03) setRevealed(false);
+        if (entry.intersectionRatio >= 0.45) {
+          setRevealed(true);
+          io.disconnect();
+        }
       },
-      { threshold: [0, 0.03, 0.6, 1] }
+      { threshold: [0, 0.45, 1] }
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [revealed]);
 
+  // Desktop-only subtle parallax (disabled on mobile to avoid jitter during sticky stack)
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start end", "end start"] });
-  const imageY = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
+  const desktopImageY = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
+
+  // Mobile-only silky depth transition as the next card slides over this one
+  const denom = Math.max(1, total - 1);
+  const start = index / denom;
+  const end = Math.min(1, (index + 1) / denom);
+  const hasNext = index < total - 1;
+  const mobileScale = useTransform(stackProgress, [start, end], hasNext ? [1, 0.94] : [1, 1]);
+  const mobileDim = useTransform(stackProgress, [start, end], hasNext ? [0, 0.35] : [0, 0]);
 
   const isLeft = data.side === "left";
   const cards = data.products.map((p) => (
@@ -250,8 +266,16 @@ const AtmosphereBanner: React.FC<{
 
   return (
     <section ref={sectionRef} className="atm-banner" aria-label={data.title}>
-      <div ref={frameRef} className="atm-frame" style={{ backgroundColor: data.bg }}>
-        <motion.div className="atm-image" style={{ y: imageY }}>
+      <motion.div
+        ref={frameRef}
+        className="atm-frame"
+        style={{
+          backgroundColor: data.bg,
+          scale: isMobile ? mobileScale : 1,
+          transformOrigin: "center top",
+        }}
+      >
+        <motion.div className="atm-image" style={{ y: isMobile ? 0 : desktopImageY }}>
           <Image
             src={data.image}
             alt={data.alt}
@@ -263,6 +287,13 @@ const AtmosphereBanner: React.FC<{
           />
         </motion.div>
         <div className="atm-shade" aria-hidden="true" />
+        {isMobile && hasNext && (
+          <motion.div
+            className="atm-stack-dim"
+            aria-hidden="true"
+            style={{ opacity: mobileDim }}
+          />
+        )}
 
         <div className={`atm-title-block ${isLeft ? "is-left" : "is-right"}`}>
           <SplitTitle text={data.title} show={revealed} />
@@ -299,7 +330,7 @@ const AtmosphereBanner: React.FC<{
             </AutoDragTrack>
           </div>
         )}
-      </div>
+      </motion.div>
     </section>
   );
 };
@@ -379,18 +410,48 @@ export const AtmosphereShowcase: React.FC<AtmosphereShowcaseProps> = ({ currency
     products: pick(allProducts, bannerCategories(b, categories), b.productIds, b.image.src),
   }));
 
+  // Track overall progress on the non-sticky wrapper for jitter-free mobile card stacking
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: stackProgress } = useScroll({
+    target: wrapRef,
+    offset: ["start start", "end end"],
+  });
+
   // The optional children (Inspiration carousel) sit after the second banner.
   const split = Math.min(2, banners.length);
 
   return (
-    <div id="atmosphere-showcases" className="atm-wrap">
-      {banners.slice(0, split).map((b) => (
-        <AtmosphereBanner key={b.id} data={b} currency={currency} onQuickView={onQuickView} />
+    <div id="atmosphere-showcases" ref={wrapRef} className="atm-wrap">
+      {banners.slice(0, split).map((b, i) => (
+        <React.Fragment key={b.id}>
+          <span className="atm-snap-anchor" aria-hidden="true" />
+          <AtmosphereBanner
+            data={b}
+            currency={currency}
+            onQuickView={onQuickView}
+            index={i}
+            total={banners.length}
+            stackProgress={stackProgress}
+          />
+        </React.Fragment>
       ))}
       {children}
-      {banners.slice(split).map((b) => (
-        <AtmosphereBanner key={b.id} data={b} currency={currency} onQuickView={onQuickView} />
-      ))}
+      {banners.slice(split).map((b, j) => {
+        const i = split + j;
+        return (
+          <React.Fragment key={b.id}>
+            <span className="atm-snap-anchor" aria-hidden="true" />
+            <AtmosphereBanner
+              data={b}
+              currency={currency}
+              onQuickView={onQuickView}
+              index={i}
+              total={banners.length}
+              stackProgress={stackProgress}
+            />
+          </React.Fragment>
+        );
+      })}
     </div>
   );
 };

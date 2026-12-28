@@ -2198,6 +2198,30 @@ h4,
 }
 
 @media (max-width: 900px) {
+  /* Mobile only: sticky stacking cards — scrolling reveals Bedroom over Living, Office over Bedroom, Dining over Office */
+  .atm-wrap {
+    position: relative;
+  }
+
+  .atm-banner {
+    position: sticky;
+    top: 0;
+  }
+
+  .atm-banner:nth-of-type(1) { z-index: 1; }
+  .atm-banner:nth-of-type(2) { z-index: 2; }
+  .atm-banner:nth-of-type(3) { z-index: 3; }
+  .atm-banner:nth-of-type(4) { z-index: 4; }
+  .atm-banner:nth-of-type(5) { z-index: 5; }
+  .atm-banner:nth-of-type(6) { z-index: 6; }
+  .atm-banner:nth-of-type(7) { z-index: 7; }
+  .atm-banner:nth-of-type(8) { z-index: 8; }
+
+  .atm-banner:not(:first-of-type) .atm-frame {
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.28);
+  }
+
   .atm-title-block {
     top: 92px;
   }
@@ -12459,5 +12483,55 @@ body {
 
   .deal-trust .deal-trust-short {
     display: none;
+  }
+}
+
+/* Mobile stacking depth overlay (GPU-composited) */
+.atm-stack-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: #0B1218;
+  will-change: opacity;
+}
+
+@media (max-width: 900px) {
+  .atm-wrap {
+    background: #0B1218;
+  }
+
+  .atm-banner {
+    will-change: transform;
+  }
+
+  .atm-frame {
+    will-change: transform;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .atm-image {
+    inset: 0;
+  }
+}
+
+/* Phone-only: smooth snap one full room banner per scroll (Living -> Bedroom -> Office -> Dining) */
+.atm-snap-anchor {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  html {
+    scroll-snap-type: y proximity;
+    scroll-behavior: smooth;
+  }
+
+  .atm-snap-anchor {
+    display: block;
+    height: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: normal;
   }
 }
