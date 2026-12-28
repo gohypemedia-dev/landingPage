@@ -384,147 +384,32 @@ export const AtmosphereShowcase: React.FC<AtmosphereShowcaseProps> = ({ currency
   // The optional children (Inspiration carousel) sit after the second banner.
   const split = Math.min(2, banners.length);
 
-  // Phone-only one-section-at-a-time scroll trigger for the 4 room banners (Living, Bedroom, Office, Dining).
-  // No overlap, never affects the rest of the page, and leaves horizontal product reel swipes untouched.
+  // Phone-only (≤ 640px): enable native CSS scroll-snap strictly while inside the 4 room banners
+  // (Living, Bedroom, Office, Dining). Rest of the page scrolls 100% freely with zero snapping.
   useEffect(() => {
-    if (!isPhone) return;
+    if (!isPhone) {
+      document.documentElement.classList.remove("atm-snap-active");
+      return;
+    }
     const wrap = wrapRef.current;
     if (!wrap) return;
 
-    let animating = false;
-    let lockTimer: number | null = null;
-    let startY = 0;
-    let startX = 0;
-    let inReel = false;
-    let decided: "none" | "vertical" | "horizontal" = "none";
-
-    const getBanners = () => Array.from(wrap.querySelectorAll<HTMLElement>(".atm-banner"));
-    const bannerTop = (el: HTMLElement) => el.getBoundingClientRect().top + window.scrollY;
-
-    const currentBannerIndex = (els: HTMLElement[]) => {
-      if (els.length === 0) return -1;
-      const y = window.scrollY;
-      const firstTop = bannerTop(els[0]);
-      const lastTop = bannerTop(els[els.length - 1]);
-      // Only lock inside the 4 room banners (with slight tolerance for alignment)
-      if (y < firstTop - 80 || y > lastTop + 80) return -1;
-
-      let best = 0;
-      let bestDist = Infinity;
-      els.forEach((el, i) => {
-        const d = Math.abs(bannerTop(el) - y);
-        if (d < bestDist) {
-          bestDist = d;
-          best = i;
-        }
-      });
-      return best;
+    const syncSnap = () => {
+      const rect = wrap.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // Active while the viewport sits within the 4 room banners (released as soon as you leave top or bottom)
+      const inside = rect.top <= 4 && rect.bottom >= vh - 4;
+      document.documentElement.classList.toggle("atm-snap-active", inside);
     };
 
-    const scrollToBanner = (el: HTMLElement) => {
-      animating = true;
-      const target = bannerTop(el);
-      const start = window.scrollY;
-      const diff = target - start;
-      const duration = 680;
-      const t0 = performance.now();
-
-      const step = (now: number) => {
-        const p = Math.min((now - t0) / duration, 1);
-        // Smooth ease-in-out quintic curve for a silky glide between sections
-        const eased = p < 0.5 ? 16 * p * p * p * p * p : 1 - Math.pow(-2 * p + 2, 5) / 2;
-        window.scrollTo({ top: start + diff * eased, behavior: "instant" });
-        if (p < 1) {
-          requestAnimationFrame(step);
-        } else {
-          if (lockTimer) window.clearTimeout(lockTimer);
-          lockTimer = window.setTimeout(() => {
-            animating = false;
-          }, 150);
-        }
-      };
-      requestAnimationFrame(step);
-    };
-
-    const onTouchStart = (e: TouchEvent) => {
-      if (e.touches.length !== 1) return;
-      startY = e.touches[0].clientY;
-      startX = e.touches[0].clientX;
-      decided = "none";
-      inReel = !!(e.target as HTMLElement | null)?.closest(".atm-mobile-reel");
-    };
-
-    const onTouchMove = (e: TouchEvent) => {
-      if (animating) {
-        e.preventDefault();
-        return;
-      }
-      if (e.touches.length !== 1) return;
-      const dy = startY - e.touches[0].clientY;
-      const dx = startX - e.touches[0].clientX;
-
-      if (decided === "none" && (Math.abs(dy) > 8 || Math.abs(dx) > 8)) {
-        decided = Math.abs(dy) > Math.abs(dx) * 1.15 ? "vertical" : "horizontal";
-      }
-      if (decided !== "vertical" || inReel) return;
-
-      const els = getBanners();
-      const idx = currentBannerIndex(els);
-      if (idx === -1) return;
-
-      const goingDown = dy > 0;
-      const goingUp = dy < 0;
-      // At the first banner scrolling up, or last banner scrolling down: let normal page scroll continue.
-      if ((idx === 0 && goingUp) || (idx === els.length - 1 && goingDown)) return;
-
-      e.preventDefault();
-    };
-
-    const onTouchEnd = (e: TouchEvent) => {
-      if (animating || decided !== "vertical" || inReel) return;
-      const touch = e.changedTouches[0];
-      if (!touch) return;
-      const dy = startY - touch.clientY;
-      if (Math.abs(dy) < 28) return;
-
-      const els = getBanners();
-      const idx = currentBannerIndex(els);
-      if (idx === -1) return;
-
-      const nextIdx = dy > 0 ? idx + 1 : idx - 1;
-      if (nextIdx < 0 || nextIdx >= els.length) return;
-      scrollToBanner(els[nextIdx]);
-    };
-
-    const onWheel = (e: WheelEvent) => {
-      if (animating) {
-        e.preventDefault();
-        e.stopPropagation();
-        return;
-      }
-      if (Math.abs(e.deltaY) < 12) return;
-      const els = getBanners();
-      const idx = currentBannerIndex(els);
-      if (idx === -1) return;
-
-      const nextIdx = e.deltaY > 0 ? idx + 1 : idx - 1;
-      if (nextIdx < 0 || nextIdx >= els.length) return;
-      e.preventDefault();
-      e.stopPropagation();
-      scrollToBanner(els[nextIdx]);
-    };
-
-    wrap.addEventListener("touchstart", onTouchStart, { passive: true });
-    wrap.addEventListener("touchmove", onTouchMove, { passive: false });
-    wrap.addEventListener("touchend", onTouchEnd, { passive: true });
-    wrap.addEventListener("wheel", onWheel, { passive: false });
+    syncSnap();
+    window.addEventListener("scroll", syncSnap, { passive: true });
+    window.addEventListener("resize", syncSnap, { passive: true });
 
     return () => {
-      if (lockTimer) window.clearTimeout(lockTimer);
-      wrap.removeEventListener("touchstart", onTouchStart);
-      wrap.removeEventListener("touchmove", onTouchMove);
-      wrap.removeEventListener("touchend", onTouchEnd);
-      wrap.removeEventListener("wheel", onWheel);
+      document.documentElement.classList.remove("atm-snap-active");
+      window.removeEventListener("scroll", syncSnap);
+      window.removeEventListener("resize", syncSnap);
     };
   }, [isPhone]);
 

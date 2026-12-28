@@ -2197,6 +2197,18 @@ h4,
   overflow: hidden;
 }
 
+@media (max-width: 640px) {
+  /* Phone only: native compositor scroll-snap strictly while inside the 4 room banners */
+  html.atm-snap-active {
+    scroll-snap-type: y mandatory;
+  }
+
+  .atm-banner {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
 @media (max-width: 900px) {
   .atm-banner {
     position: relative;
