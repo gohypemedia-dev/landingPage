@@ -63,7 +63,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       list,
       ``,
       `--------------------------------`,
-      `*Estimated Total:* ${money(total)}`,
+      `*Estimated Enquiry Value:* ${money(total)}`,
       ``,
       `Please confirm availability, best offer and delivery details.`,
     ].join("\n");

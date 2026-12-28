@@ -60,8 +60,8 @@ function parseWhatsAppMessage(raw: string | null, byId: Map<string, EnquiryProdu
   const items: ParsedWAItem[] = [];
   let total: string | null = null;
 
-  // Match only a standalone "Estimated Total:" or "Total:" line (never "Subtotal:" inside an item)
-  const totalMatch = text.match(/^\*?(?:Estimated Total|Total):\*?\s*\*?([^\n]+)/im);
+  // Match only a standalone "Estimated Enquiry Value:", "Estimated Total:", or "Total:" line (never "Subtotal:" inside an item)
+  const totalMatch = text.match(/^\*?(?:Estimated Enquiry Value|Estimated Total|Total):\*?\s*\*?([^\n]+)/im);
   if (totalMatch) total = cleanMd(totalMatch[1]);
 
   // 1. New multi-item numbered format: "*1. Name*\n• Finish: ...\n• Qty: ...\n• Link: .../product/<id>"
@@ -99,7 +99,7 @@ function parseWhatsAppMessage(raw: string | null, byId: Map<string, EnquiryProdu
       continue;
     }
 
-    if (/^-{3,}$/.test(line) || /^(Estimated Total|Total|Please confirm|Please share)/i.test(cleanMd(line))) {
+    if (/^-{3,}$/.test(line) || /^(Estimated Enquiry Value|Estimated Total|Total|Please confirm|Please share)/i.test(cleanMd(line))) {
       if (current) {
         items.push(current);
         current = null;
@@ -640,7 +640,7 @@ export function EnquiriesTable({
 
                 {selectedParsed?.total && (
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.65rem 0.85rem", borderRadius: "8px", background: "#e7f6ee", color: "#157343", fontWeight: 700 }}>
-                    <span>Estimated Total</span>
+                    <span>Estimated Enquiry Value</span>
                     <span>{selectedParsed.total}</span>
                   </div>
                 )}
