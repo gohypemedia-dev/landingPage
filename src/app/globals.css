@@ -12523,15 +12523,8 @@ body {
 }
 
 @media (max-width: 640px) {
-  html {
-    scroll-snap-type: y proximity;
-    scroll-behavior: smooth;
-  }
-
   .atm-snap-anchor {
     display: block;
     height: 0;
-    scroll-snap-align: start;
-    scroll-snap-stop: normal;
   }
 }

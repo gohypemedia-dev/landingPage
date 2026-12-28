@@ -417,6 +417,120 @@ export const AtmosphereShowcase: React.FC<AtmosphereShowcaseProps> = ({ currency
     offset: ["start start", "end end"],
   });
 
+  // Phone-only (<= 640px): one swipe or scroll moves cleanly to the next/previous full banner.
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 640px)");
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+
+    let animating = false;
+    let rafId = 0;
+
+    const getAnchorTops = () => {
+      const anchors = Array.from(wrap.querySelectorAll<HTMLElement>(".atm-snap-anchor"));
+      return anchors.map((el) => Math.round(el.getBoundingClientRect().top + window.scrollY));
+    };
+
+    const glideTo = (targetY: number, duration = 520) => {
+      if (animating) return;
+      animating = true;
+      cancelAnimationFrame(rafId);
+      const startY = window.scrollY;
+      const delta = targetY - startY;
+      const startTime = performance.now();
+
+      const step = (now: number) => {
+        const t = Math.min(1, (now - startTime) / duration);
+        // Smooth ease-out quintic for a silky native card-deck feel
+        const eased = 1 - Math.pow(1 - t, 5);
+        window.scrollTo(0, startY + delta * eased);
+        if (t < 1) {
+          rafId = requestAnimationFrame(step);
+        } else {
+          // Small cooldown so momentum doesn't skip two cards at once
+          setTimeout(() => {
+            animating = false;
+          }, 120);
+        }
+      };
+      rafId = requestAnimationFrame(step);
+    };
+
+    const handleStep = (dir: 1 | -1): boolean => {
+      if (!mq.matches) return false;
+      if (animating) return true;
+      const tops = getAnchorTops();
+      if (tops.length < 2) return false;
+      const y = window.scrollY;
+      const first = tops[0];
+      const last = tops[tops.length - 1];
+      // Outside the banner stack: let normal scrolling take over
+      if (y < first - 30 || y > last + 30) return false;
+
+      // Nearest current banner index
+      let idx = 0;
+      let best = Infinity;
+      tops.forEach((top, i) => {
+        const d = Math.abs(y - top);
+        if (d < best) {
+          best = d;
+          idx = i;
+        }
+      });
+
+      const next = idx + dir;
+      // Allow smooth exit past the first or last banner
+      if (next < 0 || next >= tops.length) return false;
+      glideTo(tops[next]);
+      return true;
+    };
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchHandled = false;
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (!mq.matches || e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchHandled = false;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (!mq.matches || touchHandled || e.touches.length !== 1) return;
+      const dx = touchStartX - e.touches[0].clientX;
+      const dy = touchStartY - e.touches[0].clientY;
+      // Keep horizontal swipes inside product reels working normally
+      if (Math.abs(dx) > Math.abs(dy)) return;
+      if (Math.abs(dy) < 28) return;
+      const dir: 1 | -1 = dy > 0 ? 1 : -1;
+      if (handleStep(dir)) {
+        touchHandled = true;
+        e.preventDefault();
+      }
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (!mq.matches || Math.abs(e.deltaY) < 12) return;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const dir: 1 | -1 = e.deltaY > 0 ? 1 : -1;
+      if (handleStep(dir)) {
+        e.preventDefault();
+      }
+    };
+
+    wrap.addEventListener("touchstart", onTouchStart, { passive: true });
+    wrap.addEventListener("touchmove", onTouchMove, { passive: false });
+    wrap.addEventListener("wheel", onWheel, { passive: false });
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      wrap.removeEventListener("touchstart", onTouchStart);
+      wrap.removeEventListener("touchmove", onTouchMove);
+      wrap.removeEventListener("wheel", onWheel);
+    };
+  }, []);
+
   // The optional children (Inspiration carousel) sit after the second banner.
   const split = Math.min(2, banners.length);
 
