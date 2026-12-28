@@ -536,12 +536,12 @@ export const AudoProductStage: React.FC<AudoProductStageProps> = ({
           }}
         >
           {viewMoreClassName ? (
-            <Link href={viewMoreHref || "/furniture"} className={viewMoreClassName}>
+            <Link href={viewMoreHref || "/new-arrivals"} className={viewMoreClassName}>
               {viewMoreLabel || "View More"}
             </Link>
           ) : (
             <Link
-              href={viewMoreHref ?? (products || !collection ? "/furniture" : collectionHref(collection))}
+              href={viewMoreHref ?? (products || !collection ? "/new-arrivals" : collectionHref(collection))}
               style={{
                 fontFamily: "var(--font-sans)",
                 fontSize: "0.875rem",

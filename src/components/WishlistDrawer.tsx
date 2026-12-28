@@ -62,7 +62,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
         {products.length === 0 ? (
           <div className="cd-empty">
             <p>Your shortlist is empty. Tap the heart on any product to save it here.</p>
-            <Link href="/furniture" onClick={onClose} className="cd-btn cd-btn--outline">
+            <Link href="/new-arrivals" onClick={onClose} className="cd-btn cd-btn--outline">
               Browse Furniture
             </Link>
           </div>

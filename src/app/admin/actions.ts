@@ -54,6 +54,7 @@ function siteContentChanged() {
   revalidatePath("/", "layout");
   revalidatePath("/", "page");
   revalidatePath("/furniture-showroom-kurnool", "page");
+  revalidatePath("/new-arrivals", "page");
   revalidatePath("/furniture", "page");
   revalidatePath("/international", "page");
   revalidatePath("/admin", "layout");
@@ -135,6 +136,7 @@ function catalogChanged() {
   revalidatePath("/curtains-blinds-kurnool", "page");
   revalidatePath("/living", "page");
   revalidatePath("/bedroom", "page");
+  revalidatePath("/new-arrivals", "page");
   revalidatePath("/furniture", "page");
   revalidatePath("/international", "page");
   revalidatePath("/product/[id]", "page");

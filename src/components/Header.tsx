@@ -136,7 +136,7 @@ export const Header: React.FC<HeaderProps> = ({
         image: roomThumbnail,
       };
     }),
-    { key: "new-arrivals", label: "New Arrivals", items: [], href: "/furniture", landingHref: undefined as string | undefined, image: newestProductImage },
+    { key: "new-arrivals", label: "New Arrivals", items: [], href: "/new-arrivals", landingHref: undefined as string | undefined, image: newestProductImage },
   ];
 
   // Underline the menu for the page you're on (a dropdown counts when any of its links matches)

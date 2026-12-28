@@ -16,7 +16,7 @@ const shopLinks = [
 ];
 
 const collectionLinks = [
-  { label: "New Arrivals", href: "/furniture" },
+  { label: "New Arrivals", href: "/new-arrivals" },
   { label: "International Collection", href: "/international" },
   { label: "Best Sellers", href: "/collections/best-sellers" },
   { label: "Online Exclusive", href: "/collections/online-exclusive" },

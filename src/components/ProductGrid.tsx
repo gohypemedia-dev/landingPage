@@ -245,7 +245,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
       )}
 
       {showShopAll && (
-        <Link href="/furniture" className="shop-all-link">
+        <Link href="/new-arrivals" className="shop-all-link">
           Shop All <span aria-hidden="true">→</span>
         </Link>
       )}

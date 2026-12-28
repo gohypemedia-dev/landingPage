@@ -74,7 +74,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {items.length === 0 ? (
           <div className="cd-empty">
             <p>Your inquiry list is empty.</p>
-            <Link href="/furniture" onClick={onClose} className="cd-btn cd-btn--outline">
+            <Link href="/new-arrivals" onClick={onClose} className="cd-btn cd-btn--outline">
               Browse Furniture
             </Link>
           </div>

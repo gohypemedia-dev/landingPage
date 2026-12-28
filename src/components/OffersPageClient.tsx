@@ -34,7 +34,7 @@ export const OffersPageClient: React.FC<{ data: OffersPageData }> = ({ data }) =
             {data.showCategoryDeals !== false && data.categoryDeals.length > 0 && (
               <div className="offers-cat-grid">
                 {data.categoryDeals.map((deal, idx) => {
-                  const rawHref = (deal.href || "/furniture").trim();
+                  const rawHref = (deal.href || "/new-arrivals").trim();
                   const isExternal = /^https?:\/\//i.test(rawHref);
                   const href = isExternal ? rawHref : rawHref.startsWith("/") ? rawHref : `/${rawHref}`;
                   const cardInner = (

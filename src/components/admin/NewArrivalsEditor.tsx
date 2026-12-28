@@ -644,7 +644,7 @@ export function NewArrivalsEditor({
         <div>
           <h1>New Arrivals Page Editor</h1>
           <p className="adm-muted">
-            Select up to 10 products for International, Living and Bedroom on <code>/furniture</code>.
+            Select up to 10 products for International, Living and Bedroom on <code>/new-arrivals</code>.
             {" · "}
             {status
               ? `Edited ${new Date(status.updatedAt).toLocaleString("en-IN")}${status.updatedBy ? ` by ${status.updatedBy}` : ""}`
@@ -652,7 +652,7 @@ export function NewArrivalsEditor({
           </p>
         </div>
         <span className="adm-row">
-          <a href="/furniture" target="_blank" rel="noreferrer" className="adm-btn adm-btn--ghost">
+          <a href="/new-arrivals" target="_blank" rel="noreferrer" className="adm-btn adm-btn--ghost">
             View New Arrivals ↗
           </a>
           {status && (

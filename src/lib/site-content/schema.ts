@@ -552,7 +552,7 @@ export const SITE_CONTENT_SECTIONS: {
   {
     key: "newArrivalsPage",
     title: "New Arrivals",
-    description: "Curated International, Living and Bedroom sections (up to 10 products each) on /furniture",
+    description: "Curated International, Living and Bedroom sections (up to 10 products each) on /new-arrivals",
     siteWide: true,
   },
 ];
