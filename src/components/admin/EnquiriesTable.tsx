@@ -5,10 +5,10 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 
 import { deleteEnquiryAction, updateEnquiryStatusAction } from "@/app/admin/actions";
-import { getEnquiryRefId } from "@/lib/enquiry-ref";
 
 export type EnquiryRow = {
   id: string;
+  refId: string;
   name: string;
   phone: string;
   category: string | null;
@@ -183,7 +183,7 @@ export function EnquiriesTable({
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
-  const refOf = (r: EnquiryRow) => getEnquiryRefId(r.id, r.createdAt, isWhatsAppRow(r));
+  const refOf = (r: EnquiryRow) => r.refId;
 
   const copyRef = async (ref: string) => {
     try {

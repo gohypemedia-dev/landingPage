@@ -1,24 +1,30 @@
 /**
- * Builds a short, deterministic, non-editable Reference ID from an enquiry's
- * immutable database ID and creation date (zero migration needed; works for
- * both existing and new records).
+ * Builds the non-editable tracking Reference ID for an enquiry or WhatsApp log.
  *
- * Example:
- * - Form enquiry:  MFW-2812-A7F3C2
- * - WhatsApp log:  WA-2812-9D14E8
+ * Format:
+ * - Popup form enquiry:  Vis-001-28122026
+ * - WhatsApp log:        WA-002-28122026
+ *
+ * Uses Asia/Kolkata (IST) so DDMMYYYY matches the showroom's local date on UTC servers.
  */
-export function getEnquiryRefId(id: string, createdAt: string | Date, isWhatsApp = false): string {
+export function formatEnquiryRefId(
+  sequence: number,
+  createdAt: string | Date,
+  isWhatsApp = false,
+): string {
   const date = typeof createdAt === "string" ? new Date(createdAt) : createdAt;
-  const dd = String(date.getDate()).padStart(2, "0");
-  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).formatToParts(date);
 
-  // Deterministic 32-bit FNV-1a hash of the immutable CUID primary key
-  let hash = 2166136261;
-  for (let i = 0; i < id.length; i++) {
-    hash ^= id.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  const code = (hash >>> 0).toString(36).toUpperCase().padStart(6, "0").slice(-6);
-  const prefix = isWhatsApp ? "WA" : "MFW";
-  return `${prefix}-${dd}${mm}-${code}`;
+  const dd = parts.find((p) => p.type === "day")?.value ?? "01";
+  const mm = parts.find((p) => p.type === "month")?.value ?? "01";
+  const yyyy = parts.find((p) => p.type === "year")?.value ?? "2026";
+  const seq = String(Math.max(1, Math.floor(sequence))).padStart(3, "0");
+  const prefix = isWhatsApp ? "WA" : "Vis";
+
+  return `${prefix}-${seq}-${dd}${mm}${yyyy}`;
 }

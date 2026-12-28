@@ -2,6 +2,7 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 
+import { formatEnquiryRefId } from "@/lib/enquiry-ref";
 import { getPrisma } from "@/lib/server/db";
 import { isDatabaseConfigured } from "@/lib/server/env";
 import type { MediaItem } from "@/lib/media";
@@ -27,23 +28,37 @@ export async function getMediaAssetCount(): Promise<number> {
 
 export async function getEnquiriesForAdmin() {
   if (!isDatabaseConfigured()) return [];
-  const rows = await getPrisma().enquiry.findMany({
-    orderBy: { createdAt: "desc" },
-    take: 250,
-    select: {
-      id: true,
-      name: true,
-      phone: true,
-      category: true,
-      requirement: true,
-      pagePath: true,
-      status: true,
-      createdAt: true,
-    },
-  });
+  const db = getPrisma();
+  const [rows, orderedIds] = await Promise.all([
+    db.enquiry.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 250,
+      select: {
+        id: true,
+        name: true,
+        phone: true,
+        category: true,
+        requirement: true,
+        pagePath: true,
+        status: true,
+        createdAt: true,
+      },
+    }),
+    // Assign chronological customer sequence numbers across all enquiries (oldest = 1)
+    db.enquiry.findMany({
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: { id: true },
+    }),
+  ]);
+  const seqById = new Map(orderedIds.map((r, i) => [r.id, i + 1]));
   return rows.map((r) => ({
     ...r,
     createdAt: r.createdAt.toISOString(),
+    refId: formatEnquiryRefId(
+      seqById.get(r.id) ?? 1,
+      r.createdAt,
+      Boolean(r.pagePath?.startsWith("whatsapp:")),
+    ),
   }));
 }
 
