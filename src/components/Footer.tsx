@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
 import { SHOWROOM_INFO } from "@/data/products";
+import { logWhatsAppSubmission } from "@/lib/whatsapp-log";
 
 const shopLinks = [
   { label: "Sofas", href: "/sofas-kurnool" },
@@ -50,6 +51,7 @@ const NewsletterForm: React.FC = () => {
     setError("");
     const msg = `Hello ${SHOWROOM_INFO.brandName}, please add me to your newsletter and offers list.
 Email: ${email}`;
+    logWhatsAppSubmission({ source: "Newsletter", message: msg });
     window.open(`https://wa.me/${SHOWROOM_INFO.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     setDone(true);
   };

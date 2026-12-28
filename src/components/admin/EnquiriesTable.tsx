@@ -16,10 +16,12 @@ export type EnquiryRow = {
 };
 
 const STATUS_LABEL = { NEW: "New", CONTACTED: "Contacted", CLOSED: "Closed" } as const;
+const isWhatsAppRow = (r: EnquiryRow) => Boolean(r.pagePath?.startsWith("whatsapp:"));
+const displayPagePath = (p: string | null) => (p ? p.replace(/^whatsapp:/, "") : null);
 
 export function EnquiriesTable({ initial }: { initial: EnquiryRow[] }) {
   const [rows, setRows] = useState(initial);
-  const [filter, setFilter] = useState<"ALL" | EnquiryRow["status"]>("ALL");
+  const [filter, setFilter] = useState<"ALL" | "WHATSAPP" | EnquiryRow["status"]>("ALL");
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
@@ -35,7 +37,8 @@ export function EnquiriesTable({ initial }: { initial: EnquiryRow[] }) {
   };
 
   const remove = (row: EnquiryRow) => {
-    if (!confirm(`Delete the enquiry from ${row.name}?`)) return;
+    const label = isWhatsAppRow(row) ? `this WhatsApp log (${row.category ?? "WhatsApp"})` : `the enquiry from ${row.name}`;
+    if (!confirm(`Delete ${label}?`)) return;
     startTransition(async () => {
       const result = await deleteEnquiryAction(row.id);
       if (result.ok) setRows((prev) => prev.filter((r) => r.id !== row.id));
@@ -43,7 +46,13 @@ export function EnquiriesTable({ initial }: { initial: EnquiryRow[] }) {
     });
   };
 
-  const visible = filter === "ALL" ? rows : rows.filter((r) => r.status === filter);
+  const waRows = rows.filter(isWhatsAppRow);
+  const visible =
+    filter === "ALL"
+      ? rows
+      : filter === "WHATSAPP"
+        ? waRows
+        : rows.filter((r) => r.status === filter);
   const whatsapp = (phone: string) => {
     const digits = phone.replace(/\D/g, "");
     return `https://wa.me/${digits.length === 10 ? `91${digits}` : digits}`;
@@ -53,61 +62,113 @@ export function EnquiriesTable({ initial }: { initial: EnquiryRow[] }) {
     <>
       {error && <p className="adm-alert adm-alert--error">{error}</p>}
       <div className="adm-tabs" role="tablist">
-        {(["ALL", "NEW", "CONTACTED", "CLOSED"] as const).map((f) => (
-          <button key={f} type="button" role="tab" aria-selected={filter === f} className={filter === f ? "is-active" : ""} onClick={() => setFilter(f)}>
-            {f === "ALL" ? "All" : STATUS_LABEL[f]} ({f === "ALL" ? rows.length : rows.filter((r) => r.status === f).length})
-          </button>
-        ))}
+        {(["ALL", "WHATSAPP", "NEW", "CONTACTED", "CLOSED"] as const).map((f) => {
+          const count =
+            f === "ALL"
+              ? rows.length
+              : f === "WHATSAPP"
+                ? waRows.length
+                : rows.filter((r) => r.status === f).length;
+          const label =
+            f === "ALL" ? "All" : f === "WHATSAPP" ? "WhatsApp" : STATUS_LABEL[f];
+          return (
+            <button key={f} type="button" role="tab" aria-selected={filter === f} className={filter === f ? "is-active" : ""} onClick={() => setFilter(f)}>
+              {label} ({count})
+            </button>
+          );
+        })}
       </div>
 
       {visible.length === 0 ? (
-        <p className="adm-muted">No enquiries here yet. They appear when visitors submit the inquiry form on the website.</p>
+        <p className="adm-muted">
+          {filter === "WHATSAPP"
+            ? "No WhatsApp submissions yet. Any click on Inquiry / WhatsApp buttons, Cart Inquiry List, Wishlist, or Newsletter will appear here."
+            : "No enquiries here yet. They appear when visitors submit the inquiry form on the website."}
+        </p>
       ) : (
         <div className="adm-table-wrap">
           <table className="adm-table">
             <thead>
               <tr>
                 <th>Received</th>
-                <th>Customer</th>
-                <th>Looking for</th>
-                <th>Requirement</th>
+                <th>{filter === "WHATSAPP" ? "Source / Page" : "Customer"}</th>
+                <th>{filter === "WHATSAPP" ? "Channel" : "Looking for"}</th>
+                <th>{filter === "WHATSAPP" ? "WhatsApp Message" : "Requirement"}</th>
                 <th>Status</th>
                 <th aria-label="Actions" />
               </tr>
             </thead>
             <tbody>
-              {visible.map((r) => (
-                <tr key={r.id} className={r.status === "NEW" ? "is-new" : ""}>
-                  <td>{new Date(r.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</td>
-                  <td>
-                    <strong>{r.name}</strong>
-                    <br />
-                    <a href={whatsapp(r.phone)} target="_blank" rel="noreferrer">
-                      {r.phone}
-                    </a>
-                  </td>
-                  <td>{r.category ?? "—"}</td>
-                  <td className="adm-wrap">{r.requirement || "—"}</td>
-                  <td>
-                    <select
-                      aria-label={`Status of ${r.name}'s enquiry`}
-                      value={r.status}
-                      onChange={(e) => setStatus(r, e.target.value as EnquiryRow["status"])}
-                    >
-                      {Object.entries(STATUS_LABEL).map(([k, v]) => (
-                        <option key={k} value={k}>
-                          {v}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td>
-                    <button type="button" className="adm-btn adm-btn--small adm-btn--danger" onClick={() => remove(r)}>
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {visible.map((r) => {
+                const isWA = isWhatsAppRow(r);
+                const page = displayPagePath(r.pagePath);
+                const hasPhone = r.phone && r.phone.replace(/\D/g, "").length >= 7;
+                return (
+                  <tr key={r.id} className={r.status === "NEW" ? "is-new" : ""}>
+                    <td>{new Date(r.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</td>
+                    <td>
+                      {isWA ? (
+                        <>
+                          <span
+                            className="adm-pill"
+                            style={{ background: "#e7f6ee", color: "#157343", marginBottom: "0.2rem", display: "inline-block" }}
+                          >
+                            WhatsApp
+                          </span>
+                          <br />
+                          <strong>{r.category ?? "WhatsApp"}</strong>
+                          {page && (
+                            <>
+                              <br />
+                              <small className="adm-muted">{page}</small>
+                            </>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          <strong>{r.name}</strong>
+                          <br />
+                          {hasPhone ? (
+                            <a href={whatsapp(r.phone)} target="_blank" rel="noreferrer">
+                              {r.phone}
+                            </a>
+                          ) : (
+                            <span className="adm-muted">{r.phone}</span>
+                          )}
+                        </>
+                      )}
+                    </td>
+                    <td>
+                      {isWA ? (
+                        <span className="adm-muted">Sent to WhatsApp</span>
+                      ) : (
+                        (r.category ?? "—")
+                      )}
+                    </td>
+                    <td className="adm-wrap" style={{ whiteSpace: "pre-line", maxWidth: "420px" }}>
+                      {r.requirement || "—"}
+                    </td>
+                    <td>
+                      <select
+                        aria-label={`Status of ${r.name}'s enquiry`}
+                        value={r.status}
+                        onChange={(e) => setStatus(r, e.target.value as EnquiryRow["status"])}
+                      >
+                        {Object.entries(STATUS_LABEL).map(([k, v]) => (
+                          <option key={k} value={k}>
+                            {v}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td>
+                      <button type="button" className="adm-btn adm-btn--small adm-btn--danger" onClick={() => remove(r)}>
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

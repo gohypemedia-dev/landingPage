@@ -15,7 +15,9 @@ export default async function EnquiriesPage() {
       <header className="adm-page-head">
         <div>
           <h1>Enquiries</h1>
-          <p className="adm-muted">Submitted from the website’s inquiry form. Tap a phone number to reply on WhatsApp.</p>
+          <p className="adm-muted">
+            Inquiry form submissions and WhatsApp messages sent from the website. Tap a phone number to reply on WhatsApp.
+          </p>
         </div>
       </header>
       <EnquiriesTable initial={rows} />

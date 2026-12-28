@@ -10,13 +10,7 @@ export const ADMIN_ENQUIRIES_TAG = "admin-enquiries";
 export const ADMIN_MEDIA_TAG = "admin-media";
 
 export async function getNewEnquiriesCount(): Promise<number> {
-  "use cache";
-  cacheTag(ADMIN_ENQUIRIES_TAG);
-  if (!isDatabaseConfigured()) {
-    cacheLife("minutes");
-    return 0;
-  }
-  cacheLife("max");
+  if (!isDatabaseConfigured()) return 0;
   return getPrisma().enquiry.count({ where: { status: "NEW" } });
 }
 
@@ -32,13 +26,7 @@ export async function getMediaAssetCount(): Promise<number> {
 }
 
 export async function getEnquiriesForAdmin() {
-  "use cache";
-  cacheTag(ADMIN_ENQUIRIES_TAG);
-  if (!isDatabaseConfigured()) {
-    cacheLife("minutes");
-    return [];
-  }
-  cacheLife("max");
+  if (!isDatabaseConfigured()) return [];
   const rows = await getPrisma().enquiry.findMany({
     orderBy: { createdAt: "desc" },
     take: 250,

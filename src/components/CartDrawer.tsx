@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CartItem, CurrencyCode } from "@/types";
 import { CURRENCIES, SHOWROOM_INFO, formatPriceINR, formatPriceWithCurrency, formatNumberDeterministic } from "@/data/products";
+import { logWhatsAppSubmission } from "@/lib/whatsapp-log";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -49,6 +50,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       )
       .join("\n");
     const msg = `Hello Mallikarjuna Furniture World Kurnool,\nI would like to enquire about these pieces:\n\n${list}\n\nTotal: ${money(total)}\n\nPlease confirm availability and delivery.`;
+    logWhatsAppSubmission({ source: "Cart Inquiry List", message: msg });
     window.open(`https://wa.me/${SHOWROOM_INFO.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
   };
 
