@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 
 import { deleteEnquiryAction, updateEnquiryStatusAction } from "@/app/admin/actions";
+import { getEnquiryRefId } from "@/lib/enquiry-ref";
 
 export type EnquiryRow = {
   id: string;
@@ -59,7 +60,8 @@ function parseWhatsAppMessage(raw: string | null, byId: Map<string, EnquiryProdu
   const items: ParsedWAItem[] = [];
   let total: string | null = null;
 
-  const totalMatch = text.match(/(?:Estimated Total|Total):\s*\*?([^\n]+)/i);
+  // Match only a standalone "Estimated Total:" or "Total:" line (never "Subtotal:" inside an item)
+  const totalMatch = text.match(/^\*?(?:Estimated Total|Total):\*?\s*\*?([^\n]+)/im);
   if (totalMatch) total = cleanMd(totalMatch[1]);
 
   // 1. New multi-item numbered format: "*1. Name*\n• Finish: ...\n• Qty: ...\n• Link: .../product/<id>"
@@ -175,9 +177,23 @@ export function EnquiriesTable({
 }) {
   const [rows, setRows] = useState(initial);
   const [filter, setFilter] = useState<"ALL" | "WHATSAPP" | EnquiryRow["status"]>("ALL");
+  const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [copiedRef, setCopiedRef] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+
+  const refOf = (r: EnquiryRow) => getEnquiryRefId(r.id, r.createdAt, isWhatsAppRow(r));
+
+  const copyRef = async (ref: string) => {
+    try {
+      await navigator.clipboard.writeText(ref);
+      setCopiedRef(ref);
+      setTimeout(() => setCopiedRef((cur) => (cur === ref ? null : cur)), 1600);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  };
 
   const productById = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const selectedRow = useMemo(() => rows.find((r) => r.id === selectedId) ?? null, [rows, selectedId]);
@@ -217,12 +233,26 @@ export function EnquiriesTable({
   };
 
   const waRows = rows.filter(isWhatsAppRow);
-  const visible =
-    filter === "ALL"
-      ? rows
-      : filter === "WHATSAPP"
-        ? waRows
-        : rows.filter((r) => r.status === filter);
+  const visible = useMemo(() => {
+    const byTab =
+      filter === "ALL"
+        ? rows
+        : filter === "WHATSAPP"
+          ? waRows
+          : rows.filter((r) => r.status === filter);
+    const q = query.trim().toLowerCase();
+    if (!q) return byTab;
+    return byTab.filter((r) => {
+      const ref = refOf(r).toLowerCase();
+      return (
+        ref.includes(q) ||
+        r.name.toLowerCase().includes(q) ||
+        r.phone.toLowerCase().includes(q) ||
+        (r.category ?? "").toLowerCase().includes(q) ||
+        (r.requirement ?? "").toLowerCase().includes(q)
+      );
+    });
+  }, [rows, waRows, filter, query]);
   const whatsapp = (phone: string) => {
     const digits = phone.replace(/\D/g, "");
     return `https://wa.me/${digits.length === 10 ? `91${digits}` : digits}`;
@@ -236,22 +266,40 @@ export function EnquiriesTable({
   return (
     <>
       {error && <p className="adm-alert adm-alert--error">{error}</p>}
-      <div className="adm-tabs" role="tablist">
-        {(["ALL", "WHATSAPP", "NEW", "CONTACTED", "CLOSED"] as const).map((f) => {
-          const count =
-            f === "ALL"
-              ? rows.length
-              : f === "WHATSAPP"
-                ? waRows.length
-                : rows.filter((r) => r.status === f).length;
-          const label =
-            f === "ALL" ? "All" : f === "WHATSAPP" ? "WhatsApp" : STATUS_LABEL[f];
-          return (
-            <button key={f} type="button" role="tab" aria-selected={filter === f} className={filter === f ? "is-active" : ""} onClick={() => setFilter(f)}>
-              {label} ({count})
-            </button>
-          );
-        })}
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.75rem", marginBottom: "0.85rem" }}>
+        <div className="adm-tabs" role="tablist" style={{ marginBottom: 0 }}>
+          {(["ALL", "WHATSAPP", "NEW", "CONTACTED", "CLOSED"] as const).map((f) => {
+            const count =
+              f === "ALL"
+                ? rows.length
+                : f === "WHATSAPP"
+                  ? waRows.length
+                  : rows.filter((r) => r.status === f).length;
+            const label =
+              f === "ALL" ? "All" : f === "WHATSAPP" ? "WhatsApp" : STATUS_LABEL[f];
+            return (
+              <button key={f} type="button" role="tab" aria-selected={filter === f} className={filter === f ? "is-active" : ""} onClick={() => setFilter(f)}>
+                {label} ({count})
+              </button>
+            );
+          })}
+        </div>
+
+        <input
+          type="search"
+          placeholder="Search Ref ID, name, phone or product…"
+          aria-label="Search enquiries"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          style={{
+            minWidth: "250px",
+            padding: "0.45rem 0.75rem",
+            borderRadius: "8px",
+            border: "1px solid var(--adm-border-strong)",
+            background: "#fff",
+            fontSize: "0.84rem",
+          }}
+        />
       </div>
 
       {visible.length === 0 ? (
@@ -265,6 +313,7 @@ export function EnquiriesTable({
           <table className="adm-table">
             <thead>
               <tr>
+                <th>Ref ID</th>
                 <th>Received</th>
                 <th>{filter === "WHATSAPP" ? "Source" : "Customer"}</th>
                 <th>Summary</th>
@@ -275,12 +324,30 @@ export function EnquiriesTable({
             <tbody>
               {visible.map((r) => {
                 const isWA = isWhatsAppRow(r);
+                const refId = refOf(r);
                 const hasPhone = r.phone && r.phone.replace(/\D/g, "").length >= 7;
                 const parsed = isWA ? parseWhatsAppMessage(r.requirement, productById, products) : null;
                 const firstItem = parsed?.items[0];
                 const extraCount = parsed && parsed.items.length > 1 ? parsed.items.length - 1 : 0;
                 return (
                   <tr key={r.id} className={r.status === "NEW" ? "is-new" : ""}>
+                    <td style={{ whiteSpace: "nowrap" }}>
+                      <code
+                        title="System-generated reference ID (read-only)"
+                        style={{
+                          fontSize: "0.75rem",
+                          fontWeight: 700,
+                          letterSpacing: "0.03em",
+                          color: "var(--adm-navy)",
+                          background: "#f2efe9",
+                          padding: "0.2rem 0.45rem",
+                          borderRadius: "6px",
+                          userSelect: "all",
+                        }}
+                      >
+                        {refId}
+                      </code>
+                    </td>
                     <td style={{ whiteSpace: "nowrap" }}>
                       {new Date(r.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
                     </td>
@@ -440,7 +507,33 @@ export function EnquiriesTable({
                     {isWhatsAppRow(selectedRow) ? (selectedRow.category ?? "WhatsApp Inquiry") : selectedRow.name}
                   </h2>
                 </div>
-                <small className="adm-muted">
+                <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", marginTop: "0.4rem", flexWrap: "wrap" }}>
+                  <code
+                    title="System-generated reference ID (cannot be edited)"
+                    style={{
+                      fontSize: "0.78rem",
+                      fontWeight: 700,
+                      letterSpacing: "0.04em",
+                      color: "var(--adm-navy)",
+                      background: "#f2efe9",
+                      padding: "0.2rem 0.55rem",
+                      borderRadius: "6px",
+                      border: "1px solid var(--adm-border)",
+                      userSelect: "all",
+                    }}
+                  >
+                    Ref: {refOf(selectedRow)}
+                  </code>
+                  <button
+                    type="button"
+                    className="adm-btn adm-btn--small adm-btn--ghost"
+                    style={{ padding: "0.15rem 0.5rem", fontSize: "0.74rem" }}
+                    onClick={() => copyRef(refOf(selectedRow))}
+                  >
+                    {copiedRef === refOf(selectedRow) ? "Copied ✓" : "Copy ID"}
+                  </button>
+                </div>
+                <small className="adm-muted" style={{ display: "block", marginTop: "0.3rem" }}>
                   Received {new Date(selectedRow.createdAt).toLocaleString("en-IN", { dateStyle: "full", timeStyle: "short" })}
                   {displayPagePath(selectedRow.pagePath) ? ` · Page: ${displayPagePath(selectedRow.pagePath)}` : ""}
                 </small>
