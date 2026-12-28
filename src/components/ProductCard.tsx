@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { CurrencyCode, Product, ProductFinish } from "@/types";
-import { formatPriceINR, formatPriceWithCurrency, getWhatsAppEnquiryUrl } from "@/data/products";
+import { formatPriceINR, formatPriceWithCurrency, getProductUrl, getWhatsAppEnquiryUrl } from "@/data/products";
 import { PriceDiscount } from "@/components/PriceDiscount";
 
 interface ProductCardProps {
@@ -33,7 +33,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     product.name,
     product.configurations ? product.configurations[0] : undefined,
     selectedFinish.name,
-    product.priceINR ? formatPriceINR(product.priceINR) : "Price guidance"
+    product.priceINR ? formatPriceINR(product.priceINR) : "Price guidance",
+    getProductUrl(product.id),
   );
 
   return (

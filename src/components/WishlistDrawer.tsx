@@ -4,7 +4,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { CurrencyCode, Product } from "@/types";
-import { formatPriceWithCurrency, SHOWROOM_INFO } from "@/data/products";
+import { formatPriceWithCurrency, SHOWROOM_INFO, getProductUrl } from "@/data/products";
 import { useCatalog } from "@/lib/catalog/context";
 import { logWhatsAppSubmission } from "@/lib/whatsapp-log";
 
@@ -43,9 +43,23 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
 
   const enquireAll = () =>
     openWhatsApp(
-      `Hello ${SHOWROOM_INFO.brandName},\nI'd like details on these pieces:\n\n${products
-        .map((p, i) => `${i + 1}. ${p.name} (${price(p)})`)
-        .join("\n")}\n\nPlease share availability and prices.`
+      [
+        `*${SHOWROOM_INFO.brandName} — Shortlist Inquiry*`,
+        ``,
+        `Hello team, I would like details on these shortlisted piece${products.length === 1 ? "" : "s"}:`,
+        ``,
+        products
+          .map((p, i) =>
+            [
+              `*${i + 1}. ${p.name}*`,
+              `• Price: ${p.priceOnEnquiry ? "Price on enquiry" : price(p)}`,
+              `• Link: ${getProductUrl(p.id, true)}`,
+            ].join("\n"),
+          )
+          .join("\n\n"),
+        ``,
+        `Please share availability, best offer and delivery details.`,
+      ].join("\n"),
     );
 
   return (
@@ -89,7 +103,21 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                       <button
                         type="button"
                         className="card-action card-action--wa"
-                        onClick={() => openWhatsApp(`Hello ${SHOWROOM_INFO.brandName},\nI'm interested in: ${p.name} (${price(p)}).\nPlease share availability.`)}
+                        onClick={() =>
+                          openWhatsApp(
+                            [
+                              `*${SHOWROOM_INFO.brandName} — Product Inquiry*`,
+                              ``,
+                              `Hello team, I am interested in this product:`,
+                              ``,
+                              `• *Product:* ${p.name}`,
+                              `• *Price:* ${p.priceOnEnquiry ? "Price on enquiry" : price(p)}`,
+                              `• *Link:* ${getProductUrl(p.id, true)}`,
+                              ``,
+                              `Please share availability, best offer and delivery details.`,
+                            ].join("\n"),
+                          )
+                        }
                       >
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                           <path d={WA_ICON} />

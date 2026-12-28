@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { CurrencyCode, Product } from "@/types";
-import { CATEGORIES_LIST, REVIEWS, formatPriceINR, formatPriceWithCurrency, getWhatsAppEnquiryUrl } from "@/data/products";
+import { CATEGORIES_LIST, REVIEWS, formatPriceINR, formatPriceWithCurrency, getProductUrl, getWhatsAppEnquiryUrl } from "@/data/products";
 import { ShopShell } from "@/components/shop/ShopShell";
 import { useCatalog } from "@/lib/catalog/context";
 import { TRUST_BADGES } from "@/components/DealBanner";
@@ -223,7 +223,8 @@ const ProductDetailBody: React.FC<{
     `${product.name} × ${qty}`,
     config,
     finish.name,
-    product.priceOnEnquiry ? undefined : price
+    product.priceOnEnquiry ? undefined : price,
+    getProductUrl(product.id),
   );
 
   // Clean product URL (no hash / query) for sharing

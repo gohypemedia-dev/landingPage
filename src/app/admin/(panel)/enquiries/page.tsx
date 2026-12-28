@@ -1,14 +1,26 @@
 import type { Metadata } from "next";
 
-import { EnquiriesTable } from "@/components/admin/EnquiriesTable";
+import { EnquiriesTable, type EnquiryProductRef } from "@/components/admin/EnquiriesTable";
 import { getEnquiriesForAdmin } from "@/lib/server/admin-stats";
+import { getCatalogForAdmin } from "@/lib/server/catalog";
 import { requireAdmin } from "@/lib/server/session";
 
 export const metadata: Metadata = { title: "Enquiries" };
 
 export default async function EnquiriesPage() {
   // Checked here, not only in the layout: layouts do not re-run on navigation, so each page guards its own data.
-  const [, rows] = await Promise.all([requireAdmin(), getEnquiriesForAdmin()]);
+  const [, rows, { catalog }] = await Promise.all([
+    requireAdmin(),
+    getEnquiriesForAdmin(),
+    getCatalogForAdmin(),
+  ]);
+
+  const products: EnquiryProductRef[] = catalog.products.map((p) => ({
+    id: p.id,
+    name: p.name,
+    image: p.primaryImage,
+    priceINR: p.priceINR ?? 0,
+  }));
 
   return (
     <>
@@ -20,7 +32,7 @@ export default async function EnquiriesPage() {
           </p>
         </div>
       </header>
-      <EnquiriesTable initial={rows} />
+      <EnquiriesTable initial={rows} products={products} />
     </>
   );
 }

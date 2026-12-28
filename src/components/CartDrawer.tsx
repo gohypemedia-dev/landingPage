@@ -4,7 +4,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { CartItem, CurrencyCode } from "@/types";
-import { CURRENCIES, SHOWROOM_INFO, formatPriceINR, formatPriceWithCurrency, formatNumberDeterministic } from "@/data/products";
+import { CURRENCIES, SHOWROOM_INFO, formatPriceINR, formatPriceWithCurrency, formatNumberDeterministic, getProductUrl } from "@/data/products";
 import { logWhatsAppSubmission } from "@/lib/whatsapp-log";
 
 interface CartDrawerProps {
@@ -40,16 +40,33 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   const sendEnquiry = () => {
     const list = items
-      .map(
-        (it, i) =>
-          `${i + 1}. ${it.product.name} (${it.finish.name}) x ${it.quantity} = ${formatPriceWithCurrency(
-            it.product.priceUSD * it.quantity,
-            currency,
-            (it.product.priceINR || Math.round(it.product.priceUSD * 83.5)) * it.quantity
-          )}`
-      )
-      .join("\n");
-    const msg = `Hello Mallikarjuna Furniture World Kurnool,\nI would like to enquire about these pieces:\n\n${list}\n\nTotal: ${money(total)}\n\nPlease confirm availability and delivery.`;
+      .map((it, i) => {
+        const linePrice = formatPriceWithCurrency(
+          it.product.priceUSD * it.quantity,
+          currency,
+          (it.product.priceINR || Math.round(it.product.priceUSD * 83.5)) * it.quantity
+        );
+        const link = getProductUrl(it.product.id, true);
+        return [
+          `*${i + 1}. ${it.product.name}*`,
+          `• Finish: ${it.finish.name}`,
+          `• Qty: ${it.quantity} | Subtotal: ${it.product.priceOnEnquiry ? "Price on enquiry" : linePrice}`,
+          `• Link: ${link}`,
+        ].join("\n");
+      })
+      .join("\n\n");
+    const msg = [
+      `*${SHOWROOM_INFO.brandName} — Inquiry List*`,
+      ``,
+      `Hello team, I would like to enquire about the following item${items.length === 1 ? "" : "s"}:`,
+      ``,
+      list,
+      ``,
+      `--------------------------------`,
+      `*Estimated Total:* ${money(total)}`,
+      ``,
+      `Please confirm availability, best offer and delivery details.`,
+    ].join("\n");
     logWhatsAppSubmission({ source: "Cart Inquiry List", message: msg });
     window.open(`https://wa.me/${SHOWROOM_INFO.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
   };

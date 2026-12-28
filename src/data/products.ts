@@ -89,17 +89,28 @@ export const getProductDiscount = (product: {
 export const formatCompareAtPrice = (compareAtINR: number, currency: CurrencyCode): string =>
   formatPriceWithCurrency(Math.round(compareAtINR / 83.5), currency, compareAtINR);
 
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://landing-page-pied-alpha-86.vercel.app").replace(/\/$/, "");
+
+export const getProductUrl = (productId: string, useBrowserOrigin = false): string => {
+  const origin = useBrowserOrigin && typeof window !== "undefined" ? window.location.origin : SITE_URL;
+  return `${origin}/product/${productId}`;
+};
+
 export const getWhatsAppEnquiryUrl = (
   productName: string,
   config?: string,
   color?: string,
-  budget?: string
+  budget?: string,
+  productUrl?: string,
 ): string => {
-  let msg = `Hello Mallikarjuna Furniture World,\nI am interested in this product:\nProduct: ${productName}`;
-  if (config) msg += `\nConfiguration: ${config}`;
-  if (color) msg += `\nPreferred colour: ${color}`;
-  if (budget) msg += `\nBudget: ${budget}`;
-  msg += `\nPlease share the price, availability and showroom details.`;
+  let msg = `*Mallikarjuna Furniture World — Inquiry*\n\n`;
+  msg += `Hello team, I am interested in this product:\n\n`;
+  msg += `• *Product:* ${productName}`;
+  if (config) msg += `\n• *Size / Config:* ${config}`;
+  if (color) msg += `\n• *Finish / Colour:* ${color}`;
+  if (budget) msg += `\n• *Price:* ${budget}`;
+  if (productUrl) msg += `\n• *Link:* ${productUrl}`;
+  msg += `\n\nPlease share availability, best offer and delivery details.`;
   return `https://wa.me/${SHOWROOM_INFO.whatsappNumber}?text=${encodeURIComponent(msg)}`;
 };
 
@@ -109,7 +120,7 @@ export const getProductPDPWhatsAppUrl = (
   color?: string,
   budgetRange?: string
 ): string => {
-  return getWhatsAppEnquiryUrl(product.name, configuration, color, budgetRange);
+  return getWhatsAppEnquiryUrl(product.name, configuration, color, budgetRange, getProductUrl(product.id));
 };
 
 export const getShowroomBookingWhatsAppUrl = (

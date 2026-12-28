@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { CurrencyCode, Product, ProductFinish } from "@/types";
-import { formatPriceWithCurrency, getWhatsAppEnquiryUrl } from "@/data/products";
+import { formatPriceWithCurrency, getProductUrl, getWhatsAppEnquiryUrl } from "@/data/products";
 import { useCatalog } from "@/lib/catalog/context";
 import { collectionProducts, findCollection } from "@/lib/catalog/queries";
 import { collectionHref } from "@/lib/catalog/schema";
@@ -339,7 +339,7 @@ export const AudoCardItem: React.FC<{
             {/* Actions: WhatsApp on the left, add to inquiry list on the right */}
             <div className="card-actions" style={{ marginTop: "auto", paddingTop: "4px" }} onClick={(e) => e.stopPropagation()}>
               <a
-                href={getWhatsAppEnquiryUrl(product.name, undefined, selectedFinish.name, formattedPrice)}
+                href={getWhatsAppEnquiryUrl(product.name, undefined, selectedFinish.name, formattedPrice, getProductUrl(product.id))}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="card-action card-action--wa"
