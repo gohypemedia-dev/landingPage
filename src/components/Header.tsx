@@ -118,7 +118,7 @@ export const Header: React.FC<HeaderProps> = ({
             items: internationalItems,
             href: internationalItems.length ? undefined : international.href,
             landingHref: international.href as string | undefined,
-            image: "/images/nav-earth-globe.jpg",
+            image: "/images/nav-earth-globe.png",
           },
         ]
       : []),
@@ -371,55 +371,49 @@ export const Header: React.FC<HeaderProps> = ({
                   </Link>
                 ) : (
                   <div key={menu.key} className={`mnav-group${mobileOpen === menu.key ? " is-open" : ""}`}>
-                    {menu.landingHref ? (
-                      <div className={`mnav-row${isActive(menu) ? " is-current" : ""}`}>
-                        <Link
-                          href={menu.landingHref}
-                          onClick={closeMobileMenu}
-                          style={{ display: "flex", alignItems: "center", gap: "12px", flex: 1, minWidth: 0, textDecoration: "none", color: "inherit" }}
-                        >
-                          <span
-                            className="mnav-row-img"
-                            style={menu.key === "international" ? { background: "transparent" } : undefined}
-                          >
-                            {menu.key === "international" ? (
-                              <Image src="/images/nav-earth-icon.png" alt="" fill sizes="48px" style={{ objectFit: "contain", mixBlendMode: "multiply", transform: "scale(1.28)" }} />
-                            ) : (
-                              <Image src={menu.image} alt="" fill sizes="40px" style={{ objectFit: "cover" }} />
-                            )}
-                          </span>
-                          <span className="mnav-row-label">{menu.label}</span>
-                        </Link>
-                        <button
-                          type="button"
-                          aria-label={`Toggle ${menu.label} menu`}
-                          aria-expanded={mobileOpen === menu.key}
-                          onClick={() => setMobileOpen((k) => (k === menu.key ? null : menu.key))}
-                          style={{ background: "none", border: "none", padding: "6px 4px", display: "inline-flex", alignItems: "center", cursor: "pointer", color: "inherit" }}
-                        >
-                          <svg className="mnav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                            <path d="M6 9l6 6 6-6" />
-                          </svg>
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        className={`mnav-row${isActive(menu) ? " is-current" : ""}`}
-                        aria-expanded={mobileOpen === menu.key}
-                        onClick={() => setMobileOpen((k) => (k === menu.key ? null : menu.key))}
+                    <button
+                      type="button"
+                      className={`mnav-row${isActive(menu) ? " is-current" : ""}`}
+                      aria-expanded={mobileOpen === menu.key}
+                      onClick={() => setMobileOpen((k) => (k === menu.key ? null : menu.key))}
+                    >
+                      <span
+                        className="mnav-row-img"
+                        style={menu.key === "international" ? { background: "transparent", boxShadow: "none" } : undefined}
                       >
-                        <span className="mnav-row-img">
-                          <Image src={menu.image} alt="" fill sizes="40px" style={{ objectFit: "cover" }} />
-                        </span>
-                        <span className="mnav-row-label">{menu.label}</span>
-                        <svg className="mnav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                          <path d="M6 9l6 6 6-6" />
-                        </svg>
-                      </button>
-                    )}
+                        <Image
+                          src={menu.image}
+                          alt=""
+                          fill
+                          sizes="40px"
+                          style={{ objectFit: menu.key === "international" ? "contain" : "cover" }}
+                        />
+                      </span>
+                      <span className="mnav-row-label">{menu.label}</span>
+                      <svg className="mnav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                        <path d="M6 9l6 6 6-6" />
+                      </svg>
+                    </button>
                     <div className="mnav-sub">
                       <div className="mnav-sub-inner">
+                        {menu.landingHref && !menu.items.some((i) => i.href === menu.landingHref) && (
+                          <Link key={menu.landingHref} href={menu.landingHref} onClick={closeMobileMenu} className="mnav-subitem">
+                            <span
+                              className="mnav-subimg"
+                              style={menu.key === "international" ? { background: "transparent", boxShadow: "none" } : undefined}
+                            >
+                              <Image
+                                src={menu.image}
+                                alt=""
+                                fill
+                                sizes="44px"
+                                style={{ objectFit: menu.key === "international" ? "contain" : "cover" }}
+                              />
+                            </span>
+                            <span className="mnav-sublabel">All {menu.label}</span>
+                            <small>View all</small>
+                          </Link>
+                        )}
                         {menu.items.map((item) => (
                           <Link key={item.href} href={item.href} onClick={closeMobileMenu} className="mnav-subitem">
                             <span className="mnav-subimg">
