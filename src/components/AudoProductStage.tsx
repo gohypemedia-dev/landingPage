@@ -431,7 +431,7 @@ export const AudoProductStage: React.FC<AudoProductStageProps> = ({
     const id = setTimeout(() => {
       if (hovering.current || Date.now() - lastTouch.current < 5000) setTick((t) => t + 1); // hovered or recently touched: wait
       else setIndex(clamped >= maxIndex ? 0 : clamped + 1);
-    }, autoPlayIntervalMs ?? (VISIBLE === 1 ? 3500 : 1500)); // phones keep a gentler pace; laptops/desktops move every 1.5s
+    }, autoPlayIntervalMs ?? 1500); // phones, laptops and desktops all move every 1.5s
     return () => clearTimeout(id);
   }, [autoPlay, inView, clamped, maxIndex, tick, VISIBLE, autoPlayIntervalMs]);
 
