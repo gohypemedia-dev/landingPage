@@ -306,8 +306,22 @@ const AtmosphereBanner: React.FC<{
 
 type CatalogCategory = ReturnType<typeof useCatalog>["categories"][number];
 
-// Banner title word → room, for saved banners that have neither a category nor a matching link.
+// Banner title word → room & fallback link, for saved banners that have neither a category nor a matching link.
 const TITLE_ROOMS: Record<string, string> = { living: "living", bedroom: "bedroom", dining: "dining", office: "study", study: "study" };
+const TITLE_HREFS: Record<string, string> = {
+  living: "/living",
+  bedroom: "/bedroom",
+  office: "/category/study-office",
+  study: "/category/study-office",
+  dining: "/dining-tables-kurnool",
+};
+
+const bannerHref = (b: { href: string; title: string }): string => {
+  const trimmed = b.href?.trim();
+  if (trimmed) return trimmed;
+  const key = b.title.toLowerCase().replace(/[^a-z]/g, "");
+  return TITLE_HREFS[key] ?? "/new-arrivals";
+};
 
 /**
  * The shop categories a banner's products come from: the category set on the banner,
@@ -349,7 +363,7 @@ export const AtmosphereShowcase: React.FC<AtmosphereShowcaseProps> = ({ currency
     index: String(i + 1).padStart(2, "0"),
     title: b.title,
     desc: b.description,
-    href: b.href,
+    href: bannerHref(b),
     linkText: b.linkText,
     image:
       i === 1 && b.image.src === "/images/bedroom-space.jpg"

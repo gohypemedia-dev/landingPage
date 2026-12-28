@@ -39,17 +39,28 @@ export const SmoothScroll: React.FC = () => {
     };
   }, []);
 
-  // Re-measure scroll height when navigating between pages (e.g. to /furniture-showroom-kurnool)
-  // and jump to the top when opening a product details page.
+  // Scroll to the top on every route change (unless a #hash anchor is present)
+  // and re-measure Lenis scroll height so the new page starts cleanly at y = 0.
+  const prevPathnameRef = useRef<string | null>(null);
   useEffect(() => {
-    const id = requestAnimationFrame(() => {
-      if (pathname?.startsWith("/product/") && !window.location.hash) {
-        lenisRef.current?.scrollTo(0, { immediate: true });
-        window.scrollTo(0, 0);
-      }
+    const isRouteChange = prevPathnameRef.current !== null && prevPathnameRef.current !== pathname;
+    prevPathnameRef.current = pathname;
+
+    const resetTop = () => {
+      if (window.location.hash) return;
+      lenisRef.current?.scrollTo(0, { immediate: true, force: true });
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    };
+
+    if (isRouteChange) resetTop();
+
+    const raf1 = requestAnimationFrame(() => {
+      if (isRouteChange) resetTop();
       lenisRef.current?.resize();
     });
-    return () => cancelAnimationFrame(id);
+    return () => cancelAnimationFrame(raf1);
   }, [pathname]);
 
   return null;

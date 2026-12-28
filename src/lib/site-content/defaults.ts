@@ -165,7 +165,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       {
         title: "Living.",
         description: "Handcrafted modular seating, German motorized recliners, and curved statement loungers.",
-        href: "/sofas-kurnool",
+        href: "/living",
         linkText: "Shop Living",
         image: { src: "/images/banner-living.jpg", alt: "Living Atmosphere Mallikarjuna Furniture World" },
         objectPosition: "center top",
@@ -183,7 +183,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       {
         title: "Bedroom.",
         description: "Solid Burma teakwood king cots with German gas-lift hydraulic storage and custom headboards.",
-        href: "/beds-cots-kurnool",
+        href: "/bedroom",
         linkText: "Shop Bedroom",
         image: { src: "/images/bedroom-banner-light.jpg", alt: "Bedroom Atmosphere Mallikarjuna Furniture World" },
         objectPosition: "center center",
