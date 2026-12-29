@@ -1,5 +1,47 @@
 "use client";
 
+import { MAX_IMAGE_BYTES } from "@/lib/media";
+
+async function decodeImage(file: File): Promise<{
+  source: CanvasImageSource;
+  width: number;
+  height: number;
+  cleanup: () => void;
+} | null> {
+  if (typeof createImageBitmap === "function") {
+    const bitmap = await createImageBitmap(file).catch(() => null);
+    if (bitmap && bitmap.width && bitmap.height) {
+      return {
+        source: bitmap,
+        width: bitmap.width,
+        height: bitmap.height,
+        cleanup: () => bitmap.close(),
+      };
+    }
+  }
+
+  const url = URL.createObjectURL(file);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () =>
+      resolve({
+        source: img,
+        width: img.naturalWidth,
+        height: img.naturalHeight,
+        cleanup: () => URL.revokeObjectURL(url),
+      });
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(null);
+    };
+    img.src = url;
+  });
+}
+
+function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number) {
+  return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
+}
+
 /**
  * Stamps light, widely spaced diagonal "MALLIKARJUNA / FURNITURE WORLD" watermarks
  * directly into an image file using HTML canvas before uploading it to storage.
@@ -8,26 +50,21 @@
 export async function applyImageWatermark(file: File): Promise<File> {
   if (!file.type.startsWith("image/")) return file;
 
-  const bitmap = await createImageBitmap(file).catch(() => null);
-  if (!bitmap) return file;
+  const decoded = await decodeImage(file);
+  if (!decoded) return file;
 
-  const { width, height } = bitmap;
-  if (!width || !height) {
-    bitmap.close();
-    return file;
-  }
-
+  const { source, width, height, cleanup } = decoded;
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) {
-    bitmap.close();
+    cleanup();
     return file;
   }
 
-  ctx.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close();
+  ctx.drawImage(source, 0, 0, width, height);
+  cleanup();
 
   const shortSide = Math.min(width, height);
   const tileW = Math.round(Math.max(280, shortSide * 0.52));
@@ -66,15 +103,17 @@ export async function applyImageWatermark(file: File): Promise<File> {
     }
   }
 
-  const outType =
+  let outType =
     file.type === "image/png" || file.type === "image/webp" || file.type === "image/jpeg"
       ? file.type
       : "image/jpeg";
-  const quality = outType === "image/png" ? undefined : 0.92;
+  let blob = await canvasToBlob(canvas, outType, outType === "image/png" ? undefined : 0.92);
 
-  const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, outType, quality),
-  );
+  // If PNG re-encoding pushed the file past the 10 MB upload cap, switch to JPEG
+  if (blob && blob.size > MAX_IMAGE_BYTES) {
+    outType = "image/jpeg";
+    blob = await canvasToBlob(canvas, outType, 0.88);
+  }
   if (!blob) return file;
 
   return new File([blob], file.name, { type: outType, lastModified: Date.now() });

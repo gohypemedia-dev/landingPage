@@ -94,27 +94,67 @@ async function streamToBuffer(stream) {
   return Buffer.concat(chunks);
 }
 
+const SKIP_KEYS = new Set([
+  // CEO & Managing Director portraits — never watermark people's faces
+  "images/2026/e5ff12e0-7910-4418-ac19-9463281929fa.jpg",
+  "images/2026/d6215cd1-0740-4770-8af6-89ea2c7c83eb.jpg",
+  "images/2026/3506716e-cfbd-4d9b-a12c-fca37140d0b3.jpg",
+]);
+
+const SKIP_LOCAL = new Set([
+  "/images/mallikarjuna-new-logo.png",
+  "/images/nav-earth-globe.png",
+]);
+
+const SECTION_KEYS_TO_WATERMARK = [
+  "shopByLook",
+  "popularCategories",
+  "atmosphere",
+  "addOnSale",
+  "projects",
+  "promoSlides",
+  "festiveOffer",
+  "inquiryPopup",
+  "internationalPage",
+  "newArrivalsPage",
+];
+
 async function main() {
+  const INCLUDE_SECTIONS = process.argv.includes("--include-sections");
   const c = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await c.connect();
   const prods = await c.query('SELECT id, data FROM "products"');
+  const sections = INCLUDE_SECTIONS
+    ? await c.query('SELECT key, value FROM "site_content" WHERE key = ANY($1)', [SECTION_KEYS_TO_WATERMARK])
+    : { rows: [] };
   await c.end();
 
   const r2Urls = new Set();
   const localPaths = new Set();
 
-  for (const row of prods.rows) {
-    const str = JSON.stringify(row.data);
+  const collectFrom = (obj) => {
+    const str = JSON.stringify(obj);
     for (const u of str.match(/https?:\/\/[^"\\]+\.(?:jpe?g|png|webp|avif)/gi) || []) {
-      if (R2_BASE && u.startsWith(R2_BASE + "/")) r2Urls.add(u);
+      if (R2_BASE && u.startsWith(R2_BASE + "/")) {
+        const key = u.slice(R2_BASE.length + 1);
+        if (!SKIP_KEYS.has(key)) r2Urls.add(u);
+      }
     }
     for (const l of str.match(/"(\/images\/[^"\\]+)"/gi) || []) {
       const cleaned = l.replace(/"/g, "");
-      if (/\.(?:jpe?g|png|webp|avif)$/i.test(cleaned)) localPaths.add(cleaned);
+      if (/\.(?:jpe?g|png|webp|avif)$/i.test(cleaned) && !SKIP_LOCAL.has(cleaned)) {
+        localPaths.add(cleaned);
+      }
     }
-  }
+  };
 
-  console.log(`Found ${r2Urls.size} R2 product images and ${localPaths.size} local product images.`);
+  for (const row of prods.rows) collectFrom(row.data);
+  for (const row of sections.rows) collectFrom(row.value);
+
+  console.log(
+    `Found ${r2Urls.size} R2 images and ${localPaths.size} local images` +
+      (INCLUDE_SECTIONS ? " (products + homepage sections)." : " (products only)."),
+  );
   if (DRY_RUN) return;
 
   fs.mkdirSync(R2_BACKUP_DIR, { recursive: true });
