@@ -8758,6 +8758,10 @@ body {
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
+.fx-social a.fx-social--ig {
+  border-radius: 10px;
+}
+
 .fx-social a svg {
   width: 100%;
   height: 100%;
