@@ -125,6 +125,7 @@ export const AudoCardItem: React.FC<{
         >
           {/* Full-bleed Edge-to-Edge Product Visual Canvas */}
           <div
+            className="wm-img"
             style={{
               position: "relative",
               width: "100%",
@@ -175,6 +176,7 @@ export const AudoCardItem: React.FC<{
                         fill
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                         style={{ objectFit: imageFit }}
+                        draggable={false}
                         priority={idx === 0}
                       />
                     </div>
@@ -197,6 +199,7 @@ export const AudoCardItem: React.FC<{
                   fill
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   style={{ objectFit: imageFit }}
+                  draggable={false}
                   priority
                 />
               </div>

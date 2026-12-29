@@ -55,6 +55,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     >
       {/* Visual Canvas Container */}
       <div
+        className="wm-img"
         style={{
           position: "relative",
           width: "100%",
@@ -73,6 +74,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           alt={product.name}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          draggable={false}
           style={{
             objectFit: "cover",
             transition: "transform var(--transition-slow), opacity var(--transition-normal)",
@@ -95,7 +97,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               textTransform: "uppercase",
               padding: "0.3rem 0.65rem",
               fontWeight: 600,
-              zIndex: 2,
+              zIndex: 3,
               borderRadius: "2px",
             }}
           >

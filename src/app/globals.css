@@ -12535,3 +12535,22 @@ body {
     height: 0;
   }
 }
+
+/* Storefront image protection (watermarks are baked into the actual image files) */
+body:not(:has(.adm-root)) img,
+body:not(:has(.adm-root)) picture,
+body:not(:has(.adm-root)) video,
+.wm-img,
+.atm-card__image,
+.pd-main,
+.pd-callouts-img {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.wm-img {
+  position: relative;
+  overflow: hidden;
+}

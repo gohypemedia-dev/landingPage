@@ -313,7 +313,7 @@ const ProductDetailBody: React.FC<{
                 else if (dx >= 35) setImageIndex((i) => (i - 1 + gallery.length) % gallery.length);
               }}
             >
-              <Image src={gallery[imageIndex]} alt={product.name} fill priority sizes="(max-width: 1060px) 100vw, 55vw" style={{ objectFit: "cover" }} />
+              <Image src={gallery[imageIndex]} alt={product.name} fill priority draggable={false} sizes="(max-width: 1060px) 100vw, 55vw" style={{ objectFit: "cover" }} />
               <button
                 type="button"
                 className={`pt-heart${isWishlisted ? " is-on" : ""}`}
@@ -584,7 +584,7 @@ const ProductDetailBody: React.FC<{
             </ul>
           ))}
           <div className="pd-callouts-img">
-            <Image src={product.primaryImage} alt={`${product.name} details`} fill sizes="(max-width: 1060px) 100vw, 40vw" style={{ objectFit: "cover" }} />
+            <Image src={product.primaryImage} alt={`${product.name} details`} fill draggable={false} sizes="(max-width: 1060px) 100vw, 40vw" style={{ objectFit: "cover" }} />
           </div>
         </div>
       </section>

@@ -160,7 +160,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
         >
           {/* Main Visual - Fills available height cleanly with zero leftover gap */}
           <div
-            className="modal-gallery-main"
+            className="modal-gallery-main wm-img"
             style={{
               position: "relative",
               flex: 1,
@@ -174,6 +174,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
               fill
               sizes="(max-width: 860px) 100vw, 50vw"
               style={{ objectFit: "cover" }}
+              draggable={false}
               priority
             />
 
@@ -195,6 +196,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                   fontWeight: 600,
                   borderRadius: "4px",
                   border: "1px solid rgba(255, 255, 255, 0.15)",
+                  zIndex: 3,
                 }}
               >
                 {product.badge}
@@ -222,6 +224,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                 cursor: "pointer",
                 boxShadow: "0 2px 8px rgba(0, 0, 0, 0.08)",
                 transition: "transform 0.2s ease",
+                zIndex: 3,
               }}
               onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.1)")}
               onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}

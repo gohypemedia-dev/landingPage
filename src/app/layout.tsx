@@ -12,6 +12,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 import { SHOWROOM_INFO } from "@/data/products";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { WhatsAppTracker } from "@/components/WhatsAppTracker";
+import { ImageProtection } from "@/components/ImageProtection";
 import { AutoInquiryPopup } from "@/components/AutoInquiryPopup";
 import { StorefrontOnly } from "@/components/StorefrontOnly";
 import { CatalogProvider } from "@/lib/catalog/context";
@@ -124,6 +125,7 @@ export default async function RootLayout({
           <StorefrontOnly>
             <SmoothScroll />
             <WhatsAppTracker />
+            <ImageProtection />
           </StorefrontOnly>
         </Suspense>
         <CatalogProvider value={catalog}>

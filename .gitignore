@@ -46,3 +46,6 @@ next-env.d.ts
 
 # local dev uploads (production uses Cloudflare R2)
 /public/uploads
+
+# clean backups of original images before watermarking
+/backups

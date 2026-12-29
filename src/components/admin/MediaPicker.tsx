@@ -21,6 +21,7 @@ export function MediaPicker({
   const [items, setItems] = useState<MediaItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [watermarkOnUpload, setWatermarkOnUpload] = useState(true);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -37,7 +38,7 @@ export function MediaPicker({
     setUploading(true);
     setError(null);
     try {
-      const item = await uploadMedia(file);
+      const item = await uploadMedia(file, { watermark: watermarkOnUpload });
       setItems((prev) => (prev ? [item, ...prev] : [item]));
       onSelect(item.url);
       onClose();
@@ -54,6 +55,16 @@ export function MediaPicker({
         <div className="adm-modal-head">
           <h2>{kind === "IMAGE" ? "Choose an image" : "Choose a video"}</h2>
           <span className="adm-row">
+            {kind === "IMAGE" && (
+              <label style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", fontSize: "0.82rem", cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  checked={watermarkOnUpload}
+                  onChange={(e) => setWatermarkOnUpload(e.target.checked)}
+                />
+                Add watermark
+              </label>
+            )}
             <button type="button" className="adm-btn adm-btn--primary" disabled={uploading} onClick={() => fileRef.current?.click()}>
               {uploading ? "Uploading…" : "Upload new"}
             </button>

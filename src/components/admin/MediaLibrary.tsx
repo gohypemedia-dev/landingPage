@@ -16,6 +16,7 @@ export function MediaLibrary({ initial, storageNote }: { initial: MediaItem[]; s
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [watermarkOnUpload, setWatermarkOnUpload] = useState(true);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const copyUrl = async (item: MediaItem) => {
@@ -42,7 +43,7 @@ export function MediaLibrary({ initial, storageNote }: { initial: MediaItem[]; s
     for (const [i, file] of files.entries()) {
       setProgress(`Uploading ${i + 1} of ${files.length}: ${file.name}`);
       try {
-        const item = await uploadMedia(file);
+        const item = await uploadMedia(file, { watermark: watermarkOnUpload });
         setItems((prev) => [item, ...prev]);
       } catch (e) {
         failures.push(e instanceof Error ? e.message : `${file.name} failed`);
@@ -97,6 +98,14 @@ export function MediaLibrary({ initial, storageNote }: { initial: MediaItem[]; s
           </button>
         </p>
         <small>JPG, PNG, WebP, AVIF up to 10 MB · MP4, WebM up to 100 MB</small>
+        <label style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", marginTop: "0.65rem", fontSize: "0.85rem", cursor: "pointer" }}>
+          <input
+            type="checkbox"
+            checked={watermarkOnUpload}
+            onChange={(e) => setWatermarkOnUpload(e.target.checked)}
+          />
+          Add Mallikarjuna watermark to uploaded photos
+        </label>
         {progress && <p className="adm-muted">{progress}</p>}
         <input
           ref={fileRef}
